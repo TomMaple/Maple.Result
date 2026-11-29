@@ -160,6 +160,7 @@ public sealed partial record Result : IOperationResult
     public static implicit operator Result(Error error)
     {
         ArgumentNullException.ThrowIfNull(error);
+
         return new Result(error);
     }
 
@@ -174,6 +175,7 @@ public sealed partial record Result : IOperationResult
     public static Result FromError(Error error)
     {
         ArgumentNullException.ThrowIfNull(error);
+
         return new Result(error);
     }
 
@@ -416,6 +418,7 @@ public sealed record Result<T> : IOperationResult
     public static implicit operator Result<T>(Error error)
     {
         ArgumentNullException.ThrowIfNull(error);
+
         return new Result<T>(error);
     }
 
@@ -443,6 +446,7 @@ public sealed record Result<T> : IOperationResult
     public static Result<T> FromError(Error error)
     {
         ArgumentNullException.ThrowIfNull(error);
+
         return new Result<T>(error);
     }
 
