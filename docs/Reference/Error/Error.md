@@ -51,7 +51,7 @@ An [Error](Error.md) is not validated again after it is created: the title is ne
 The default serializers (*System.Text.Json* and *Newtonsoft.Json*) can write an [Error](Error.md) as JSON. Reading it back requires a dedicated converter, because the type has no public constructor or setters.
 
 ### Metadata
-[Metadata](Error_Metadata.md) holds machine-readable, response-level values (the *extension members* of RFC 9457). Use [WithMetadata(String, Object)](Error_WithMetadata.md) and [WithoutMetadata](Error_WithoutMetadata.md) to obtain a changed copy, and [TryGetMetadata&lt;T&gt;(String, T)](Error_TryGetMetadata.md) to read a value of a specific type.
+[Metadata](Error_Metadata.md) holds machine-readable, response-level values (the *extension members* of RFC 9457). Use [WithMetadata(String, Object)](Error_WithMetadata.md) and [WithoutMetadata](Error_WithoutMetadata.md) to obtain a changed copy, and [TryGetMetadata&lt;T&gt;(String, T)](Error_TryGetMetadata.md) to read a value of a specific type. [IsValidMetadataKey(String)](Error_IsValidMetadataKey.md) checks a key without throwing, e.g., the name of a member of problem details received from another service.
 
 ### Text representation
 `ToString()` writes all members, including the contents of [ErrorDetails](Error_ErrorDetails.md) and [Metadata](Error_Metadata.md), e.g., `Error { Category = NotFound, TypeUri = about:blank, Title = Missing, …, ErrorDetails = [], Metadata = {} }`.
@@ -78,6 +78,7 @@ The debugger shows a short form instead: the category, the title and the number 
 | [Equals(Error)](Error_Equals.md) | Determines whether the specified error is equal to the current one, comparing the error details and the metadata by content. |
 | [Failure(ErrorUri, String, String, Nullable&lt;ErrorUri&gt;, TemplatedMessage)](Error_Failure.md) | Creates a new failure error with specified parameters. |
 | [GetHashCode()](Error_GetHashCode.md) | Returns a hash code consistent with [Equals(Error)](Error_Equals.md), incorporating the error details and the metadata content. |
+| [IsValidMetadataKey(String)](Error_IsValidMetadataKey.md) | Determines whether a metadata entry can have the specified key. |
 | [LimitExceeded(ErrorUri, String, String, Nullable&lt;ErrorUri&gt;, TemplatedMessage)](Error_LimitExceeded.md) | Creates a new limit exceeded error with specified parameters. |
 | [NotFound(ErrorUri, String, String, Nullable&lt;ErrorUri&gt;, TemplatedMessage)](Error_NotFound.md) | Creates a new not found error with specified parameters. |
 | [NotImplemented(ErrorUri, String, String, Nullable&lt;ErrorUri&gt;, TemplatedMessage)](Error_NotImplemented.md) | Creates a new not implemented error with specified parameters. |

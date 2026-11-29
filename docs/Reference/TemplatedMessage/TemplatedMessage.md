@@ -56,6 +56,7 @@ It is not a positional record and has no `Deconstruct` method; use a property pa
 | ---- | ----------- |
 | [Equals(TemplatedMessage)](TemplatedMessage_Equals.md) | Determines whether the specified message is equal to the current one, comparing the parameters by content. |
 | [GetHashCode()](TemplatedMessage_GetHashCode.md) | Returns a hash code consistent with [Equals(TemplatedMessage)](TemplatedMessage_Equals.md), incorporating the content of the parameters. |
+| [TryCreate(String, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;, TemplatedMessage)](TemplatedMessage_TryCreate.md) | Tries to create a new instance with the rules of the constructor, without throwing. |
 
 
 ## See Also
