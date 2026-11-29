@@ -328,6 +328,27 @@ public sealed record Error
     #region metadata
 
     /// <summary>
+    ///     Determines whether a metadata entry can have the specified key, with the rules of <see cref="WithMetadata(string, object?)" /> and
+    ///     <see cref="ErrorBuilder.WithMetadata(string, object?)" />.
+    /// </summary>
+    /// <param name="key">The key to check, e.g., the name of an extension member of problem details received from another service.</param>
+    /// <returns>
+    ///     <see langword="true" /> if the <paramref name="key" /> is accepted as a metadata key; <see langword="false" /> if it is
+    ///     <see langword="null" />, empty, whitespace-only, starts or ends with white space, or matches (case-insensitively) a standard problem
+    ///     details member: <c>type</c>, <c>title</c>, <c>status</c>, <c>detail</c>, <c>instance</c>, <c>errors</c> or <c>detailTemplated</c>.
+    /// </returns>
+    /// <remarks>
+    ///     <para>
+    ///         A key that differs only in case from the key of an existing entry is valid: it replaces that entry.
+    ///     </para>
+    ///     <para>This method never throws, and a rejected key is checked without throwing an exception internally.</para>
+    /// </remarks>
+    public static bool IsValidMetadataKey([NotNullWhen(true)] string? key)
+    {
+        return MetadataKeyValidator.IsValid(key);
+    }
+
+    /// <summary>
     ///     Gets the metadata value of the specified key if it is of the type <typeparamref name="T" />.
     /// </summary>
     /// <typeparam name="T">The expected type of the value.</typeparam>

@@ -10,6 +10,7 @@
 
 using Maple.Results.Validators;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 
@@ -66,6 +67,29 @@ public sealed record ErrorDetail(string? PropertyPointer, string Detail, Templat
     ///     The message template with the human-readable explanation.
     /// </summary>
     public TemplatedMessage? DetailTemplated { get; } = DetailTemplated;
+
+    /// <summary>
+    ///     Determines whether the value is a JSON Pointer (<i>RFC 6901</i>) that the constructor of <see cref="ErrorDetail" /> accepts as the
+    ///     <see cref="PropertyPointer" />.
+    /// </summary>
+    /// <param name="pointer">The value to check, e.g., the pointer of an error occurrence received from another service.</param>
+    /// <returns>
+    ///     <see langword="true" /> if the <paramref name="pointer" /> is a JSON Pointer in the string form (empty, or starting with <c>/</c>,
+    ///     e.g., <c>/email</c>) or in the URI fragment form (e.g., <c>#/email</c>); <see langword="false" /> if it is not (e.g., <c>email</c>,
+    ///     <c>Items[0].Name</c> or <c>/a~2b</c>), or if it is <see langword="null" />.
+    /// </returns>
+    /// <remarks>
+    ///     <para>
+    ///         <see langword="null" /> is “no pointer”, which the constructor accepts, but there is nothing to check, so the result is
+    ///         <see langword="false" />. The result of <see cref="Pointer" /> is always valid.
+    ///     </para>
+    ///     <para>This method never throws, and a rejected value is checked without throwing an exception internally.</para>
+    /// </remarks>
+    public static bool IsValidPointer([NotNullWhen(true)] string? pointer)
+    {
+        return pointer is not null
+               && JsonPointerValidator.IsValid(pointer);
+    }
 
     /// <summary>
     ///     Builds a JSON Pointer (<i>RFC 6901</i>) in the string form from names and array indexes, escaping the names, e.g., for the

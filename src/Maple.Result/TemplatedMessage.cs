@@ -104,6 +104,55 @@ public sealed record TemplatedMessage
 
     internal ImmutableStringDictionary? ParametersDictionary { get; }
 
+    #region factory methods
+
+    /// <summary>
+    ///     Tries to create a templated message with the rules of the constructor
+    ///     <see cref="TemplatedMessage(string, IEnumerable{KeyValuePair{string, object}})" />.
+    /// </summary>
+    /// <param name="templateId">
+    ///     The identifier of the message template, e.g., the <c>templateId</c> of problem details received from another service.
+    /// </param>
+    /// <param name="parameters">
+    ///     The optional parameters (names and values); values can be <see langword="null" />. When <see langword="null" /> or empty,
+    ///     <see cref="Parameters" /> is <see langword="null" />.
+    /// </param>
+    /// <param name="message">The created message, if the arguments are valid; otherwise, <see langword="null" />.</param>
+    /// <returns>
+    ///     <see langword="true" /> if the message was created; <see langword="false" /> if the <paramref name="templateId" /> is
+    ///     <see langword="null" />, empty, whitespace-only or starts or ends with white space, or a parameter name is <see langword="null" />,
+    ///     empty, starts or ends with white space, is repeated, or differs only in case from another parameter name.
+    /// </returns>
+    /// <remarks>
+    ///     <para>
+    ///         The identifier and the parameter names are checked together, as creating the message does, so the method creates the message
+    ///         instead of only checking the arguments.
+    ///     </para>
+    ///     <para>
+    ///         This method never throws, and rejected arguments are checked without throwing an exception internally. An exception thrown by
+    ///         the enumeration of the <paramref name="parameters" /> itself is not caught.
+    ///     </para>
+    /// </remarks>
+    public static bool TryCreate([NotNullWhen(true)] string? templateId, IEnumerable<KeyValuePair<string, object?>>? parameters,
+        [NotNullWhen(true)] out TemplatedMessage? message)
+    {
+        message = null;
+
+        if (!IsValidTemplateId(templateId))
+            return false;
+
+        var isCopied = TryCopyParameters(parameters, out var copy, out _);
+        if (!isCopied)
+            return false;
+
+        var validated = new Validated(templateId, copy);
+        message = new TemplatedMessage(validated);
+
+        return true;
+    }
+
+    #endregion
+
     #region internal factory methods
 
     /// <summary>
