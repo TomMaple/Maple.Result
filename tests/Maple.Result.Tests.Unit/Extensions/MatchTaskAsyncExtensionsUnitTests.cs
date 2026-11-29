@@ -33,7 +33,6 @@ public class MatchTaskAsyncExtensionsUnitTests
         var result = await sut.MatchAsync(() => "success", _ =>
         {
             errorCalled = true;
-
             return "error";
         });
 
@@ -54,12 +53,10 @@ public class MatchTaskAsyncExtensionsUnitTests
         var result = await sut.MatchAsync(() =>
         {
             successCalled = true;
-
             return "success";
         }, e =>
         {
             passedError = e;
-
             return "error";
         });
 
@@ -110,12 +107,10 @@ public class MatchTaskAsyncExtensionsUnitTests
         var result = await sut.MatchAsync(async () =>
         {
             await Task.Yield();
-
             return "success";
         }, _ =>
         {
             errorCalled = true;
-
             return Task.FromResult("error");
         });
 
@@ -136,7 +131,6 @@ public class MatchTaskAsyncExtensionsUnitTests
         var result = await sut.MatchAsync(() =>
         {
             successCalled = true;
-
             return Task.FromResult("success");
         }, async e =>
         {
@@ -185,7 +179,6 @@ public class MatchTaskAsyncExtensionsUnitTests
         }, _ =>
         {
             errorCalled = true;
-
             return Task.CompletedTask;
         });
 
@@ -206,7 +199,6 @@ public class MatchTaskAsyncExtensionsUnitTests
         await sut.MatchAsync(() =>
         {
             successCalled = true;
-
             return Task.CompletedTask;
         }, async e =>
         {
@@ -234,7 +226,6 @@ public class MatchTaskAsyncExtensionsUnitTests
         var result = await sut.MatchAsync(x => $"value {x}", _ =>
         {
             errorCalled = true;
-
             return "error";
         });
 
@@ -255,12 +246,10 @@ public class MatchTaskAsyncExtensionsUnitTests
         var result = await sut.MatchAsync(x =>
         {
             successCalled = true;
-
             return $"value {x}";
         }, e =>
         {
             passedError = e;
-
             return "error";
         });
 
@@ -311,12 +300,10 @@ public class MatchTaskAsyncExtensionsUnitTests
         var result = await sut.MatchAsync(async x =>
         {
             await Task.Yield();
-
             return $"value {x}";
         }, _ =>
         {
             errorCalled = true;
-
             return Task.FromResult("error");
         });
 
@@ -337,7 +324,6 @@ public class MatchTaskAsyncExtensionsUnitTests
         var result = await sut.MatchAsync(x =>
         {
             successCalled = true;
-
             return Task.FromResult($"value {x}");
         }, async e =>
         {
@@ -387,7 +373,6 @@ public class MatchTaskAsyncExtensionsUnitTests
         }, _ =>
         {
             errorCalled = true;
-
             return Task.CompletedTask;
         });
 
@@ -408,7 +393,6 @@ public class MatchTaskAsyncExtensionsUnitTests
         await sut.MatchAsync(_ =>
         {
             successCalled = true;
-
             return Task.CompletedTask;
         }, async e =>
         {

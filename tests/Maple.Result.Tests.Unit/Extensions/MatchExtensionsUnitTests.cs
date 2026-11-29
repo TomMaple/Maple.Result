@@ -87,7 +87,6 @@ public class MatchExtensionsUnitTests
         var result = sut.Match(() => "success", _ =>
         {
             errorCalled = true;
-
             return "error";
         });
 
@@ -108,12 +107,10 @@ public class MatchExtensionsUnitTests
         var result = sut.Match(() =>
         {
             successCalled = true;
-
             return "success";
         }, e =>
         {
             passedError = e;
-
             return "error";
         });
 
@@ -272,7 +269,6 @@ public class MatchExtensionsUnitTests
         var result = sut.Match(x => $"value {x}", _ =>
         {
             errorCalled = true;
-
             return "error";
         });
 
@@ -293,12 +289,10 @@ public class MatchExtensionsUnitTests
         var result = sut.Match(x =>
         {
             successCalled = true;
-
             return $"value {x}";
         }, e =>
         {
             passedError = e;
-
             return "error";
         });
 

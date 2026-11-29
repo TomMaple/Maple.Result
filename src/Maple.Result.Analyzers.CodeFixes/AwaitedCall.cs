@@ -182,7 +182,6 @@ internal sealed class AwaitedCall
     private static ExpressionSyntax Await(ExpressionSyntax expression)
     {
         var keyword = SyntaxFactory.Token(expression.GetLeadingTrivia(), SyntaxKind.AwaitKeyword, SyntaxFactory.TriviaList(SyntaxFactory.Space));
-
         return SyntaxFactory.AwaitExpression(keyword, expression.WithoutLeadingTrivia());
     }
 
@@ -316,7 +315,6 @@ internal sealed class AwaitedCall
         if (modifiers.Count == 0)
         {
             newReturnType = returnType.WithoutLeadingTrivia();
-
             return modifiers.Add(AsyncKeyword(returnType.GetLeadingTrivia()));
         }
 

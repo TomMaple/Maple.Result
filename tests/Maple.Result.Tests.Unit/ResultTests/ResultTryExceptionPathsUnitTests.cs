@@ -168,7 +168,6 @@ public class ResultTryExceptionPathsUnitTests
     private static Delegate CreateMapper(Type delegateType, Error? mappedError)
     {
         var parameter = Expression.Parameter(delegateType.GetMethod("Invoke")!.GetParameters()[0].ParameterType, "exception");
-
         return Expression.Lambda(delegateType, Expression.Constant(mappedError, typeof(Error)), parameter).Compile();
     }
 

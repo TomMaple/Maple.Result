@@ -112,7 +112,6 @@ public class ValueTaskDocumentationUnitTests
     private static Dictionary<string, XElement> LoadMembers()
     {
         var path = Path.ChangeExtension(typeof(Result).Assembly.Location, ".xml");
-
         return XDocument.Load(path).Root!.Element("members")!.Elements("member").ToDictionary(e => (string)e.Attribute("name")!);
     }
 
@@ -141,7 +140,6 @@ public class ValueTaskDocumentationUnitTests
         if (type.IsGenericType)
         {
             var definition = type.GetGenericTypeDefinition().FullName!;
-
             return $"{definition[..definition.IndexOf('`')].Replace('+', '.')}{{{string.Join(",", type.GetGenericArguments().Select(TypeId))}}}";
         }
 
