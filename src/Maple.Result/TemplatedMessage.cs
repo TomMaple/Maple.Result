@@ -254,11 +254,13 @@ public sealed record TemplatedMessage
         return rejection.Reason switch
         {
             ParameterRejectionReason.NullName => new ArgumentNullException(parameterName, "A parameter name must not be null."),
+
             ParameterRejectionReason.InvalidName => new ArgumentException(
                 $"The parameter name ‘{rejection.Name}’ is empty, or starts or ends with white space. A name is not trimmed; remove the white space.",
                 parameterName),
 
             ParameterRejectionReason.RepeatedName => new ArgumentException($"The parameter ‘{rejection.Name}’ is repeated.", parameterName),
+
             _ => new ArgumentException(
                 $"The parameter names ‘{rejection.EarlierName}’ and ‘{rejection.Name}’ differ only in case. " +
                 "Names that differ only in case would be the same placeholder and the same member of ‘params’; use one spelling.",
