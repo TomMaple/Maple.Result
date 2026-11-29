@@ -141,11 +141,11 @@ public sealed record TemplatedMessage
         if (!IsValidTemplateId(templateId))
             return false;
 
-        var isCopied = TryCopyParameters(parameters, out var copy, out _);
+        var isCopied = TryCopyParameters(parameters, out var parametersCopy, out _);
         if (!isCopied)
             return false;
 
-        var validated = new Validated(templateId, copy);
+        var validated = new Validated(templateId, parametersCopy);
         message = new TemplatedMessage(validated);
 
         return true;
