@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorDetail.cs#L88" target="_blank">ErrorDetail.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.4/src/Maple.Result/ErrorDetail.cs#L88" target="_blank">ErrorDetail.cs</a>
 
 Determines whether the value is a *JSON Pointer* ([RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901)) that the [constructor](ErrorDetail_constructors.md) of [ErrorDetail](ErrorDetail.md) accepts as the [PropertyPointer](ErrorDetail_PropertyPointer.md).
 
