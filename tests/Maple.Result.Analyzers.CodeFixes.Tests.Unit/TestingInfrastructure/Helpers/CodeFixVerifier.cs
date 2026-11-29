@@ -105,7 +105,6 @@ internal static class CodeFixVerifier<TAnalyzer, TCodeFix>
         test.SolutionTransforms.Add((solution, projectId) =>
         {
             var options = (CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!;
-
             return solution.WithProjectCompilationOptions(projectId, options.WithAllowUnsafe(true));
         });
 

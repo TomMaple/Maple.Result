@@ -46,7 +46,6 @@ internal static class OverloadReflectionHelper
     internal static bool ReturnsTask(MethodInfo method)
     {
         var returnType = method.ReturnType;
-
         return returnType == typeof(Task) || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(Task<>));
     }
 
@@ -56,7 +55,6 @@ internal static class OverloadReflectionHelper
     internal static bool ReturnsValueTask(MethodInfo method)
     {
         var returnType = method.ReturnType;
-
         return returnType == typeof(ValueTask) || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(ValueTask<>));
     }
 
