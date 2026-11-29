@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
 using System;
 
 namespace Maple.Results.Tests.Unit;
@@ -173,6 +174,159 @@ public class ErrorDetailUnitTests
 
         // Assert
         sut.Detail.ShouldBe(" Too short. ");
+    }
+
+    #endregion
+
+    #region IsValidPointer
+
+    // A reader of problem details drops an invalid pointer of another service and keeps the detail (RFC 6901, section 7): it checks the pointer
+    // with the rules of the constructor, without catching an exception (#355).
+
+    public static TheoryData<string> Pointers => new()
+    {
+        "",
+        "/",
+        "/email",
+        "/items/0/name",
+        "/a~1b",
+        "/m~0n",
+        "/first name",
+        "#",
+        "#/",
+        "#/email",
+        "#/first%20name",
+        "#/a%7E0b",
+        "email",
+        "Email",
+        "Items[0].Name",
+        "$.email",
+        " /email",
+        "/a~",
+        "/a~2b",
+        "#email",
+        "##/a",
+        "#/a%2",
+        "#/a%zz",
+        "#/a%7E2"
+    };
+
+    [Theory]
+    [InlineData("")]                        // the whole input
+    [InlineData("/")]                       // a member with an empty name
+    [InlineData("/email")]
+    [InlineData("/items/0/name")]
+    [InlineData("/a~1b")]
+    [InlineData("/m~0n")]
+    [InlineData("/first name")]
+    [InlineData("/Idempotency-Key")]
+    public void IsValidPointer_StringForm_ReturnsTrue(string pointer)
+    {
+        // Act
+        var result = ErrorDetail.IsValidPointer(pointer);
+
+        // Assert
+        result.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("#")]                       // the whole input
+    [InlineData("#/")]
+    [InlineData("#/email")]
+    [InlineData("#/first%20name")]
+    [InlineData("#/a%7E0b")]                // "/a~0b"
+    public void IsValidPointer_UriFragmentForm_ReturnsTrue(string pointer)
+    {
+        // Act
+        var result = ErrorDetail.IsValidPointer(pointer);
+
+        // Assert
+        result.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("email")]
+    [InlineData("Email")]
+    [InlineData("Items[0].Name")]
+    [InlineData("$.email")]
+    [InlineData(" /email")]
+    [InlineData("/a~")]
+    [InlineData("/a~2b")]
+    public void IsValidPointer_InvalidStringForm_ReturnsFalse(string pointer)
+    {
+        // Act
+        var result = ErrorDetail.IsValidPointer(pointer);
+
+        // Assert
+        result.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("#email")]
+    [InlineData("##/a")]
+    [InlineData("#/a%2")]
+    [InlineData("#/a%zz")]
+    [InlineData("#/a%7E2")]                 // "/a~2"
+    public void IsValidPointer_InvalidUriFragmentForm_ReturnsFalse(string pointer)
+    {
+        // Act
+        var result = ErrorDetail.IsValidPointer(pointer);
+
+        // Assert
+        result.ShouldBeFalse();
+    }
+
+    // null is "no pointer", which the constructor accepts, but there is nothing to check.
+    [Fact]
+    public void IsValidPointer_Null_ReturnsFalse()
+    {
+        // Act
+        var result = ErrorDetail.IsValidPointer(null);
+
+        // Assert
+        result.ShouldBeFalse();
+    }
+
+    [Theory]
+    [MemberData(nameof(Pointers))]
+    public void IsValidPointer_AnyPointer_AgreesWithConstructor(string pointer)
+    {
+        // Arrange
+        var exception = Record.Exception(() => new ErrorDetail(pointer, "Test detail"));
+
+        // Act
+        var result = ErrorDetail.IsValidPointer(pointer);
+
+        // Assert
+        result.ShouldBe(exception is null);
+    }
+
+    [Fact]
+    public void IsValidPointer_ResultOfPointer_ReturnsTrue()
+    {
+        // Arrange
+        var pointer = ErrorDetail.Pointer("items", 0, "a/b~c");
+
+        // Act
+        var result = ErrorDetail.IsValidPointer(pointer);
+
+        // Assert
+        result.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Items[0].Name")]
+    [InlineData("/a~2b")]
+    [InlineData("#/a%zz")]
+    [InlineData("#/a%7E2")]
+    public void IsValidPointer_RejectedPointer_ThrowsNoExceptionInternally(string? pointer)
+    {
+        // Act
+        var thrown = FirstChanceExceptionHelper.CountThrown(() => _ = ErrorDetail.IsValidPointer(pointer));
+
+        // Assert
+        thrown.ShouldBe(0);
     }
 
     #endregion
