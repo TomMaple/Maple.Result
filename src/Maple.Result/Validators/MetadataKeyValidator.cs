@@ -11,6 +11,7 @@
 using Maple.Results.Http;
 using System;
 using System.Collections.Frozen;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Maple.Results.Validators;
 
@@ -60,7 +61,19 @@ internal static class MetadataKeyValidator
     }
 
     /// <summary>
-    ///     Throws if the key is null, empty, whitespace-only, starts or ends with white space, or is reserved.
+    ///     Determines whether the key is not <see langword="null" />, empty or whitespace-only, does not start or end with white space, and is
+    ///     not reserved; never throws.
+    /// </summary>
+    internal static bool IsValid([NotNullWhen(true)] string? key)
+    {
+        return !string.IsNullOrWhiteSpace(key)
+               && NameValidator.IsValid(key)
+               && !IsReserved(key);
+    }
+
+    /// <summary>
+    ///     Throws if the key is rejected by <see cref="IsValid" />: if it is null, empty, whitespace-only, starts or ends with white space, or is
+    ///     reserved.
     /// </summary>
     /// <param name="key">The metadata key to validate.</param>
     /// <param name="paramName">
@@ -74,6 +87,9 @@ internal static class MetadataKeyValidator
     /// </exception>
     internal static void Validate(string key, string paramName)
     {
+        if (IsValid(key))
+            return;
+
         ArgumentException.ThrowIfNullOrWhiteSpace(key, paramName);
 
         if (!NameValidator.IsValid(key))
@@ -83,12 +99,9 @@ internal static class MetadataKeyValidator
                 paramName);
         }
 
-        if (IsReserved(key))
-        {
-            throw new ArgumentException(
-                $"The metadata key ‘{key}’ is reserved. Keys must not match (case-insensitively) the standard " +
-                "problem details members: ‘type’, ‘title’, ‘status’, ‘detail’, ‘instance’, ‘errors’, ‘detailTemplated’.",
-                paramName);
-        }
+        throw new ArgumentException(
+            $"The metadata key ‘{key}’ is reserved. Keys must not match (case-insensitively) the standard " +
+            "problem details members: ‘type’, ‘title’, ‘status’, ‘detail’, ‘instance’, ‘errors’, ‘detailTemplated’.",
+            paramName);
     }
 }
