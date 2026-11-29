@@ -247,22 +247,19 @@ public sealed record TemplatedMessage
     /// </summary>
     private static ArgumentException CreateParameterException(ParameterRejection rejection, string parameterName)
     {
-        switch (rejection.Reason)
+        return rejection.Reason switch
         {
-            case ParameterRejectionReason.NullName:
-                return new ArgumentNullException(parameterName, "A parameter name must not be null.");
-            case ParameterRejectionReason.InvalidName:
-                return new ArgumentException(
-                    $"The parameter name ‘{rejection.Name}’ is empty, or starts or ends with white space. A name is not trimmed; remove the white space.",
-                    parameterName);
-            case ParameterRejectionReason.RepeatedName:
-                return new ArgumentException($"The parameter ‘{rejection.Name}’ is repeated.", parameterName);
-            default:
-                return new ArgumentException(
-                    $"The parameter names ‘{rejection.EarlierName}’ and ‘{rejection.Name}’ differ only in case. " +
-                    "Names that differ only in case would be the same placeholder and the same member of ‘params’; use one spelling.",
-                    parameterName);
-        }
+            ParameterRejectionReason.NullName => new ArgumentNullException(parameterName, "A parameter name must not be null."),
+            ParameterRejectionReason.InvalidName => new ArgumentException(
+                $"The parameter name ‘{rejection.Name}’ is empty, or starts or ends with white space. A name is not trimmed; remove the white space.",
+                parameterName),
+
+            ParameterRejectionReason.RepeatedName => new ArgumentException($"The parameter ‘{rejection.Name}’ is repeated.", parameterName),
+            _ => new ArgumentException(
+                $"The parameter names ‘{rejection.EarlierName}’ and ‘{rejection.Name}’ differ only in case. " +
+                "Names that differ only in case would be the same placeholder and the same member of ‘params’; use one spelling.",
+                parameterName)
+        };
     }
 
     /// <summary>
