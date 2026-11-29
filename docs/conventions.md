@@ -84,10 +84,13 @@ over it.
 	  that is followed by a line break (a lambda, a property, a switch expression arm) starts the next line too, unless it
 	  opens a block (`{`).
 	* Empty lines:
-		* before a `return`, unless the block has only two one-line statements;
-		* before the other control-flow statements (`throw`, `break`, `continue`, `goto`, `yield return`, `yield break`),
-		  unless the statement directly follows the line that opens it (e.g., the body of an `if` without braces, or the
-		  first statement after `{`); not in a `switch` section (no empty line before its `break`);
+		* before a control-flow statement (`return`, `throw`, `break`, `continue`, `goto`, `yield return`, `yield break`),
+		  except:
+			* when it directly follows the line that opens it (e.g., the body of an `if` without braces, or the first
+			  statement after `{`);
+			* when the block has only two one-line statements, the control-flow statement being the second (e.g.,
+			  `var builder = …;` and then `return builder.Build();`, or `count++;` and then `continue;`);
+			* in a `switch` section (no empty line before its `break`);
 		* after each section of a `switch` statement (after its `break`), except the last one;
 		* after a statement that spans several lines (Rider applies it, `.editorconfig`);
 		* after `#region` and before `#endregion`, so that the region's content is set off from both.
