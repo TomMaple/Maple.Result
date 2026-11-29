@@ -89,8 +89,15 @@ over it.
 			* when it directly follows the line that opens it (e.g., the body of an `if` without braces, or the first
 			  statement after `{`);
 			* when the block has only two one-line statements, the control-flow statement being the second (e.g.,
-			  `var builder = …;` and then `return builder.Build();`, or `count++;` and then `continue;`);
+			  `var builder = …;` and then `return builder.Build();`, or `count++;` and then `continue;`), unless the first
+			  one is a guard (see the next rule);
 			* in a `switch` section (no empty line before its `break`);
+		* after the guards at the start of a block, also when the block has only two one-line statements otherwise (e.g.,
+		  `ArgumentNullException.ThrowIfNull(response);`, an empty line, and then `return …;`). A guard is a statement whose
+		  only job is to throw on an invalid argument or state: a throw helper (e.g., `ArgumentNullException.ThrowIfNull(…)`,
+		  `ArgumentOutOfRangeException.ThrowIfNegative(…)`), a validator (e.g., `MetadataKeyValidator.Validate(…)`), or an
+		  `if` whose body is only a `throw` (`if (…)` and, on the next line, `throw new …;`). Guards that follow each other
+		  stay together, with no empty line between them;
 		* after each section of a `switch` statement (after its `break`), except the last one;
 		* after a statement that spans several lines (Rider applies it, `.editorconfig`);
 		* after `#region` and before `#endregion`, so that the region's content is set off from both.
