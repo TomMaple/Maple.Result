@@ -177,7 +177,11 @@ public sealed record TemplatedMessage
             return Create(templateId, parameters, templateIdParameterName, parametersParameterName);
 
         if (!parameters.IsEmpty)
-            throw ParametersWithoutTemplateId(templateIdParameterName, parametersParameterName);
+        {
+            throw new ArgumentException(
+                $"Parameters were passed without a template identifier. Set ‘{templateIdParameterName}’ or remove them.",
+                parametersParameterName);
+        }
 
         return null;
     }
@@ -270,13 +274,6 @@ public sealed record TemplatedMessage
     {
         return !string.IsNullOrWhiteSpace(templateId)
                && NameValidator.IsValid(templateId);
-    }
-
-    private static ArgumentException ParametersWithoutTemplateId(string templateIdParameterName, string parametersParameterName)
-    {
-        return new ArgumentException(
-            $"Parameters were passed without a template identifier. Set ‘{templateIdParameterName}’ or remove them.",
-            parametersParameterName);
     }
 
     /// <summary>
