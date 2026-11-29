@@ -9,6 +9,15 @@
 
 name: Draft release
 
+# The run is named after the tag of the version input, with a "v" added as in "Resolve version". The run name is set
+# before any job runs (only the github and inputs contexts), so a calculated version is shown in the job summary only.
+run-name: >-
+  Draft release ${{
+    inputs.version == '' && '(version from the commits)'
+    || startsWith(inputs.version, 'v') && inputs.version
+    || format('v{0}', inputs.version)
+  }}
+
 on:
   workflow_dispatch:
     inputs:
