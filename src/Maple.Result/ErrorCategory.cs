@@ -112,7 +112,7 @@ public enum ErrorCategory
     /// </summary>
     /// <remarks>
     ///     Can be mapped to the 500 HTTP status code (Internal Server Error); a 5xx status code that no other category is read from (e.g., 505
-    ///     or 507) is read as this category.
+    ///     or 507) and an invalid status code (outside 100–599) are read as this category.
     /// </remarks>
     Critical = 7,
 
