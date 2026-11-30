@@ -115,7 +115,7 @@ var statusCode = error.Category switch
 };
 ```
 
-The default mapping of the status codes that are **read** (e.g., by the `HttpClient` package) changed as well: in 2.x, every code without a category of its own was read as `Failure`. In 3.0, `502` is read as `Unavailable`, any other `5xx` code as `Critical`, `410` as `NotFound`, `412` and `423` as `Conflict`, and `413`, `414` and `431` as `Validation`; only the other `4xx` codes are still read as `Failure`. See [Category and status](problem-details.md#category-and-status).
+The default mapping of the status codes that are **read** (e.g., by the `HttpClient` package) changed as well: in 2.x, every code without a category of its own was read as `Failure`. In 3.0, `502` is read as `Unavailable`, any other `5xx` code and any code outside 100–599 (an invalid status code) as `Critical`, `410` as `NotFound`, `412` and `423` as `Conflict`, and `413`, `414` and `431` as `Validation`; only the other `1xx`, `2xx`, `3xx` and `4xx` codes are still read as `Failure`. See [Category and status](problem-details.md#category-and-status).
 
 `default(ErrorCategory)` is still `Validation` (`0`), and the values did not change. Do not use the default value to mean "not set".
 

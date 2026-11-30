@@ -142,17 +142,17 @@ Members added by the host are not reserved either: e.g., ASP.NET Core adds `trac
 | `NotFound`         | 404                        | 404, 410                |
 | `Timeout`          | 408                        | 408, 504                |
 | `Conflict`         | 409                        | 409, 412, 423           |
-| `Failure`          | 422                        | 422, any other 4xx code, any other code outside 4xx and 5xx |
+| `Failure`          | 422                        | 422, any other 4xx code, any other 1xx, 2xx or 3xx code |
 | `LimitExceeded`    | 429                        | 429                     |
-| `Critical`         | 500                        | 500, any other 5xx code (e.g., 505, 507) |
+| `Critical`         | 500                        | 500, any other 5xx code (e.g., 505, 507), any code outside 100–599 |
 | `NotImplemented`   | 501                        | 501                     |
 | `Unavailable`      | 503                        | 502, 503                |
 
 [HttpErrorTitles](Reference/Http/HttpErrorTitles.md) (namespace `Maple.Results.Http`) has the phrase of the status code that each category writes by default, the title of an error whose type is `about:blank` (RFC 9457, section 4.2.1), and [HttpErrorUris](Reference/Http/HttpErrorUris.md) a type that links to the section of that status code.
 
-A status code that a category does not write is read by its meaning: `410` (Gone) is a resource that is not there, `412` (Precondition Failed) and `423` (Locked) are conflicts with the state of the resource, and `413`, `414` and `431` reject the size of the request (input-size checks are `Validation`, not `LimitExceeded`). A server error is never read as `Failure`, which is an expected error and is written as `422`: a gateway that passes on an upstream `502` answers `503`, and any other `5xx` answers `500`.
+A status code that a category does not write is read by its meaning: `410` (Gone) is a resource that is not there, `412` (Precondition Failed) and `423` (Locked) are conflicts with the state of the resource, and `413`, `414` and `431` reject the size of the request (input-size checks are `Validation`, not `LimitExceeded`). A server error is never read as `Failure`, which is an expected error and is written as `422`: a gateway that passes on an upstream `502` answers `503`, and any other `5xx` answers `500`. A code outside 100–599 is not a valid status code, but the status line can carry any three digits (RFC 9112, section 4), and implementations use such codes for errors of a library: a client processes it as a `5xx` code (RFC 9110, section 15), so it is read as `Critical`.
 
-`LimitExceeded` (429) is new in 3.0; the 2.x packages map 429 to `Failure`. The reading of `410`, `412`, `413`, `414`, `423`, `431`, `502` and the other `5xx` codes is new in 3.0 too; the 2.x packages read all of them as `Failure`. See [ErrorCategory](Reference/ErrorCategory.md) for when to use each category.
+`LimitExceeded` (429) is new in 3.0; the 2.x packages map 429 to `Failure`. The reading of `410`, `412`, `413`, `414`, `423`, `431`, `502`, the other `5xx` codes and the codes outside 100–599 is new in 3.0 too; the 2.x packages read all of them as `Failure`. See [ErrorCategory](Reference/ErrorCategory.md) for when to use each category.
 
 ## Reading problem details
 Problem details written by other services do not always follow this format. The reader builds the `Error` with `ErrorBuilder`, so the validation of the core applies, and adapts the values as follows:
