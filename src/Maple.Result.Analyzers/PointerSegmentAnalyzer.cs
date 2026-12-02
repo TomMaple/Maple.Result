@@ -13,7 +13,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using System.Collections.Immutable;
-using System.Linq;
 
 namespace Maple.Results.Analyzers;
 
@@ -63,14 +62,15 @@ public sealed class PointerSegmentAnalyzer : ResultAnalyzer
 
         // The segments passed one by one are a collection expression too, which the compiler builds for the params parameter; one written in
         // the call is converted to the type of the parameter.
-        var collectionExpressions = invocation.Arguments
-            .Select(argument => argument.Value is IConversionOperation { Operand: ICollectionExpressionOperation written }
-                ? written
-                : argument.Value)
-            .OfType<ICollectionExpressionOperation>();
-
-        foreach (var collectionExpression in collectionExpressions)
+        foreach (var argument in invocation.Arguments)
         {
+            var value = argument.Value is IConversionOperation { Operand: ICollectionExpressionOperation written }
+                ? written
+                : argument.Value;
+
+            if (value is not ICollectionExpressionOperation collectionExpression)
+                continue;
+
             foreach (var element in collectionExpression.Elements)
             {
                 // A segment of type object needs no conversion, and a null literal has no type: both may be valid.
