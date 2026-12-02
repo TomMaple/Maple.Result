@@ -21,7 +21,7 @@ internal sealed class KnownTypes
 {
     #region consts
 
-    // Keyed weakly by the compilation, so that the six analyzers resolve the types once and nothing outlives the compilation.
+    // Keyed weakly by the compilation, so that the analyzers resolve the types once and nothing outlives the compilation.
     private static readonly ConditionalWeakTable<Compilation, KnownTypes> Cache = new();
 
     #endregion
@@ -29,6 +29,7 @@ internal sealed class KnownTypes
     #region read-only fields
 
     private readonly INamedTypeSymbol? _error;
+    private readonly INamedTypeSymbol? _errorDetail;
     private readonly INamedTypeSymbol? _operationResult;
     private readonly INamedTypeSymbol? _result;
     private readonly INamedTypeSymbol? _resultOfT;
@@ -46,6 +47,7 @@ internal sealed class KnownTypes
         _result = compilation.GetTypeByMetadataName("Maple.Results.Result");
         _resultOfT = compilation.GetTypeByMetadataName("Maple.Results.Result`1");
         _error = compilation.GetTypeByMetadataName("Maple.Results.Error");
+        _errorDetail = compilation.GetTypeByMetadataName("Maple.Results.ErrorDetail");
         _operationResult = compilation.GetTypeByMetadataName("Maple.Results.IOperationResult");
         _task = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task");
         _taskOfT = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task`1");
@@ -97,6 +99,12 @@ internal sealed class KnownTypes
     /// </summary>
     public bool IsLibraryMember(ISymbol symbol)
         => Same(symbol.ContainingAssembly, _result?.ContainingAssembly);
+
+    /// <summary>
+    ///     Whether the <paramref name="method" /> is an overload of <c>ErrorDetail.Pointer</c>.
+    /// </summary>
+    public bool IsErrorDetailPointer(IMethodSymbol method)
+        => method.Name == "Pointer" && Same(method.ContainingType, _errorDetail);
 
     /// <summary>
     ///     Whether the <paramref name="type" /> is <c>IOperationResult</c>, the interface of <c>Result</c> and <c>Result&lt;T&gt;</c>.
