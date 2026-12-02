@@ -80,6 +80,7 @@ public class ResultAnalyzerUnitTests
     [Theory]
     [InlineData(Rules.IgnoredValueId, "var r = ok.IfSuccess(x => Compute());")]
     [InlineData(Rules.DiscardedResultId, "GetResult();")]
+    [InlineData(Rules.InvalidPointerSegmentId, "var p = ErrorDetail.Pointer(\"items\", 1.5);")]
     public void Analyze_WarningRuleDisabledByAPragma_ReportsNothing(string id, string statement)
     {
         // Arrange
@@ -114,6 +115,7 @@ public class ResultAnalyzerUnitTests
     [Theory]
     [InlineData(Rules.IgnoredValueId, "var r = Load().IfSuccess(x => x.CompareTo(0));")]
     [InlineData(Rules.DiscardedResultId, "Load();")]
+    [InlineData(Rules.InvalidPointerSegmentId, "var p = ErrorDetail.Pointer(\"items\", 1.5);")]
     public void Analyze_WarningRuleSuppressedByTheCompilationOptions_ReportsNothing(string id, string statement)
     {
         // Arrange
@@ -148,6 +150,7 @@ public class ResultAnalyzerUnitTests
     [Theory]
     [InlineData("var r = Load().IfSuccess(x => x.CompareTo(0));")]
     [InlineData("Load();")]
+    [InlineData("var p = ErrorDetail.Pointer(\"items\", 1.5);")]
     public void Analyze_WarningRuleInGeneratedCode_ReportsNothing(string statement)
     {
         // Arrange
@@ -190,6 +193,7 @@ public class ResultAnalyzerUnitTests
     [Theory]
     [InlineData(Rules.IgnoredValueId)]
     [InlineData(Rules.DiscardedResultId)]
+    [InlineData(Rules.InvalidPointerSegmentId)]
     public void SupportedDiagnostics_WarningRule_IsConfigurable(string id)
     {
         // Act
@@ -223,6 +227,7 @@ public class ResultAnalyzerUnitTests
             expectedStart + "MR0004.md",
             expectedStart + "MR0005.md",
             expectedStart + "MR0006.md",
+            expectedStart + "MR0007.md",
         ]);
     }
 

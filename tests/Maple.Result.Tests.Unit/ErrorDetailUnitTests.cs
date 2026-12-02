@@ -10,6 +10,9 @@
 
 using Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
 using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 
 namespace Maple.Results.Tests.Unit;
 
@@ -530,6 +533,205 @@ public class ErrorDetailUnitTests
         var exception = Record.Exception(() => ErrorDetail.Pointer("items", (Int128)1));
 
         exception.ShouldBeOfType<ArgumentException>();
+    }
+
+    #endregion
+
+    #region Pointer with a collection
+
+    // See issue #364.
+
+    private const string SpreadHint = "To pass the elements of a collection as segments, spread it into a collection expression, e.g., "
+        + "[.. segments] or [\"items\", .. segments]. (Parameter 'segments')";
+
+    [Fact]
+    public void Pointer_ListOfObjects_JoinsItsElements()
+    {
+        // Arrange
+        var segments = new List<object> { "items", 0, "name" };
+
+        // Act
+        var pointer = ErrorDetail.Pointer(segments);
+
+        // Assert
+        pointer.ShouldBe("/items/0/name");
+    }
+
+    [Fact]
+    public void Pointer_SequenceOfObjects_JoinsItsElements()
+    {
+        // Arrange
+        var segments = new List<object> { "items", 0, "name" }.Where(segment => segment is not null);
+
+        // Act
+        var pointer = ErrorDetail.Pointer(segments);
+
+        // Assert
+        pointer.ShouldBe("/items/0/name");
+    }
+
+    [Fact]
+    public void Pointer_ListOfStrings_JoinsTheNames()
+    {
+        // Arrange
+        var names = new List<string> { "address", "city" };
+
+        // Act
+        var pointer = ErrorDetail.Pointer(names);
+
+        // Assert
+        pointer.ShouldBe("/address/city");
+    }
+
+    [Fact]
+    public void Pointer_ImmutableArrayOfObjects_JoinsItsElements()
+    {
+        // Arrange
+        var segments = ImmutableArray.Create<object>("items", 1L);
+
+        // Act
+        var pointer = ErrorDetail.Pointer(segments);
+
+        // Assert
+        pointer.ShouldBe("/items/1");
+    }
+
+    [Fact]
+    public void Pointer_EmptyCollection_ReturnsEmptyPointer()
+    {
+        ErrorDetail.Pointer(new List<object>()).ShouldBe(string.Empty);
+    }
+
+    [Fact]
+    public void Pointer_CollectionWithSpecialCharacters_EscapesTheNames()
+    {
+        // Arrange
+        var names = new List<string> { "a/b", "~1" };
+
+        // Act
+        var pointer = ErrorDetail.Pointer(names);
+
+        // Assert
+        pointer.ShouldBe("/a~1b/~01");
+    }
+
+    [Fact]
+    public void Pointer_Sequence_IsEnumeratedOnce()
+    {
+        // Arrange
+        var enumerations = 0;
+        IEnumerable<object> Segments()
+        {
+            enumerations++;
+            yield return "items";
+            yield return 0;
+        }
+
+        // Act
+        _ = ErrorDetail.Pointer(Segments());
+
+        // Assert
+        enumerations.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Pointer_NullCollection_ThrowsArgumentNullException()
+    {
+        // Act
+        var exception = Record.Exception(() => ErrorDetail.Pointer((IEnumerable<object>)null!));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentNullException>();
+        var argumentException = exception as ArgumentNullException;
+        argumentException.ShouldNotBeNull();
+        argumentException.ParamName.ShouldBe("segments");
+    }
+
+    [Fact]
+    public void Pointer_CollectionWithNullSegment_ThrowsArgumentNullException()
+    {
+        // Arrange
+        var segments = new List<object> { "items", null! };
+
+        // Act
+        var exception = Record.Exception(() => ErrorDetail.Pointer(segments));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentNullException>();
+    }
+
+    [Fact]
+    public void Pointer_CollectionWithNegativeIndex_ThrowsArgumentOutOfRangeException()
+    {
+        // Arrange
+        var segments = new List<object> { "items", -1 };
+
+        // Act
+        var exception = Record.Exception(() => ErrorDetail.Pointer(segments));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void Pointer_CollectionWithSegmentOfAnotherType_ThrowsArgumentException()
+    {
+        // Arrange
+        var segments = new List<object> { "items", 1.5 };
+
+        // Act
+        var exception = Record.Exception(() => ErrorDetail.Pointer(segments));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentException>();
+    }
+
+    [Fact]
+    public void Pointer_ListOfIntegersAsOneSegment_ThrowsArgumentExceptionThatShowsHowToSpreadIt()
+    {
+        // Arrange
+        var indexes = new List<int> { 1, 2 };
+        const string ExpectedMessage = "A segment of a JSON Pointer must be a string or an integer (e.g., an int or a long), not "
+            + "‘System.Collections.Generic.List`1[System.Int32]’. " + SpreadHint;
+
+        // Act
+        var exception = Record.Exception(() => ErrorDetail.Pointer(indexes));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentException>();
+        exception.Message.ShouldBe(ExpectedMessage);
+    }
+
+    [Fact]
+    public void Pointer_ArrayOfIntegersAsOneSegment_ThrowsArgumentExceptionThatShowsHowToSpreadIt()
+    {
+        // Arrange
+        var indexes = new[] { 1, 2 };
+        const string ExpectedMessage = "A segment of a JSON Pointer must be a string or an integer (e.g., an int or a long), not "
+            + "‘System.Int32[]’. " + SpreadHint;
+
+        // Act
+        var exception = Record.Exception(() => ErrorDetail.Pointer(indexes));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentException>();
+        exception.Message.ShouldBe(ExpectedMessage);
+    }
+
+    [Fact]
+    public void Pointer_CollectionAfterAName_ThrowsArgumentExceptionThatShowsHowToSpreadIt()
+    {
+        // Arrange
+        var path = new List<object> { 0, "name" };
+        const string ExpectedMessage = "A segment of a JSON Pointer must be a string or an integer (e.g., an int or a long), not "
+            + "‘System.Collections.Generic.List`1[System.Object]’. " + SpreadHint;
+
+        // Act
+        var exception = Record.Exception(() => ErrorDetail.Pointer("items", path));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentException>();
+        exception.Message.ShouldBe(ExpectedMessage);
     }
 
     #endregion

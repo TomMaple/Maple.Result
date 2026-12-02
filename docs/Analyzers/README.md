@@ -1,6 +1,6 @@
 # Analyzer
 
-The `Maple.Result` package contains a Roslyn analyzer, `Maple.Result.Analyzers`. It reports the calls that compile but do not do what they look like: a task that nobody awaits, a failure that nobody sees, and a task or a result stored as the value of another result.
+The `Maple.Result` package contains a Roslyn analyzer, `Maple.Result.Analyzers`. It reports the calls that compile but do not do what they look like: a task that nobody awaits, a failure that nobody sees, a task or a result stored as the value of another result, and a segment of a JSON Pointer that makes `ErrorDetail.Pointer` throw.
 
 ## Contents
 * [Installation](#installation)
@@ -17,7 +17,7 @@ There is nothing to install. The analyzer is part of the `Maple.Result` package:
 The analyzer needs **Roslyn 5.0** (the C# 14 compiler) or newer, which is what every tool that targets `net10.0` uses: the .NET 10 SDK, Visual Studio 2026 (18.0) or newer, and JetBrains Rider 2025.3 or newer. Microsoft supports targeting `net10.0` only from Visual Studio 18.0, and makes that version the floor for analyzers of the .NET 10 SDK ([.NET SDK, MSBuild, and Visual Studio versioning](https://learn.microsoft.com/dotnet/core/porting/versioning-sdk-msbuild-vs)).
 
 > [!WARNING]
-> An older compiler cannot load the analyzer. It reports warning **CS9057** (“Analyzer assembly … cannot be used because it references version 5.0.0.0 of the compiler”), and then MR0001 to MR0006 are not reported at all: the calls that they report compile without a message. That happens with Visual Studio 2022, or with a project that pins an older compiler (`Microsoft.Net.Compilers.Toolset` before 5.0). Use a tool from the list above, and do not ignore CS9057.
+> An older compiler cannot load the analyzer. It reports warning **CS9057** (“Analyzer assembly … cannot be used because it references version 5.0.0.0 of the compiler”), and then MR0001 to MR0007 are not reported at all: the calls that they report compile without a message. That happens with Visual Studio 2022, or with a project that pins an older compiler (`Microsoft.Net.Compilers.Toolset` before 5.0). Use a tool from the list above, and do not ignore CS9057.
 
 ## Rules
 | Rule | Severity | Title | Example |
@@ -28,6 +28,7 @@ The analyzer needs **Roslyn 5.0** (the C# 14 compiler) or newer, which is what e
 | [MR0004](MR0004.md) | Error | A side effect method drops the result of its function | `result.IfSuccess(x => Validate(x))` loses a failure of `Validate` |
 | [MR0005](MR0005.md) | Warning | IfSuccess or IfError ignores the value of its function | `var normalized = result.IfSuccess(x => Normalize(x));` keeps the original result |
 | [MR0006](MR0006.md) | Warning | A result is discarded | `await SaveAsync(order);` loses a failed `Result` |
+| [MR0007](MR0007.md) | Warning | A segment of ErrorDetail.Pointer is never a name or an index | `ErrorDetail.Pointer("items", path)` throws for a collection passed as one segment |
 
 The category of every rule is `Usage`.
 
@@ -45,6 +46,7 @@ nothing about the severity of a rule, and it is never reused for another rule.
 | [MR0004](MR0004.md) | Renames `IfSuccess` to `Then` and `IfSuccessAsync` to `ThenAsync`; `IfError` to `Else` and `IfErrorAsync` to `ElseAsync` when the function returns an `Error` or the type of the result itself. |
 | [MR0005](MR0005.md) | Renames `IfSuccess` to `Then`, `IfError` to `Else`, `IfSuccessAsync` to `ThenAsync`, and `IfErrorAsync` to `ElseAsync`. |
 | [MR0006](MR0006.md) | Adds a discard: `_ = …`. For a task of a result that is not awaited, it awaits the task and discards the result (`_ = await …`) where an `await` is allowed in an `async` function or in top-level statements (not in a `lock` or `unsafe` statement, nor after a null-conditional access), and is not offered elsewhere. |
+| [MR0007](MR0007.md) | Spreads a collection passed as one segment into a collection expression, with the other segments of the call: `ErrorDetail.Pointer(indexes)` becomes `ErrorDetail.Pointer([.. indexes])`, and `ErrorDetail.Pointer("items", path)` becomes `ErrorDetail.Pointer(["items", .. path])`. A segment of another type (e.g., a `char`) has no fix. |
 
 A method renamed to its `Async` form returns a task, so the code fix also awaits the call, as the code fixes of Microsoft for the same change do (VSTHRD103 of the threading analyzers, and the asynchronous assertions of MSTest):
 
@@ -58,8 +60,8 @@ Fix All (in a document, a project or the solution) applies the fix of each diagn
 
 ## What the analyzer looks at
 * C# code. A project that does not reference the library is not analyzed.
-* Generated code, for the errors: MR0001 to MR0004 are reported there too, as a compile error would be. MR0005 and MR0006 are not reported in generated code.
-* MR0001 to MR0005 report only the calls of the members of the library. A call of another method is not reported, also when it discards a task in the same way (e.g., `ids.ForEach(id => SaveAsync(id))`).
+* Generated code, for the errors: MR0001 to MR0004 are reported there too, as a compile error would be. MR0005 to MR0007 are not reported in generated code.
+* MR0001 to MR0005 and MR0007 report only the calls of the members of the library. A call of another method is not reported, also when it discards a task in the same way (e.g., `ids.ForEach(id => SaveAsync(id))`).
 * MR0006 reports a call of any method that returns a `Result`, a `Result<T>`, an `IOperationResult`, or a `Task` or a `ValueTask` of one, and an `await` of anything that gives one (e.g., a call with `ConfigureAwait`, or a variable).
 * A call that does not compile is the compiler’s to report: see the next section.
 
@@ -92,7 +94,7 @@ A call that is meant as it is written says so in the code, and is then not repor
 * switching the analyzers off as a whole: the MSBuild property `RunAnalyzers` set to `false` (or `RunAnalyzersDuringBuild`, for builds only), which switches off every analyzer of the project;
 * switching off only the analyzers of this package: the MSBuild property `MapleResultAnalyzers` set to `false` (`<MapleResultAnalyzers>false</MapleResultAnalyzers>` in the project file, or in a `Directory.Build.props` file for several projects). `ExcludeAssets="analyzers"` on the `PackageReference` is not enough: the package adds its analyzers to the C# projects that reference it, also through another package.
 
-**The warnings (MR0005 and MR0006) are ordinary rules.** Their severity is set as for any other analyzer:
+**The warnings (MR0005 to MR0007) are ordinary rules.** Their severity is set as for any other analyzer:
 
 * in an `.editorconfig` file: `dotnet_diagnostic.MR0005.severity = none` (or `suggestion`, `warning`, `error`);
 * in the code, around one place: `#pragma warning disable MR0006` and `#pragma warning restore MR0006`;
@@ -103,4 +105,4 @@ Visual Studio skips the analyzers in the builds that it starts implicitly (e.g.,
 See more: [Configuration options for code analysis](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/configuration-options), [Suppress code analysis warnings](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/suppress-warnings)
 
 ## Without the analyzer
-The analyzer is the only check of these calls: the library has no other one. With the analyzers switched off, or a rule silenced, the calls that it reports compile without a message and run as they are written: the task is not awaited, the failure is lost, the result holds a task.
+The analyzer is the only check of these calls: the library has no other one. With the analyzers switched off, or a rule silenced, the calls that it reports compile without a message and run as they are written: the task is not awaited, the failure is lost, the result holds a task. `ErrorDetail.Pointer` checks its segments when it runs: a segment that MR0007 reports makes it throw, with a message that shows how to spread a collection.

@@ -49,6 +49,11 @@ public static partial class Rules
     /// </summary>
     public const string DiscardedResultId = "MR0006";
 
+    /// <summary>
+    ///     MR0007: a segment of <c>ErrorDetail.Pointer</c> is never a name or an index.
+    /// </summary>
+    public const string InvalidPointerSegmentId = "MR0007";
+
     #endregion
 
     #region properties
@@ -76,6 +81,12 @@ public static partial class Rules
     ///     The property is absent when no rename fixes the call.
     /// </summary>
     public const string RenameToProperty = "RenameTo";
+
+    /// <summary>
+    ///     The name of the diagnostic property of MR0007 that is present when the segment is a collection, which the code fix spreads into a
+    ///     collection expression (<c>[.. indexes]</c>). The property is absent for a segment of another type, which no fix resolves.
+    /// </summary>
+    public const string SpreadProperty = "Spread";
 
     #endregion
 
@@ -149,6 +160,19 @@ public static partial class Rules
                      + "To keep it on purpose, name the type arguments or wrap it with Result.FromValue.",
         helpLinkUri: HelpLinkBase + InferredResultValueId + ".md",
         customTags: ErrorTags);
+
+    internal static readonly DiagnosticDescriptor InvalidPointerSegment = new(
+        InvalidPointerSegmentId,
+        "A segment of ErrorDetail.Pointer is never a name or an index",
+        // {1}: how to spread a collection, or what to pass instead of a value of another type.
+        "ErrorDetail.Pointer throws at run time for a segment of type {0}, which is not a name or an index. {1}.",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "ErrorDetail.Pointer takes its segments as objects, so a segment of any type compiles, and one that is not a string or a built-in "
+                     + "integer makes it throw an ArgumentException, e.g., in the code that builds a validation error. A collection is one segment when it "
+                     + "is passed with other segments, or when no overload takes it (e.g., a List<int>).",
+        helpLinkUri: HelpLinkBase + InvalidPointerSegmentId + ".md");
 
     internal static readonly DiagnosticDescriptor UnawaitedTask = new(
         UnawaitedTaskId,

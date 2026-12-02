@@ -39,7 +39,8 @@ var error = Error.Validation(ErrorUri.Tag("tag:test.com,2024:SignupErrors-Invali
 | Name | Description |
 | ---- | ----------- |
 | [IsValidPointer(String)](ErrorDetail_IsValidPointer.md) | Determines whether the value is a JSON Pointer that the constructor accepts. |
-| [Pointer(ReadOnlySpan&lt;Object&gt;)](ErrorDetail_Pointer.md) | Builds a JSON Pointer from names and array indexes, escaping the names. |
+| [Pointer(IEnumerable&lt;Object&gt;)](ErrorDetail_Pointer.md#pointerienumerableobject) | Builds a JSON Pointer from a collection of names and array indexes, escaping the names. |
+| [Pointer(ReadOnlySpan&lt;Object&gt;)](ErrorDetail_Pointer.md#pointerreadonlyspanobject) | Builds a JSON Pointer from names and array indexes, passed one by one, escaping the names. |
 
 ## See Also
 * [Error](../Error/Error.md)

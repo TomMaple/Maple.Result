@@ -22,7 +22,7 @@ The value to check, e.g., the pointer of an error occurrence received from anoth
 ## Remarks
 The method never throws, and a rejected value is checked without throwing an exception internally, so it suits values that are often invalid, such as the `pointer` of an `errors` item written by another service. It applies the same rules as the constructor, which throws an [ArgumentException](https://learn.microsoft.com/dotnet/api/system.argumentexception) for a rejected value.
 
-`null` is “no pointer”, which the constructor accepts, but there is nothing to check, so the result is `false`. The result of [Pointer(ReadOnlySpan&lt;Object&gt;)](ErrorDetail_Pointer.md) is always valid.
+`null` is “no pointer”, which the constructor accepts, but there is nothing to check, so the result is `false`. The result of [Pointer](ErrorDetail_Pointer.md) is always valid.
 
 ## Examples
 ```csharp
@@ -36,6 +36,6 @@ var errorDetail = new ErrorDetail(propertyPointer, detail);
 
 ## See Also
 * [ErrorDetail.PropertyPointer](ErrorDetail_PropertyPointer.md)
-* [ErrorDetail.Pointer(ReadOnlySpan&lt;Object&gt;)](ErrorDetail_Pointer.md)
+* [ErrorDetail.Pointer](ErrorDetail_Pointer.md)
 * [Problem details: Reading problem details](../../problem-details.md#reading-problem-details)
 * [RFC 6901: JavaScript Object Notation (JSON) Pointer](https://datatracker.ietf.org/doc/html/rfc6901)
