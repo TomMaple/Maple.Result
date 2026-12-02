@@ -153,7 +153,7 @@ where the parameters are:
 
 To add a single detail to an existing error, use `error.WithErrorDetail(…)`, which returns a copy. To remove all details, e.g., from an error read from another service before it is passed on, use `error.WithoutErrorDetails()`, which returns a copy too, or `WithoutErrorDetails()` of an `ErrorBuilder`.
 
-The `propertyPointer` is a JSON Pointer. For a name taken from the input (a dictionary key, a form field), build it with `ErrorDetail.Pointer("items", 0, name)`: it escapes `~` and `/` in the names, so the pointer is always valid.
+The `propertyPointer` is a JSON Pointer. For a name taken from the input (a dictionary key, a form field), build it with `ErrorDetail.Pointer("items", 0, name)`: it escapes `~` and `/` in the names, so the pointer is always valid. A path collected while walking the input is passed as it is (a `List<object>` or a `List<string>`), or spread into a collection expression (`ErrorDetail.Pointer(["items", .. indexes])`); the analyzer reports a collection passed as one segment ([MR0007](../Analyzers/MR0007.md)).
 
 See more: [ErrorDetail](../Reference/ErrorDetail/ErrorDetail.md)
 
