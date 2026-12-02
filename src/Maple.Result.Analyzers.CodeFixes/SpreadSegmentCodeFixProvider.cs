@@ -59,10 +59,10 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
                 continue;
 
             // The segments: the arguments of the call, or the elements of the collection expression that the segment is in.
-            var segments = root!.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true).Parent switch
+            SyntaxNode? segments = root!.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true).Parent switch
             {
                 ArgumentSyntax { Parent: ArgumentListSyntax arguments } => arguments,
-                ExpressionElementSyntax { Parent: CollectionExpressionSyntax collection } => (SyntaxNode)collection,
+                ExpressionElementSyntax { Parent: CollectionExpressionSyntax collection } => collection,
                 _ => null,
             };
 

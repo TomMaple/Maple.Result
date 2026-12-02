@@ -11,6 +11,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using System.Collections.Immutable;
+using System.Linq;
 
 namespace Maple.Results.Analyzers;
 
@@ -74,13 +75,11 @@ internal static class PointerSegments
             ? nullable.TypeArguments[0]
             : type;
 
-        foreach (var special in NameAndIndexTypes)
-        {
-            var nameOrIndexType = compilation.GetSpecialType(special);
+        var nameOrIndexTypes = NameAndIndexTypes.Select(compilation.GetSpecialType);
+        var mayBeNameOrIndex = nameOrIndexTypes.Any(nameOrIndexType => IsValueAsItIs(compilation, nameOrIndexType, underlying));
 
-            if (IsValueAsItIs(compilation, nameOrIndexType, underlying))
-                return PointerSegmentKind.MayBeNameOrIndex;
-        }
+        if (mayBeNameOrIndex)
+            return PointerSegmentKind.MayBeNameOrIndex;
 
         var enumerable = compilation.GetSpecialType(SpecialType.System_Collections_IEnumerable);
 
