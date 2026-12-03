@@ -223,3 +223,26 @@ over it.
    of the repository (`git fetch --tags`).
 1. Every breaking change is documented in the migration guide of the major version it is released in, with what
    changed, why, and how to update the calling code.
+
+## Not used, and why
+Tools and settings that were considered for this repository and left out. A change of the situation (e.g., a second
+maintainer) is a reason to revisit them.
+
+1. `Microsoft.CodeAnalysis.PublicApiAnalyzers` (#254): its API file records signatures only, so it does not show the
+   `[OverloadResolutionPriority]` attributes, which decide what a call binds to, and it reports every asynchronous
+   overload, as each has the optional parameter `continueOnCapturedContext` (RS0026, RS0027). The package validation
+   (see [Releasing](releasing.md#package-validation)) reports a removed or changed member, and the binding tests check
+   what calls bind to.
+1. Required approvals on `main`: 0 while there is a single maintainer. GitHub does not let authors approve their own
+   pull requests, and an approval by a second account or a bot would only rubber-stamp them; the required checks are
+   the gate. Set it to 1 once a regular reviewer with write access exists.
+1. “Require branches to be up to date before merging”: too much rebasing for a single maintainer and Dependabot.
+1. Immutable releases: *Publish* attaches the packages after the release is published, which an immutable release does
+   not allow. The `release-tags` ruleset protects the tags instead. Revisit if *Draft release* ever builds the package
+   and attaches it to the draft.
+1. A required reviewer on the `nuget` environment: *Publish release* is already a manual step.
+1. An operating system matrix in CI: the library is managed code without platform-specific code.
+1. A DCO or a CLA: the MIT license and the GitHub Terms of Service (inbound = outbound) are enough.
+1. A maintenance branch for an earlier major version: only the latest major version is supported. If a fix of an
+   earlier one is ever needed, *Draft release* has to accept a `release/X.x` branch, and the `main` ruleset and CI have
+   to cover it.
