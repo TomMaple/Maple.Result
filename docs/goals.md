@@ -28,3 +28,5 @@
 	1. Well-organized.
 	1. Consistent.
 	1. Supporting standard scenarios so there is no need to “reinvent the wheel”.
+
+What the library leaves out or does differently on purpose, and why, is in the [design decisions](design-decisions.md).

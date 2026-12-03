@@ -172,6 +172,9 @@ This library minimizes the amount of extension methods:
 * `Recover()` is `Else()` (e.g., `Else<TResult>(TResult, Func<Error, TResult>)`),
 * `Fold()` is `Match()`: two functions that return one type (e.g., `Match<T, TOut>(Result<T>, Func<T, TOut>, Func<Error, TOut>)`); `Switch()` runs two actions instead.
 
+### Why is there no `Combine()`, `GetValueOrDefault()` or custom error type?
+They are left out on purpose: each would hide an error or make it something a client cannot read. The [design decisions](docs/design-decisions.md) list what the library leaves out or does differently, why, and what to use instead.
+
 ## Documentation
 ### Guides
 * [Results](docs/guides/results.md) — returning and reading a `Result` and a `Result<T>`
@@ -180,6 +183,7 @@ This library minimizes the amount of extension methods:
 * [Analyzer](docs/Analyzers/README.md) — the rules MR0001 to MR0007, their code fixes and their configuration
 * [The Result pattern](docs/guides/result-pattern.md) — benefits, a comparison with exceptions, and articles
 * [Problem details format](docs/problem-details.md) — how an `Error` is written as an RFC 9457 problem details object and read back
+* [Design decisions](docs/design-decisions.md) — what the library leaves out on purpose, and why
 * [Migration guide from 2.x to 3.0](docs/migration-v2-to-v3.md)
 
 ### Reference

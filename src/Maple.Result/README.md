@@ -75,6 +75,7 @@ Result sendResult = await GetContactAsync(id)
 * [Analyzer](https://github.com/TomMaple/Maple.Result/blob/main/docs/Analyzers/README.md) — the rules MR0001 to MR0007, their code fixes and their configuration
 * [The Result pattern](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/result-pattern.md) — benefits, a comparison with exceptions, and articles
 * [Problem details format](https://github.com/TomMaple/Maple.Result/blob/main/docs/problem-details.md) — how an `Error` is written as an RFC 9457 problem details object and read back
+* [Design decisions](https://github.com/TomMaple/Maple.Result/blob/main/docs/design-decisions.md) — what the library leaves out on purpose, and why
 * [Reference](https://github.com/TomMaple/Maple.Result/blob/main/docs/Reference/namespace.md) — every type and member
 
 ## Related packages
