@@ -27,7 +27,7 @@ A path collected while walking the input, e.g., a `List<object>` of names and in
 Spread such a collection into a collection expression: `Pointer([.. indexes])`, `Pointer(["items", .. path])`. The message of the exception says so, and the analyzer reports such a call: see [MR0007](../../Analyzers/MR0007.md), whose code fix writes the collection expression.
 
 ## Pointer(ReadOnlySpan&lt;Object&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.4/src/Maple.Result/ErrorDetail.cs#L119" target="_blank">ErrorDetail.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/ErrorDetail.cs#L121" target="_blank">ErrorDetail.cs</a>
 
 Builds a JSON Pointer from names and array indexes, passed one by one, escaping the names.
 
@@ -68,7 +68,7 @@ var error = Error.Validation(ErrorUri.Tag("tag:exampleapp.com,2026:errors:items:
 ```
 
 ## Pointer(IEnumerable&lt;Object&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorDetail.cs#L179" target="_blank">ErrorDetail.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/ErrorDetail.cs#L179" target="_blank">ErrorDetail.cs</a>
 
 Builds a JSON Pointer from a collection of names and array indexes, escaping the names, e.g., a path collected while walking the input.
 

@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.4/src/Maple.Result/TemplatedMessage.cs#L136" target="_blank">TemplatedMessage.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/TemplatedMessage.cs#L136" target="_blank">TemplatedMessage.cs</a>
 
 Tries to create a new instance of the [TemplatedMessage](TemplatedMessage.md) record with the rules of the constructor [TemplatedMessage(String, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](TemplatedMessage_constructors.md#templatedmessagestring-ienumerablekeyvaluepairstring-object).
 

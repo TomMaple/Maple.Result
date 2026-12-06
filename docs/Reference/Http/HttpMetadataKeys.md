@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results.Http](namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/Http/HttpMetadataKeys.cs" target="_blank">HttpMetadataKeys.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/HttpMetadataKeys.cs" target="_blank">HttpMetadataKeys.cs</a>
 
 The [Metadata](../Error/Error_Metadata.md) keys that the packages which write and read problem details ([RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457)) treat in a special way.
 
@@ -22,9 +22,9 @@ The keys are **not reserved**: [WithMetadata(String, Object)](../Error/Error_Wit
 ## Fields
 | Name | Value | Description |
 | ---- | ----- | ----------- |
-| <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/Http/HttpMetadataKeys.cs#L40" target="_blank">HttpRequestError</a> | `"httpRequestError"` | The name of the [HttpRequestError](https://learn.microsoft.com/dotnet/api/system.net.http.httprequesterror) of an HTTP call that failed (a [String](https://learn.microsoft.com/dotnet/api/system.string), e.g., `ResponseEnded`). A writer leaves it out by default, and a reader never reads it from a body. |
-| <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/Http/HttpMetadataKeys.cs#L51" target="_blank">HttpStatusCode</a> | `"httpStatusCode"` | The status code of the response to an HTTP call (an [Int32](https://learn.microsoft.com/dotnet/api/system.int32), e.g., `404`), on an error mapped from that response. A writer leaves it out by default, as the status code of the response being written is the `status` member, and a reader never reads it from a body. |
-| <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/Http/HttpMetadataKeys.cs#L61" target="_blank">TraceId</a> | `"traceId"` | The identifier of the trace of a request (a [String](https://learn.microsoft.com/dotnet/api/system.string)), the extension member that ASP.NET Core adds to the problem details of the request it answers. A writer does not let a metadata entry replace the value of the request it answers, and a reader keeps the value of the body. |
+| <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/HttpMetadataKeys.cs#L40" target="_blank">HttpRequestError</a> | `"httpRequestError"` | The name of the [HttpRequestError](https://learn.microsoft.com/dotnet/api/system.net.http.httprequesterror) of an HTTP call that failed (a [String](https://learn.microsoft.com/dotnet/api/system.string), e.g., `ResponseEnded`). A writer leaves it out by default, and a reader never reads it from a body. |
+| <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/HttpMetadataKeys.cs#L51" target="_blank">HttpStatusCode</a> | `"httpStatusCode"` | The status code of the response to an HTTP call (an [Int32](https://learn.microsoft.com/dotnet/api/system.int32), e.g., `404`), on an error mapped from that response. A writer leaves it out by default, as the status code of the response being written is the `status` member, and a reader never reads it from a body. |
+| <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/HttpMetadataKeys.cs#L61" target="_blank">TraceId</a> | `"traceId"` | The identifier of the trace of a request (a [String](https://learn.microsoft.com/dotnet/api/system.string)), the extension member that ASP.NET Core adds to the problem details of the request it answers. A writer does not let a metadata entry replace the value of the request it answers, and a reader keeps the value of the body. |
 
 ## Examples
 Read the status code of the call that failed, on an error that `Maple.Result.Extensions.HttpClient` mapped from a response:

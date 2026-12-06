@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.4/src/Maple.Result/Error.cs#L346" target="_blank">Error.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Error.cs#L346" target="_blank">Error.cs</a>
 
 Determines whether a [Metadata](Error_Metadata.md) entry can have the specified key, with the rules of [WithMetadata(String, Object)](Error_WithMetadata.md#withmetadatastring-object) and [ErrorBuilder.WithMetadata(String, Object)](../ErrorBuilder/ErrorBuilder_WithMetadata.md#withmetadatastring-object).
 
