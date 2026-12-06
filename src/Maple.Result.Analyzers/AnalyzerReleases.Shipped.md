@@ -13,3 +13,4 @@ MR0003 | Usage | Error | A task, a result or an Error is stored as the value of 
 MR0004 | Usage | Error | A side effect method drops the result of its function
 MR0005 | Usage | Warning | IfSuccess or IfError ignores the value of its function
 MR0006 | Usage | Warning | A result is discarded
+MR0007 | Usage | Warning | A segment of ErrorDetail.Pointer is never a name or an index
