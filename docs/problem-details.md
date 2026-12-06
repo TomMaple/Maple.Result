@@ -2,7 +2,7 @@
 
 How an `Error` is written as a problem details object ([RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457)) and read back. The packages that write problem details (`Maple.Result.Extensions.AspNetCore`, `MinimalApi`, `Functions.Worker`) and the ones that read them (`Maple.Result.Extensions.HttpClient`) follow this format, so an error written by one service is read the same way by another.
 
-The member names are available as constants in [ProblemDetailsMembers](Reference/Http/ProblemDetailsMembers.md), in the `Maple.Results.Http` namespace.
+The member names are available as constants in [ProblemDetailsMembers](Reference/Http/ProblemDetailsMembers.md), and the metadata keys with rules of their own in [HttpMetadataKeys](Reference/Http/HttpMetadataKeys.md), both in the `Maple.Results.Http` namespace.
 
 ## Contents
 * [Example](#example)
@@ -10,6 +10,7 @@ The member names are available as constants in [ProblemDetailsMembers](Reference
 * [Error details (`errors`)](#error-details-errors)
 * [Templated messages (`detailTemplated`)](#templated-messages-detailtemplated)
 * [Metadata (extension members)](#metadata-extension-members)
+* [HTTP metadata keys](#http-metadata-keys)
 * [Category and status](#category-and-status)
 * [Reading problem details](#reading-problem-details)
 
@@ -128,7 +129,25 @@ The top-level members of the format are **reserved**: `type`, `title`, `status`,
 
 A metadata key is not empty and does not start or end with white space (e.g., `" type"`, which would be written next to `type`); white space inside a key is allowed. Like the reserved names and the comparison of the keys ignoring case, this is a rule of this library: JSON allows any string as a member name (RFC 8259, section 4), and the naming recommendations of RFC 9457 (section 4) are not mandatory.
 
-Members added by the host are not reserved either: e.g., ASP.NET Core adds `traceId`. When a metadata entry has the same key, the package that writes the response decides which value wins and documents it.
+Members added by the host are not reserved either: e.g., ASP.NET Core adds `traceId`. When a metadata entry has the same key, the package that writes the response decides which value wins and documents it; for `traceId`, the value of the host wins (see [HTTP metadata keys](#http-metadata-keys)).
+
+## HTTP metadata keys
+Three metadata keys have rules of their own for the packages that write and read problem details. They are constants of [HttpMetadataKeys](Reference/Http/HttpMetadataKeys.md):
+
+| Key                | Value  | Set by | Writer | Reader | Constant |
+| ------------------ | ------ | ------ | ------ | ------ | -------- |
+| `httpStatusCode`   | number | the client of an HTTP call, on an error mapped from its response (e.g., `404`) | leaves it out by default; may write it on request | never reads it | `HttpMetadataKeys.HttpStatusCode` |
+| `httpRequestError` | string | the client of an HTTP call that failed: the name of its `HttpRequestError` (e.g., `ResponseEnded`) | leaves it out by default; may write it on request | never reads it | `HttpMetadataKeys.HttpRequestError` |
+| `traceId`          | string | the host (ASP.NET Core adds it for the request it answers) | writes the value of the request it answers; a metadata entry does not replace it | reads it as a metadata entry | `HttpMetadataKeys.TraceId` |
+
+`httpStatusCode` and `httpRequestError` describe a call that a service made, not the response that it writes:
+
+* **A writer leaves them out by default.** An error that a service passes on from its own call to another service carries the status code of that call, while the status code of the response being written is `status`, mapped from the category. Written as they are, two status codes would be in one body. A writer may let you write them on request, e.g., for a client that shows the status of the upstream call.
+* **A reader never reads them from a body,** written or not. Its own call sets them from the response that it received; read from the body of another service, they would say that this call failed with the status code of a call that the other service made to a third one.
+
+`traceId` is a member of the host, not a key of this library: the package that writes the response adds the trace of the request it answers, and a metadata entry with the same key (e.g., the `traceId` read from an upstream service) does not replace it. A reader keeps the value of the body as a metadata entry, as the trace of the request in the service that wrote it, which can be looked up in the logs of that service.
+
+The keys are **not reserved**: `WithMetadata()` accepts them, because the client of an HTTP call sets them on its errors. The rules are about writing and reading problem details, not about the error.
 
 ## Category and status
 > [!NOTE]
@@ -163,10 +182,11 @@ Problem details written by other services do not always follow this format. The 
 * **`title`**: a missing or blank `title` is replaced by the phrase of the HTTP status code (e.g., "Not Found", RFC 9457, section 3.1.3).
 * **`pointer`** of an `errors` item: RFC 6901 (section 7) asks an application to state what it does with an invalid pointer. An invalid `pointer` is dropped and the `detail` of the item is kept, because the core rejects it (`ErrorDetail.IsValidPointer()` checks it without throwing); a reader may convert the keys of a known other syntax into a pointer (e.g., `Items[0].Name` of ASP.NET Core into `/Items/0/Name`). The case of the names is kept by default; a reader may let you change it (e.g., with a naming policy, so camel case gives `/items/0/name`).
 * **`detailTemplated`**: a templated message that the core rejects (e.g., a blank `templateId`, or parameter names that are repeated or differ only in case) is dropped as a whole; `TemplatedMessage.TryCreate()` creates it without throwing.
-* **Other members**: every member that is not a reserved member becomes a metadata entry with its key as written (e.g., `traceId`); a member whose key the core rejects (e.g., a blank key, or `Title`, a reserved member in another case) is dropped, and `Error.IsValidMetadataKey()` checks the key without throwing. When two members differ only in case (e.g., `traceId` and `TraceId`), the last one in the document is kept, with its spelling.
+* **Other members**: every member that is not a reserved member, `httpStatusCode` or `httpRequestError` (see [HTTP metadata keys](#http-metadata-keys)) becomes a metadata entry with its key as written (e.g., `traceId`); a member whose key the core rejects (e.g., a blank key, or `Title`, a reserved member in another case) is dropped, and `Error.IsValidMetadataKey()` checks the key without throwing. When two members differ only in case (e.g., `traceId` and `TraceId`), the last one in the document is kept, with its spelling.
 
 ## See Also
 * [ProblemDetailsMembers](Reference/Http/ProblemDetailsMembers.md)
+* [HttpMetadataKeys](Reference/Http/HttpMetadataKeys.md)
 * [Error](Reference/Error/Error.md)
 * [ErrorCategory](Reference/ErrorCategory.md)
 * [RFC 9457: Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457)

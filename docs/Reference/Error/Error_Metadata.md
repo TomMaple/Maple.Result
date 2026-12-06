@@ -58,6 +58,8 @@ public static class MetadataKeys
 var enriched = error.WithMetadata(MetadataKeys.TraceId, traceId);
 ```
 
+The keys that the packages which write and read problem details treat in a special way, `traceId` among them, are constants of [HttpMetadataKeys](../Http/HttpMetadataKeys.md).
+
 > [!NOTE]
 > This dictionary participates in the value-based equality of [Error](Error.md): it is compared **by content**, independent of the order of the entries. The keys are compared with their spelling, though lookups ignore case. See [Equals(Error)](Error_Equals.md).
 
