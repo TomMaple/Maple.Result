@@ -65,6 +65,26 @@ The *URI* patterns run in linear time (`RegexOptions.NonBacktracking`, about 1.5
 ### The HTTP mapping stays in the packages that write and read HTTP
 The core has no type that maps a category to a status code. The [default mapping](problem-details.md#category-and-status) is part of the problem details format, and the packages that write and read problem details implement it and let you change it in both directions. The core shares only the names of the format: `Maple.Results.Http` has the member names, and the default titles and type *URI*s of the status codes.
 
+### The error types of the packages are *URI Tags* of one scheme
+An error type that a `Maple.Result.*` package defines is a *URI Tag* (RFC 4151) of this form:
+
+```
+tag:mapledev.engineer,2026-03-03:errors:result/<aggregate>/<error-type>
+```
+
+e.g., `tag:mapledev.engineer,2026-03-03:errors:result/http-client/request-timed-out`.
+
+* **A *URI Tag*, not a *URI Locator*:** the type is an identifier that clients compare, and it has to outlive a move of the documentation or of the repository. A locator promises a page at that address for as long as the type exists; RFC 9457 allows a type that cannot be dereferenced and gives a *URI Tag* as its example.
+* **`mapledev.engineer,2026-03-03`:** the authority and a date on which it was held by the author. The date is part of the name of the authority and not a version: it is the same in every package and never changes.
+* **`errors`:** the namespace of the error types of the authority, so that the same authority can name other things. It is plural, as a namespace holds many types, and “error” rather than the “problem” of RFC 9457, as the library calls it an `Error` and an error is not always written as an HTTP response.
+* **`result`:** the family of the `Maple.Result.*` packages.
+* **`<aggregate>`:** the package or the area that defines the type (e.g., `http-client`, `resilience`). It is required, so that every type has the same depth and the name of a type can never be read as an aggregate. `core` is reserved for the types of this package, which defines none now: `HttpErrorUris` are *URI Locators* of the RFC sections of the status codes.
+* **`<error-type>`:** the name of the type (e.g., `rate-limited`).
+* **Lower case and kebab-case:** *URI Tags* are compared character by character (RFC 4151, section 2.4), so `requestTimedOut` and `requesttimedout` would be two types. With lower case only, a client cannot get the case wrong.
+* **A type is permanent:** it is never renamed or reused, as clients (also those that are not written in .NET) compare the type of a serialized error with it.
+
+The [errors guide](guides/errors.md#naming-a-uri-tag) suggests the same form for the types of your application, and shows the forms that other projects use.
+
 ## Chaining
 ### `Then()` and `Else()`, not `Map()` and `Bind()`
 One method transforms a result whatever the function returns: a value, a result or an error. A separate `Map()` would compile a function that returns a result into a result of a result, and a function that returns an `Error` into a successful result that holds the error. See [Why are methods like `Bind()`, `Map()` and `Tap()` not available?](../README.md#why-are-methods-like-bind-map-and-tap-not-available). There is also no single name for synchronous and asynchronous functions: `ThenAsync()` says that the call returns a task.
