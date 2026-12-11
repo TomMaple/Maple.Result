@@ -58,10 +58,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.Timeout(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:common:timeout"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/common/timeout"),
                 "Cannot update the account.",
                 "Updating the database timeout out.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/7489738495734857/details"),
+                ErrorUri.Locator("https://api.example.com/errors/7489738495734857/details"),
                 new TemplatedMessage("errors.account.update.timeout", ("accountId", "D12345"), ("action", "account:update")));
 ```
 

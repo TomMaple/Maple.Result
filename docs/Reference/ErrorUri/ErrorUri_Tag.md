@@ -12,7 +12,7 @@ public static ErrorUri Tag(string uriTag);
 
 ### Parameters
 #### `uriTag` [String](https://learn.microsoft.com/dotnet/api/system.string)
-The *URI Tag* (*RFC 4151*), e.g., `tag:example.com,2026:errors:out-of-credit`; non-ASCII characters must be percent-encoded, and an internationalized domain name must use its punycode (`xn--`) form.
+The *URI Tag* (*RFC 4151*), e.g., `tag:example.com,2026:errors:shop/payments/out-of-credit`; non-ASCII characters must be percent-encoded, and an internationalized domain name must use its punycode (`xn--`) form.
 
 ### Returns
 [ErrorUri](ErrorUri.md)
@@ -40,15 +40,15 @@ The scheme is case-insensitive (*RFC 3986*, section 3.1), so `TAG:example.com,20
 
 ## Examples
 ```csharp
-var errorUri = ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:notfound");
+var errorUri = ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/not-found");
 ```
 
 ```csharp
 var error = Error.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:notfound"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/not-found"),
                 "Cannot update the account.",
                 "The account with the provided ID has not been found.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/8783927589734857/details"),
+                ErrorUri.Locator("https://api.example.com/errors/8783927589734857/details"),
                 new TemplatedMessage("errors.account.notFound", ("accountId", "D12345"), ("action", "account:update")));
 ```
 

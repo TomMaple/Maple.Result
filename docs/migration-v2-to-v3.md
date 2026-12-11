@@ -236,7 +236,7 @@ The JSON written by the default serializers changed as follows, and a failed `Re
 | --- | --- | --- |
 | Failed `Result<T>` | `{"Error":{…}}` | throws (`Value` throws on a failed result) |
 | `Error` | no `Metadata` member | always has `"Metadata":{…}` (`{}` when empty) |
-| `TypeUri` and `InstanceUri` of an `Error` | a string, e.g., `"TypeUri":"tag:example.com,2026:errors:not-found"` | an object, e.g., `"TypeUri":{"Value":"tag:example.com,2026:errors:not-found"}`; `"InstanceUri":null` when there is none |
+| `TypeUri` and `InstanceUri` of an `Error` | a string, e.g., `"TypeUri":"tag:example.com,2026:errors:shop/orders/not-found"` | an object, e.g., `"TypeUri":{"Value":"tag:example.com,2026:errors:shop/orders/not-found"}`; `"InstanceUri":null` when there is none |
 | `DetailTemplated` of an `Error`, and a `TemplatedMessage` | `"Params":{…}` | `"Parameters":{…}` (see [`TemplatedMessage.Params` renamed to `Parameters`](#templatedmessageparams-renamed-to-parameters)) |
 | `Result` and `Result<T>` | no `IsSuccess` member | always has `"IsSuccess":…,"IsError":…`, e.g., `{"Value":128,"Error":null,"IsSuccess":true,"IsError":false}` |
 
@@ -431,14 +431,14 @@ Code that reads the properties as a `string` no longer compiles (CS0029, or CS00
 // before
 string type = error.TypeUri;
 string? instance = error.InstanceUri;
-if (error.TypeUri == "tag:example.com,2026:errors:not-found") { … }
-if (error is { TypeUri: "tag:example.com,2026:errors:not-found" }) { … }
+if (error.TypeUri == "tag:example.com,2026:errors:shop/orders/not-found") { … }
+if (error is { TypeUri: "tag:example.com,2026:errors:shop/orders/not-found" }) { … }
 
 // after
 string type = error.TypeUri.Value;
 string? instance = error.InstanceUri?.Value;
 if (error.TypeUri == OrderErrors.NotFoundType) { … }        // OrderErrors.NotFoundType is an ErrorUri
-if (error.TypeUri.Value is "tag:example.com,2026:errors:not-found") { … }
+if (error.TypeUri.Value is "tag:example.com,2026:errors:shop/orders/not-found") { … }
 ```
 
 The default JSON serializers write each of them as an object with a `Value` member (see [Changed JSON output](#changed-json-output)).

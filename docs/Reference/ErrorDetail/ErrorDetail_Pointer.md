@@ -63,7 +63,7 @@ ErrorDetail.Pointer();                     // (empty): the whole input
 ErrorDetail.Pointer([.. indexes]);         // /1/2, with a List<int> { 1, 2 }
 ErrorDetail.Pointer(["items", .. path]);   // /items/0/name, with a List<object> { 0, "name" }
 
-var error = Error.Validation(ErrorUri.Tag("tag:exampleapp.com,2026:errors:items:invalid"), "Invalid data.")
+var error = Error.Validation(ErrorUri.Tag("tag:example.com,2026:errors:shop/items/invalid"), "Invalid data.")
     .WithErrorDetail(ErrorDetail.Pointer("items", 1, fieldName), "The value is required.");
 ```
 

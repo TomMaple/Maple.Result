@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.LimitExceeded, typeUri, titl
 ## Examples
 ```csharp
 var error = ErrorBuilder.LimitExceeded(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
                 "Cannot generate the report.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

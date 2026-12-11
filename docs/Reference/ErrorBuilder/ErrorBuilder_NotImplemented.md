@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.NotImplemented, typeUri, tit
 ## Examples
 ```csharp
 var error = ErrorBuilder.NotImplemented(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:export:not-implemented"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/export/not-implemented"),
                 "The export format is not supported yet.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

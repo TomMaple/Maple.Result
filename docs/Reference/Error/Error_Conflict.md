@@ -58,10 +58,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.Conflict(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:update:conflict"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/update-conflict"),
                 "Cannot update the account.",
                 "The account was modified in the meantime. Please refresh the data before updating.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/6283365904847834/details"),
+                ErrorUri.Locator("https://api.example.com/errors/6283365904847834/details"),
                 new TemplatedMessage("errors.account.update.conflict", ("accountId", "D12345"), ("action", "account:update")));
 ```
 

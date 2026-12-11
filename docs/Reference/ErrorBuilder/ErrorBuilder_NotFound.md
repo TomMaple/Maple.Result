@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.NotFound, typeUri, title)`. 
 ## Examples
 ```csharp
 var error = ErrorBuilder.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:notfound"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/not-found"),
                 "Cannot update the account.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

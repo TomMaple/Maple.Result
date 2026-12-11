@@ -65,7 +65,7 @@ Keys are compared ignoring case: `WithoutMetadata("traceid")` removes the entry 
 ### Examples
 ```csharp
 var error = Error.LimitExceeded(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
                 "Cannot generate the report.")
             .WithMetadata("limit", 100)
             .WithMetadata("internalPolicyId", "P-42");

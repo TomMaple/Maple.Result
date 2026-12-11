@@ -58,10 +58,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.PermissionDenied(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:authorization:unauthorized"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/auth/permission-denied"),
                 "Cannot update the account.",
                 "The user is not authorized to update the account.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/4879843798564392/details"),
+                ErrorUri.Locator("https://api.example.com/errors/4879843798564392/details"),
                 new TemplatedMessage("errors.common.unauthorized", ("accountId", "D12345"), ("userId", 7894654), ("action", "account:update"), ("requiredPermission", "accounts.update")));
 ```
 

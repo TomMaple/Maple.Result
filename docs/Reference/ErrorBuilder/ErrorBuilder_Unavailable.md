@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.Unavailable, typeUri, title)
 ## Examples
 ```csharp
 var error = ErrorBuilder.Unavailable(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:service:unavailable"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/common/unavailable"),
                 "The service is temporarily unavailable.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

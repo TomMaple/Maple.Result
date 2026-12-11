@@ -13,16 +13,16 @@ public override string ToString();
 ### Returns
 [String](https://learn.microsoft.com/dotnet/api/system.string)
 
-The *URI* value, e.g., `about:blank` or `tag:exampleapp.com,2026:errors:user:not-found`.
+The *URI* value, e.g., `about:blank` or `tag:example.com,2026:errors:example-app/users/not-found`.
 
 ## Remarks
 It overrides the compiler-generated `ToString()` of the record struct, which would return `ErrorUri { Value = … }`, so that an [ErrorUri](ErrorUri.md) can be logged or interpolated directly. A default instance returns `about:blank`.
 
 ## Examples
 ```csharp
-var typeUri = ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:not-found");
+var typeUri = ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/not-found");
 
-Console.WriteLine($"Problem type: {typeUri}"); // Problem type: tag:exampleapp.com,2026:errors:user:not-found
+Console.WriteLine($"Problem type: {typeUri}"); // Problem type: tag:example.com,2026:errors:example-app/users/not-found
 ```
 
 ## See Also

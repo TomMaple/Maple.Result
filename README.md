@@ -71,7 +71,7 @@ public async Task<Result<Contact>> GetContactAsync(Guid id)
     if (id == Guid.Empty)
     {
         return Error.Validation(
-            ErrorUri.Tag("tag:exampleapp.com,2026:errors:contact:id:invalid"),
+            ErrorUri.Tag("tag:example.com,2026:errors:example-app/contacts/invalid-id"),
             "Invalid contact ID.",
             "The contact ID must not be empty.");
     }
@@ -80,7 +80,7 @@ public async Task<Result<Contact>> GetContactAsync(Guid id)
     if (contact is null)
     {
         return Error.NotFound(
-            ErrorUri.Tag("tag:exampleapp.com,2026:errors:contact:notfound"),
+            ErrorUri.Tag("tag:example.com,2026:errors:example-app/contacts/not-found"),
             "The contact has not been found.");
     }
 

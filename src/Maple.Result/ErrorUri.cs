@@ -129,7 +129,7 @@ public readonly record struct ErrorUri : IParsable<ErrorUri>
     ///     Returns a new instance of the <see cref="ErrorUri" /> with a valid <i>URI Tag</i>.
     /// </summary>
     /// <param name="uriTag">
-    ///     The <i>URI Tag</i> (<i>RFC 4151</i>), e.g., <c>tag:example.com,2026:errors:out-of-credit</c>;
+    ///     The <i>URI Tag</i> (<i>RFC 4151</i>), e.g., <c>tag:example.com,2026:errors:shop/payments/out-of-credit</c>;
     ///     non-ASCII characters must be percent-encoded, and an internationalized domain name must use its punycode (<c>xn--</c>) form.
     /// </param>
     /// <returns>A new instance of the <see cref="ErrorUri" /> with the specified <i>URI Tag</i>.</returns>

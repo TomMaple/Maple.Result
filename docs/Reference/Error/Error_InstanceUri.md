@@ -38,10 +38,10 @@ If the value is a *URI Tag*, it is not dereferenceable and serves as a unique id
 ## Examples
 ```csharp
 var error = Error.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:not-found"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/not-found"),
                 "User has not been found.",
                 // uses the ErrorUri record to provide value for the InstanceUri property
-                ErrorUri.Locator("https://api.exampleapp.com/error/e-1234-5678-9012-345678901234/details"));
+                ErrorUri.Locator("https://api.example.com/error/e-1234-5678-9012-345678901234/details"));
 ```
 
 ## See Also

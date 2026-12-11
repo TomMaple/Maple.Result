@@ -31,7 +31,7 @@ A new instance of the failure [Result](Result.md) instance with the provided ins
 ## Examples
 ```csharp
 var error = Error.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.");
 
 return Result.FromError(error);
