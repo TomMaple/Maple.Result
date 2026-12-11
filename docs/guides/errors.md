@@ -105,6 +105,51 @@ if (error.TypeUri == OrderErrors.NotFoundType)
 }
 ```
 
+### Naming a URI Tag
+A *URI Tag* ([RFC 4151](https://datatracker.ietf.org/doc/html/rfc4151)) is `tag:<authority>,<date>:<specific>`. The authority and the date make it unique; RFC 4151 leaves the specific part to you, and `ErrorUri.Tag(…)` checks only the syntax. This is the suggested form, which the `Maple.Result.*` packages use for their own types (see the [design decision](../design-decisions.md#the-error-types-of-the-packages-are-uri-tags-of-one-scheme)):
+
+```
+tag:<authority>,<date>:errors:<application>/<aggregate>/<error-type>
+```
+
+| Part | Rule | Example |
+| ---- | ---- | ------- |
+| `<authority>` | A domain name (or an email address) that you control, in lower case. | `example.com` |
+| `<date>` | A date on which you controlled it: a year (it stands for January 1), a year and a month, or a full date. It is not a version: choose it once and keep it for every type. | `2026` |
+| `errors` | The namespace of the error types, so that the same authority can name other things. | |
+| `<application>` | The application, service or library that defines the type. | `shop` |
+| `<aggregate>` | The area of the application that the type belongs to. Always present, so that every type has the same depth; use e.g. `common` for a type that belongs to no area. | `orders` |
+| `<error-type>` | The name of the type. | `not-found` |
+
+```csharp
+public static class OrderErrors
+{
+    public static readonly ErrorUri NotFoundType = ErrorUri.Tag("tag:example.com,2026:errors:shop/orders/not-found");
+    public static readonly ErrorUri LockedType = ErrorUri.Tag("tag:example.com,2026:errors:shop/orders/locked");
+}
+
+public static class CommonErrors
+{
+    public static readonly ErrorUri TimeoutType = ErrorUri.Tag("tag:example.com,2026:errors:shop/common/timeout");
+}
+```
+
+* Use lower case and kebab-case: *URI Tags* are compared character by character, so `orders/notFound` and `orders/notfound` are two types.
+* A type is a contract with the clients that compare it: never rename or reuse one. For a new meaning, add a new type.
+* Use a domain of your own; `example.com` and `example.org` are reserved for documentation.
+
+It is a suggestion, not a rule. Other projects name their *URI Tags* differently:
+
+| Project | Example | Form |
+| ------- | ------- | ---- |
+| [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457#section-3.1.1) | `tag:example@example.org,2021-09-17:OutOfLuck` | An email address as the authority, a full date, a name in *PascalCase*. |
+| [Oracle REST Data Services](https://github.com/oracle/vecdb-python-sdk/blob/main/tests/services/test_ords_exceptions.py) | `tag:oracle.com,2020:error/NotFound` | The namespace `error`, a name in *PascalCase*. |
+| [SBB journey-service](https://github.com/SchweizerischeBundesbahnen/journey-service/blob/master/Problem-Manual.md) | `tag:journey@sbb.ch,2025:Problem:type:BAD_REQUEST_PARAM_TRIP_BAD_ORIGIN_DESTINATION_VIA_SAME` | An email address as the authority, the namespace `Problem:type`, an error code in upper case. |
+| [Kartverket](https://github.com/kartverket/altinn-pdp/blob/main/docs/adr/2026-10-22-answer-errors-as-problem-details.md) | `tag:kartverket.no,2026:validation-error` | The name only, without a namespace, shared by several services. |
+| [Agama](https://github.com/agama-project/agama-project.github.io/blob/main/static/openapi/nightly/openapi.yaml) (openSUSE) | `tag:agama.opensuse.org,2026:problems/schema-validation-failed` | The namespace `problems`, as RFC 9457 calls it a problem type. |
+| [Coding Militia](https://github.com/CodingMilitia/Blog/blob/main/content/posts/2025-07-15-adopting-problem-details-for-http-apis.md) | `tag:example.com,2025:problems:sample-api/orders/order-no-longer-cancellable` | The namespace `problems`, then the service, the aggregate and the name. |
+| [reqtide](https://github.com/ehsanenaloo/reqtide/blob/main/src/Error/Problem.php) | `tag:enaloo.com,2026:reqtide:problem:<code>` | The library first, then the namespace `problem` and an error code. |
+
 See more: [ErrorUri](../Reference/ErrorUri/ErrorUri.md)
 
 ## Instance URI
