@@ -58,10 +58,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid_data"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.",
                 "The provided user details are invalid. Please update and retry.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/7983750923784025/details"),
+                ErrorUri.Locator("https://api.example.com/errors/7983750923784025/details"),
                 new TemplatedMessage("errors.user.create.invalid_data", ("entity", "user"), ("canRetry", true)));
 
 error = error.WithErrorDetail(

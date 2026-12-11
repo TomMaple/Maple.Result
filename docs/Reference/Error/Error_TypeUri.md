@@ -42,7 +42,7 @@ If the value is a *URI Tag*, it is not dereferenceable and uniquely represents t
 ```csharp
 var error = Error.NotFound(
                 // uses the ErrorUri record to provide value for the TypeUri property
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:not-found"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/not-found"),
                 "User has not been found.");
 ```
 

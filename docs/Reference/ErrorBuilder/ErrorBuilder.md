@@ -17,7 +17,7 @@ Inheritance [Object](https://learn.microsoft.com/dotnet/api/system.object) → E
 public Result<User> CreateUser(NewUser newUser)
 {
     var builder = ErrorBuilder.Validation(
-        ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+        ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
         "Invalid data to register a new user.");
 
     if (string.IsNullOrWhiteSpace(newUser.Email))

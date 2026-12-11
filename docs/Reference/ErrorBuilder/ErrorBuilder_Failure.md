@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.Failure, typeUri, title)`. S
 ## Examples
 ```csharp
 var error = ErrorBuilder.Failure(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:report:generate:failed"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/generation-failed"),
                 "Cannot generate the report.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

@@ -64,7 +64,7 @@ A successful result if the `action` completes; otherwise, a failed one with the 
 ```csharp
 var result = Result.Try(
     () => File.Delete(path),
-    ex => Error.Failure(ErrorUri.Tag("tag:exampleapp.com,2026:errors:files:delete"), "The file could not be deleted.")
+    ex => Error.Failure(ErrorUri.Tag("tag:example.com,2026:errors:shop/files/delete-failed"), "The file could not be deleted.")
         .WithMetadata("exceptionType", ex.GetType().Name));
 ```
 
@@ -133,7 +133,7 @@ A successful result with the value of the `function`; otherwise, a failed one wi
 ```csharp
 Result<Customer> customer = Result.Try(
     () => _repository.Load(id),
-    ex => ErrorBuilder.Unavailable(ErrorUri.Locator("https://exampleapp.com/docs/errors/database"), "The database is unavailable.")
+    ex => ErrorBuilder.Unavailable(ErrorUri.Locator("https://example.com/docs/errors/database"), "The database is unavailable.")
         .WithMetadata("exceptionType", ex.GetType().Name)
         .Build());
 ```
@@ -176,7 +176,7 @@ A successful result with the value of the `function`; otherwise, a failed one wi
 ```csharp
 Result<int> number = Result.Try<int, FormatException>(
     () => int.Parse(text),
-    _ => Error.Validation(ErrorUri.Tag("tag:exampleapp.com,2026:errors:number:invalid"), "The value is not a number."));
+    _ => Error.Validation(ErrorUri.Tag("tag:example.com,2026:errors:shop/common/invalid-number"), "The value is not a number."));
 ```
 
 ## Try(Func&lt;Result&gt;, Func&lt;Exception, Error&gt;)

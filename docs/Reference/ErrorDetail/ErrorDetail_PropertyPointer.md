@@ -32,7 +32,7 @@ The pointer addresses the input that was validated, as the client sent it, whate
 ## Examples
 ```csharp
 var error = Error.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.");
 
 error = error.WithErrorDetail(

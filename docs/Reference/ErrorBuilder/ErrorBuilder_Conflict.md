@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.Conflict, typeUri, title)`. 
 ## Examples
 ```csharp
 var error = ErrorBuilder.Conflict(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:update:conflict"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/update-conflict"),
                 "Cannot update the account.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

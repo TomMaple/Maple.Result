@@ -35,7 +35,7 @@ var areEqual = default(ErrorUri) == ErrorUri.None;
 
 ```csharp
 // false — the values differ.
-var areEqual = ErrorUri.None == ErrorUri.Locator("https://exampleapp.com/docs/errors/signup/email-required");
+var areEqual = ErrorUri.None == ErrorUri.Locator("https://example.com/docs/errors/signup/email-required");
 ```
 
 ## See Also

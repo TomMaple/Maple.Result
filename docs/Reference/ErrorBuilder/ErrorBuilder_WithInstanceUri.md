@@ -30,7 +30,7 @@ The `instanceUri` is `about:blank` ([ErrorUri.None](../ErrorUri/ErrorUri_None.md
 ## Examples
 ```csharp
 var error = ErrorBuilder.Failure(typeUri, "Cannot generate the report.")
-    .WithInstanceUri(ErrorUri.Locator("https://api.exampleapp.com/errors/6283365904847834/details"))
+    .WithInstanceUri(ErrorUri.Locator("https://api.example.com/errors/6283365904847834/details"))
     .Build();
 ```
 

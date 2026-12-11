@@ -45,7 +45,7 @@ The `errorDetail` is `null`.
 var errorDetail = new ErrorDetail("/username", "The username is already taken.");
 
 var error = Error.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.")
             .WithErrorDetail(errorDetail);
 ```
@@ -94,7 +94,7 @@ The `propertyPointer` is not a *JSON Pointer* (e.g., `Email` or `Items[0].Name`)
 ### Examples
 ```csharp
 var error = Error.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.")
             .WithErrorDetail(
                 "/username",

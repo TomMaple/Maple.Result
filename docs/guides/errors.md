@@ -22,7 +22,7 @@ public Result UpdateUser(int userId, UpdateUserModel updateModel)
     if (user is null)
     {
         return Error.NotFound(
-            ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:notfound"),
+            ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/not-found"),
             "Cannot update the account.");
     }
 
@@ -32,10 +32,10 @@ public Result UpdateUser(int userId, UpdateUserModel updateModel)
 or
 ```csharp
 var error = Error.Validation(
-        ErrorUri.Tag("tag:exampleapp.com,2026:errors:signup:form"),
+        ErrorUri.Tag("tag:example.com,2026:errors:example-app/signup/invalid-data"),
         "Invalid data to create a user.",
         "The user cannot be created because of missing or invalid data. Address the validation errors and try again.",
-        ErrorUri.Locator("https://exampleapp.com/errors/7894375839"),
+        ErrorUri.Locator("https://example.com/errors/7894375839"),
         new TemplatedMessage("errors.signup.validation"))
     .WithErrorDetail("/email", "Email is required.", "errors.signup.validation.email.required")
     .WithErrorDetail("/firstName", "At least 3 characters are required.", "errors.signup.validation.firstName.minLength", ("minLength", 3));
@@ -73,7 +73,7 @@ See more: [ErrorCategory](../Reference/ErrorCategory.md)
 | `Title` | `string` | A short, human-readable summary of the problem type. It stays the same for the same type of error. | Yes | The provided value is not a valid email. |
 | `Detail` | `string` | The human-readable explanation specific to this occurrence of the problem. | No | Special character `/` is not allowed in the email address. |
 | `DetailTemplated` | `TemplatedMessage` | A structure to generate a localized detail message. | No | `{ "templateId": "errors.signup.email.specialcharacters", "params": { "invalidCharacter": "/" }}` |
-| `InstanceUri` | `ErrorUri?` | A *URI* that identifies the specific occurrence of the problem. | No | `https://api.exampleapp.com/errors/8783927589734857/details` |
+| `InstanceUri` | `ErrorUri?` | A *URI* that identifies the specific occurrence of the problem. | No | `https://api.example.com/errors/8783927589734857/details` |
 | `ErrorDetails` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details. | No | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
 | `Metadata` | `IReadOnlyDictionary<string, object?>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*). | No | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
 
@@ -82,9 +82,9 @@ See more: [Error](../Reference/Error/Error.md)
 ## Type URI
 It is the URI that identifies the type of the problem. Every error of this library has one: each factory method takes it. RFC 9457 (section 3.1.1) does not require the `type` member, and reads a missing one as `about:blank`. It can be:
 * `about:blank` (`ErrorUri.None`) — the problem has no semantics beyond the HTTP status code; the title should then be the phrase of the status code (RFC 9457, section 4.2.1), e.g., `Error.NotFound(ErrorUri.None, HttpErrorTitles.NotFound)`,
-* *URI Locator* (`ErrorUri.Locator(…)`) — dereferencing it SHOULD provide human-readable documentation for the problem type (use an absolute rather than a relative value) (e.g., `https://exampleapp.com/docs/errors/signup/validation/email-required`),
-* *URI Tag* (`ErrorUri.Tag(…)`) — it is not dereferenceable and uniquely represents the type of the problem (e.g., `tag:exampleapp.com,2026:errors.user.signup.validation.emailRequired`),
-* *URN* (`ErrorUri.Urn(…)`) — a persistent, non-dereferenceable name of the type of the problem (e.g., `urn:exampleapp:errors:signup:email-required`),
+* *URI Locator* (`ErrorUri.Locator(…)`) — dereferencing it SHOULD provide human-readable documentation for the problem type (use an absolute rather than a relative value) (e.g., `https://example.com/docs/errors/signup/validation/email-required`),
+* *URI Tag* (`ErrorUri.Tag(…)`) — it is not dereferenceable and uniquely represents the type of the problem (e.g., `tag:example.com,2026:errors:example-app/signup/email-required`),
+* *URN* (`ErrorUri.Urn(…)`) — a persistent, non-dereferenceable name of the type of the problem (e.g., `urn:example:errors:signup:email-required`),
 * relative reference (`ErrorUri.Relative(…)`) — a full path resolved against the base URI of the response (e.g., `/errors/signup/email-required`); RFC 9457 recommends absolute URIs when possible.
 
 An error with a title of its own (e.g., “The order has not been found.”) gets a type of its own. `HttpErrorTitles` (in the `Maple.Results.Http` namespace, so that using it is a choice) has the phrase of the [default status code](../problem-details.md#category-and-status) of each category, and `HttpErrorUris` a *URI Locator* of the section of that status code in RFC 9110 (RFC 6585 for 429), for a type that has no semantics of its own but can be dereferenced: `Error.NotFound(HttpErrorUris.NotFound, HttpErrorTitles.NotFound)`.
@@ -96,7 +96,7 @@ The error keeps the `ErrorUri` it was created with, so define each type once and
 ```csharp
 public static class OrderErrors
 {
-    public static readonly ErrorUri NotFoundType = ErrorUri.Tag("tag:exampleapp.com,2026:errors:order:not-found");
+    public static readonly ErrorUri NotFoundType = ErrorUri.Tag("tag:example.com,2026:errors:shop/orders/not-found");
 }
 
 if (error.TypeUri == OrderErrors.NotFoundType)
@@ -154,8 +154,8 @@ See more: [ErrorUri](../Reference/ErrorUri/ErrorUri.md)
 
 ## Instance URI
 It is an optional URI that identifies the specific occurrence of the problem. It can be:
-* *URI Locator* (`ErrorUri.Locator(…)`) — dereferencing it SHOULD provide the problem details object or information about the problem occurrence in other formats (e.g., `https://exampleapp/api/errors/982384293852/details`),
-* *URI Tag* (`ErrorUri.Tag(…)`) — a unique identifier for the problem occurrence which may be meaningful to the server but is opaque to the client (e.g., `tag:exampleapp.com,2026:errors.func-sgnapi-p-01.logs.20260221.db382751-81b8-40da-8302-0a07dd16a5de`),
+* *URI Locator* (`ErrorUri.Locator(…)`) — dereferencing it SHOULD provide the problem details object or information about the problem occurrence in other formats (e.g., `https://example.com/api/errors/982384293852/details`),
+* *URI Tag* (`ErrorUri.Tag(…)`) — a unique identifier for the problem occurrence which may be meaningful to the server but is opaque to the client (e.g., `tag:example.com,2026:errors:func-sgn-api/logs/20260221.db382751-81b8-40da-8302-0a07dd16a5de`),
 * *URN* (`ErrorUri.Urn(…)`) — e.g., `urn:uuid:6e8bc430-9c3a-11d9-9669-0800200c9a66`,
 * relative reference (`ErrorUri.Relative(…)`) — a full path resolved against the base URI of the response (e.g., `/account/12345/msgs/abc`, as in RFC 9457).
 
@@ -165,7 +165,7 @@ It is an optional URI that identifies the specific occurrence of the problem. It
 An error can carry several error details, e.g., one per invalid field of a form. Add them with an `ErrorBuilder`:
 ```csharp
 var builder = ErrorBuilder.Validation(
-    ErrorUri.Tag("tag:exampleapp.com,2026:errors:signup:form"),
+    ErrorUri.Tag("tag:example.com,2026:errors:example-app/signup/invalid-data"),
     "Invalid data to create a user.");
 
 if (string.IsNullOrWhiteSpace(userInput.email))
@@ -207,7 +207,7 @@ See more: [ErrorDetail](../Reference/ErrorDetail/ErrorDetail.md)
 
 ```csharp
 var error = Error.LimitExceeded(
-        ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+        ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
         "Cannot generate the report.",
         "The monthly limit of 100 reports has been reached.")
     .WithMetadata("limit", 100)
@@ -231,7 +231,7 @@ See more: [Metadata](../Reference/Error/Error_Metadata.md)
 `Error` is immutable. Use an `ErrorBuilder` to assemble an error step by step, and `Build()` to get it:
 ```csharp
 var error = ErrorBuilder.LimitExceeded(
-        ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+        ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
         "Cannot generate the report.")
     .WithDetail("The monthly limit of 100 reports has been reached.")
     .WithMetadata("limit", 100)
@@ -256,7 +256,7 @@ See more: [ErrorBuilder](../Reference/ErrorBuilder/ErrorBuilder.md)
 An error carries a message template ID and parameters next to the message, so a client can generate the message in its own language:
 ```csharp
 var error = Error.PermissionDenied(
-    ErrorUri.Tag("tag:exampleapp.com,2026:errors:contact:delete:authorization:missing"),
+    ErrorUri.Tag("tag:example.com,2026:errors:example-app/contacts/delete-permission-missing"),
     "User is not authorized to delete a contact.",
     "The ‘contact_delete’ permission is required to delete a contact.",
     detailTemplated: new TemplatedMessage("errors.contact.delete.unauthorized", ("requiredPermission", "contact_delete")));

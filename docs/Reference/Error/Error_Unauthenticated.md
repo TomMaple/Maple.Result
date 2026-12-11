@@ -58,10 +58,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.Unauthenticated(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:authentication:unauthenticated"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/auth/unauthenticated"),
                 "Cannot update the account.",
                 "The authentication is either missing or invalid. Login and try again.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/1923984894583341/details"),
+                ErrorUri.Locator("https://api.example.com/errors/1923984894583341/details"),
                 new TemplatedMessage("errors.common.unauthenticated", ("accountId", "12345"), ("action", "account:update")));
 ```
 

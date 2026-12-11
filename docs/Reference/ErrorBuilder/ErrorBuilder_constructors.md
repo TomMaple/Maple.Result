@@ -42,7 +42,7 @@ The static methods named after the categories (e.g., [Validation](ErrorBuilder_V
 ```csharp
 var builder = new ErrorBuilder(
     category,
-    ErrorUri.Tag("tag:exampleapp.com,2026:errors:report:generate"),
+    ErrorUri.Tag("tag:example.com,2026:errors:api/reports/generation-failed"),
     "Cannot generate the report.");
 ```
 

@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.Critical, typeUri, title)`. 
 ## Examples
 ```csharp
 var error = ErrorBuilder.Critical(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:system:critical"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/system/critical"),
                 "The service cannot continue.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

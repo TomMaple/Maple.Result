@@ -26,7 +26,7 @@ If present, it should focus on helping the client correct the problem, rather th
 ## Examples
 ```csharp
 var error = Error.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:not-found"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/not-found"),
                 "The user has not been found.",
                 // the value for the Detail property
                 "The user with ID �12345� was not found or has been deleted.");
