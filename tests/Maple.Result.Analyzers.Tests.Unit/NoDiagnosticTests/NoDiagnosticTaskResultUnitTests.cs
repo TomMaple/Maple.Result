@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticTaskResultUnitTests
 {
+    #region consts
+
     private const string Members = """
         public record User(int Id, string Name);
         static readonly User Guest = new(0, "guest");
@@ -38,6 +40,8 @@ public class NoDiagnosticTaskResultUnitTests
         static void Log(User u) { }
         static void LogError(Error e) { }
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Task<Result<string>> r = GetUser().ThenAsync(u => u.Name);")]

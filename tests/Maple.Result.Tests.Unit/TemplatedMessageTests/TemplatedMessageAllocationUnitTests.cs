@@ -16,7 +16,11 @@ namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 
 public class TemplatedMessageAllocationUnitTests
 {
+    #region consts
+
     private static readonly Dictionary<string, object?> EmptyDictionary = new();
+
+    #endregion
 
     #region no parameters
 

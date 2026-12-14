@@ -41,6 +41,8 @@ namespace Maple.Results.Validators;
 /// </remarks>
 internal static class MetadataKeyValidator
 {
+    #region consts
+
     private static readonly FrozenSet<string> ReservedKeys = new[]
     {
         ProblemDetailsMembers.Type,
@@ -51,6 +53,8 @@ internal static class MetadataKeyValidator
         ProblemDetailsMembers.Errors,
         ProblemDetailsMembers.DetailTemplated
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
+    #endregion
 
     /// <summary>
     ///     Determines whether the key matches a standard problem details member name (case-insensitive).

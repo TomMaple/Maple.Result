@@ -31,14 +31,7 @@ internal static class CodeFixVerifier<TAnalyzer, TCodeFix>
     where TAnalyzer : DiagnosticAnalyzer, new()
     where TCodeFix : CodeFixProvider, new()
 {
-    private const string Usings = """
-        using System;
-        using System.Collections.Generic;
-        using System.Threading.Tasks;
-        using Maple.Results;
-        using Maple.Results.Extensions;
-
-        """;
+    #region consts
 
     private const string ClassStart = """
 
@@ -59,7 +52,18 @@ internal static class CodeFixVerifier<TAnalyzer, TCodeFix>
 
         """;
 
+    private const string Usings = """
+        using System;
+        using System.Collections.Generic;
+        using System.Threading.Tasks;
+        using Maple.Results;
+        using Maple.Results.Extensions;
+
+        """;
+
     private static readonly ImmutableArray<MetadataReference> References = BuildReferences();
+
+    #endregion
 
     /// <summary>
     ///     Compiles the <paramref name="statements" /> as the body of a method, checks the marked diagnostics, applies the code fix and
@@ -81,6 +85,21 @@ internal static class CodeFixVerifier<TAnalyzer, TCodeFix>
     /// </summary>
     public static Task VerifyProgramAsync(string statements, string fixedStatements)
         => VerifySourceAsync(Usings + "\n" + statements + "\n", Usings + "\n" + fixedStatements + "\n", OutputKind.ConsoleApplication);
+
+    #region helper methods
+
+    private static ImmutableArray<MetadataReference> BuildReferences()
+    {
+        var platform = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!;
+        var references = platform
+            .Split(Path.PathSeparator)
+            .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
+            .ToList();
+
+        references.Add(MetadataReference.CreateFromFile(typeof(Result).Assembly.Location));
+
+        return [.. references];
+    }
 
     private static Task VerifySourceAsync(string source, string fixedSource, OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary)
     {
@@ -111,19 +130,6 @@ internal static class CodeFixVerifier<TAnalyzer, TCodeFix>
         return test.RunAsync(TestContext.Current.CancellationToken);
     }
 
-    private static ImmutableArray<MetadataReference> BuildReferences()
-    {
-        var platform = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!;
-        var references = platform
-            .Split(Path.PathSeparator)
-            .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
-            .ToList();
-
-        references.Add(MetadataReference.CreateFromFile(typeof(Result).Assembly.Location));
-
-        return [.. references];
-    }
-
     private static string Wrap(string statements)
     {
         var runStart = statements.Contains("await ", StringComparison.Ordinal)
@@ -132,4 +138,6 @@ internal static class CodeFixVerifier<TAnalyzer, TCodeFix>
 
         return Usings + ClassStart + runStart + statements + "\n    }\n}\n";
     }
+
+    #endregion
 }

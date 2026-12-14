@@ -17,18 +17,12 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 // time: without the flattening overloads, `Result<int> result = Result.Try(() => GetResult(), Map)` does not compile.
 public class ResultTryFlatteningUnitTests
 {
+    #region consts
+
     private static readonly Error MappedError = Error.Unavailable(ErrorUri.None, "Mapped");
     private static readonly Error ReturnedError = Error.NotFound(ErrorUri.None, "Returned");
 
-    private static Error Map(Exception exception)
-    {
-        return MappedError;
-    }
-
-    private static T Fail<T>(Exception exception)
-    {
-        throw exception;
-    }
+    #endregion
 
     #region Try(Func<Result>, Func<Exception, Error>)
 
@@ -376,6 +370,20 @@ public class ResultTryFlatteningUnitTests
 
         // Assert
         exception.ShouldBeOfType<TimeoutException>();
+    }
+
+    #endregion
+
+    #region helper methods
+
+    private static T Fail<T>(Exception exception)
+    {
+        throw exception;
+    }
+
+    private static Error Map(Exception exception)
+    {
+        return MappedError;
     }
 
     #endregion

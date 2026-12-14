@@ -19,7 +19,11 @@ namespace Maple.Results.Tests.Unit;
 // Result and Result<T> are its only implementations. What the compiler reports for such a type is in ClosedInterfaceBindingUnitTests.
 public class IOperationResultUnitTests
 {
+    #region consts
+
     private const string ClosingMember = "CannotBeImplementedOutsideTheLibrary";
+
+    #endregion
 
     [Fact]
     public void Interface_NonPublicMembers_AreOneInternalMethodWithoutABody()

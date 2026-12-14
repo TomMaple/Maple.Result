@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticElseAsyncUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static Result<int> failed = Err;
@@ -37,6 +39,8 @@ public class NoDiagnosticElseAsyncUnitTests
         static ValueTask<Result<int>> FallbackVt() => new((Result<int>)0);
         static ValueTask<Result<int>> FallbackFromErrorVt(Error e) => new((Result<int>)0);
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Task<Result<int>> r = failedTask.ElseAsync(async e => 0);")]

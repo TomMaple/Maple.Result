@@ -36,6 +36,8 @@ public sealed class IgnoredValueAnalyzer : ResultAnalyzer
     private protected override void Register(CompilationStartAnalysisContext context, KnownTypes types)
         => context.RegisterOperationAction(operationContext => Analyze(operationContext, types), OperationKind.Invocation);
 
+    #region helper methods
+
     private static void Analyze(OperationAnalysisContext context, KnownTypes types)
     {
         var invocation = (IInvocationOperation)context.Operation;
@@ -86,4 +88,6 @@ public sealed class IgnoredValueAnalyzer : ResultAnalyzer
         var diagnostic = Diagnostic.Create(Rules.IgnoredValue, location, nameLocations, RenameTo(invocation, newName), method.Name, newName);
         context.ReportDiagnostic(diagnostic);
     }
+
+    #endregion
 }

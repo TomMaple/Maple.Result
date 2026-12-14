@@ -88,7 +88,11 @@ public interface IOperationResult
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed partial record Result : IOperationResult
 {
+    #region consts
+
     private static readonly Result SuccessResult = new(null);
+
+    #endregion
 
     #region constructors
 
@@ -251,7 +255,11 @@ public sealed partial record Result : IOperationResult
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed record Result<T> : IOperationResult
 {
+    #region read-only fields
+
     private readonly T _value;
+
+    #endregion
 
     #region constructors
 

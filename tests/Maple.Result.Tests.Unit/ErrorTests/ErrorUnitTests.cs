@@ -19,6 +19,22 @@ namespace Maple.Results.Tests.Unit.ErrorTests;
 
 public class ErrorUnitTests
 {
+    #region consts
+
+    /// <summary>
+    ///     A type <i>URI</i> and an instance <i>URI</i> of each kind, and an error without an instance <i>URI</i>.
+    /// </summary>
+    public static readonly TheoryData<ErrorUri, ErrorUri?> TypeAndInstanceUris = new()
+    {
+        { ErrorUri.Tag("tag:test.com,2024:Test"), ErrorUri.Locator("http://test.com/instance/1013") },
+        { ErrorUri.Urn("urn:example:errors:out-of-credit"), ErrorUri.Relative("/account/12345/msgs/abc") },
+        { ErrorUri.Locator("https://example.com/probs/out-of-credit"), ErrorUri.Other("mailto:support@example.com") },
+        { ErrorUri.Relative("/errors/out-of-credit"), ErrorUri.Urn("urn:uuid:6e8bc430-9c3a-11d9-9669-0800200c9a66") },
+        { ErrorUri.None, null },
+    };
+
+    #endregion
+
     #region construction checks
 
     [Fact]
@@ -496,18 +512,6 @@ public class ErrorUnitTests
     #endregion
 
     #region TypeUri and InstanceUri
-
-    /// <summary>
-    ///     A type <i>URI</i> and an instance <i>URI</i> of each kind, and an error without an instance <i>URI</i>.
-    /// </summary>
-    public static readonly TheoryData<ErrorUri, ErrorUri?> TypeAndInstanceUris = new()
-    {
-        { ErrorUri.Tag("tag:test.com,2024:Test"), ErrorUri.Locator("http://test.com/instance/1013") },
-        { ErrorUri.Urn("urn:example:errors:out-of-credit"), ErrorUri.Relative("/account/12345/msgs/abc") },
-        { ErrorUri.Locator("https://example.com/probs/out-of-credit"), ErrorUri.Other("mailto:support@example.com") },
-        { ErrorUri.Relative("/errors/out-of-credit"), ErrorUri.Urn("urn:uuid:6e8bc430-9c3a-11d9-9669-0800200c9a66") },
-        { ErrorUri.None, null },
-    };
 
     [Theory]
     [InlineData(nameof(Sut.TypeUri), typeof(ErrorUri))]

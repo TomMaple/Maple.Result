@@ -34,12 +34,16 @@ namespace Maple.Results.Tests.Unit;
 [Collection(ResultConfigurationCollection.Name)]
 public sealed class ContinueOnCapturedContextUnitTests : IDisposable
 {
-    private static readonly Error SourceError = Error.Failure(ErrorUri.None, "8a2f8f8e-7f1c-4d0e-9f53-3c7d9b0e6a41", "Source error");
+    #region consts
 
     private static readonly Dictionary<string, MethodInfo> Methods = typeof(Result).Assembly.GetExportedTypes()
         .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
         .Where(m => m.GetParameters().Any(p => p.Name == "continueOnCapturedContext"))
         .ToDictionary(Describe, Close);
+
+    private static readonly Error SourceError = Error.Failure(ErrorUri.None, "8a2f8f8e-7f1c-4d0e-9f53-3c7d9b0e6a41", "Source error");
+
+    #endregion
 
     public void Dispose()
     {

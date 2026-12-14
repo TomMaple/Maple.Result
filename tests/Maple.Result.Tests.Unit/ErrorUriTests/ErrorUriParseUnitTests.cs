@@ -17,53 +17,20 @@ namespace Maple.Results.Tests.Unit.ErrorUriTests;
 
 public class ErrorUriParseUnitTests
 {
-    #region test data
+    #region consts
 
     /// <summary>
-    ///     Valid values and the error URI that the factory of their kind creates.
+    ///     Error URIs of every kind, for the round-trip through their value.
     /// </summary>
-    public static readonly TheoryData<string, ErrorUri> ValidValues = new()
-    {
-        { "about:blank", ErrorUri.None },
-        // "about:blank" is recognized in any case (#275); None always stores "about:blank".
-        { "ABOUT:blank", ErrorUri.None },
-        { "About:blank", ErrorUri.None },
-        { "about:BLANK", ErrorUri.None },
-        { "About:Blank", ErrorUri.None },
-        { "ABOUT:BLANK", ErrorUri.None },
-        { "/account/12345/msgs/abc", ErrorUri.Relative("/account/12345/msgs/abc") },
-        { "tag:example.com,2026:errors:out-of-credit", ErrorUri.Tag("tag:example.com,2026:errors:out-of-credit") },
-        { "TAG:example.com,2026:x", ErrorUri.Tag("TAG:example.com,2026:x") },
-        { "urn:example:errors:out-of-credit", ErrorUri.Urn("urn:example:errors:out-of-credit") },
-        { "URN:example:x", ErrorUri.Urn("URN:example:x") },
-        { "https://example.com/probs/out-of-credit", ErrorUri.Locator("https://example.com/probs/out-of-credit") },
-        { "http://example.com/x", ErrorUri.Locator("http://example.com/x") },
-        { "HTTPS://example.com/x", ErrorUri.Locator("HTTPS://example.com/x") },
-        // Any other scheme falls back to ErrorUri.Other (RFC 9457 allows any URI reference).
-        { "mailto:support@example.com", ErrorUri.Other("mailto:support@example.com") },
-        { "ftp://example.com/x", ErrorUri.Other("ftp://example.com/x") },
-        { "file:///x", ErrorUri.Other("file:///x") },
-        { "MAILTO:support@example.com", ErrorUri.Other("MAILTO:support@example.com") },
-        // A scheme may contain digits, "+", "-" and "." after its first letter (RFC 3986, section 3.1).
-        { "web+app:x", ErrorUri.Other("web+app:x") },
-        { "x-custom:x", ErrorUri.Other("x-custom:x") },
-        { "a.b:x", ErrorUri.Other("a.b:x") },
-        { "h2:x", ErrorUri.Other("h2:x") },
-    };
-
-    /// <summary>
-    ///     Values that are neither one of the supported kinds nor an absolute URI with another scheme.
-    /// </summary>
-    public static readonly TheoryData<string> UnknownKinds =
+    public static readonly TheoryData<ErrorUri> ErrorUris =
     [
-        "about",                    // no colon: a relative path, not the "about" scheme
-        "out-of-credit",            // a relative path (RFC 9457 allows it; the factories do not)
-        "../probs/x",
-        "",
-        " ",
-        " https://example.com/x",   // a leading space
-        "my_scheme:x",              // "_" is not allowed in a scheme
-        "1abc:x",                   // a scheme starts with a letter
+        ErrorUri.None,
+        default(ErrorUri),
+        ErrorUri.Relative("/account/12345/msgs/abc"),
+        ErrorUri.Tag("tag:example.com,2026:errors:out-of-credit"),
+        ErrorUri.Urn("urn:example:errors:out-of-credit"),
+        ErrorUri.Locator("https://example.com/probs/out-of-credit"),
+        ErrorUri.Other("mailto:support@example.com"),
     ];
 
     /// <summary>
@@ -110,18 +77,51 @@ public class ErrorUriParseUnitTests
     ];
 
     /// <summary>
-    ///     Error URIs of every kind, for the round-trip through their value.
+    ///     Values that are neither one of the supported kinds nor an absolute URI with another scheme.
     /// </summary>
-    public static readonly TheoryData<ErrorUri> ErrorUris =
+    public static readonly TheoryData<string> UnknownKinds =
     [
-        ErrorUri.None,
-        default(ErrorUri),
-        ErrorUri.Relative("/account/12345/msgs/abc"),
-        ErrorUri.Tag("tag:example.com,2026:errors:out-of-credit"),
-        ErrorUri.Urn("urn:example:errors:out-of-credit"),
-        ErrorUri.Locator("https://example.com/probs/out-of-credit"),
-        ErrorUri.Other("mailto:support@example.com"),
+        "about",                    // no colon: a relative path, not the "about" scheme
+        "out-of-credit",            // a relative path (RFC 9457 allows it; the factories do not)
+        "../probs/x",
+        "",
+        " ",
+        " https://example.com/x",   // a leading space
+        "my_scheme:x",              // "_" is not allowed in a scheme
+        "1abc:x",                   // a scheme starts with a letter
     ];
+
+    /// <summary>
+    ///     Valid values and the error URI that the factory of their kind creates.
+    /// </summary>
+    public static readonly TheoryData<string, ErrorUri> ValidValues = new()
+    {
+        { "about:blank", ErrorUri.None },
+        // "about:blank" is recognized in any case (#275); None always stores "about:blank".
+        { "ABOUT:blank", ErrorUri.None },
+        { "About:blank", ErrorUri.None },
+        { "about:BLANK", ErrorUri.None },
+        { "About:Blank", ErrorUri.None },
+        { "ABOUT:BLANK", ErrorUri.None },
+        { "/account/12345/msgs/abc", ErrorUri.Relative("/account/12345/msgs/abc") },
+        { "tag:example.com,2026:errors:out-of-credit", ErrorUri.Tag("tag:example.com,2026:errors:out-of-credit") },
+        { "TAG:example.com,2026:x", ErrorUri.Tag("TAG:example.com,2026:x") },
+        { "urn:example:errors:out-of-credit", ErrorUri.Urn("urn:example:errors:out-of-credit") },
+        { "URN:example:x", ErrorUri.Urn("URN:example:x") },
+        { "https://example.com/probs/out-of-credit", ErrorUri.Locator("https://example.com/probs/out-of-credit") },
+        { "http://example.com/x", ErrorUri.Locator("http://example.com/x") },
+        { "HTTPS://example.com/x", ErrorUri.Locator("HTTPS://example.com/x") },
+        // Any other scheme falls back to ErrorUri.Other (RFC 9457 allows any URI reference).
+        { "mailto:support@example.com", ErrorUri.Other("mailto:support@example.com") },
+        { "ftp://example.com/x", ErrorUri.Other("ftp://example.com/x") },
+        { "file:///x", ErrorUri.Other("file:///x") },
+        { "MAILTO:support@example.com", ErrorUri.Other("MAILTO:support@example.com") },
+        // A scheme may contain digits, "+", "-" and "." after its first letter (RFC 3986, section 3.1).
+        { "web+app:x", ErrorUri.Other("web+app:x") },
+        { "x-custom:x", ErrorUri.Other("x-custom:x") },
+        { "a.b:x", ErrorUri.Other("a.b:x") },
+        { "h2:x", ErrorUri.Other("h2:x") },
+    };
 
     #endregion
 

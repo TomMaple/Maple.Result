@@ -17,7 +17,11 @@ namespace Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
 /// </summary>
 internal static class AllocationHelper
 {
+    #region consts
+
     private const int Runs = 5;
+
+    #endregion
 
     /// <summary>
     ///     Returns the number of bytes the <paramref name="action" /> allocates on the current thread: the smallest of several runs, after two

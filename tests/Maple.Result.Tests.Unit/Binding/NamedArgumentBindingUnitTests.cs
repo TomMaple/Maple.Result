@@ -22,6 +22,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class NamedArgumentBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Result plain = Result.Success();
         static Task<Result<int>> okTask = Task.FromResult(Result.FromValue(1));
@@ -37,6 +39,8 @@ public class NamedArgumentBindingUnitTests
         static ValueTask<int> LogIntVt(Error e) => new(1);
         static Task<Result<int>> RecoverAsync(Error e) => Task.FromResult(Result.FromValue(1));
         """;
+
+    #endregion
 
     #region Then and ThenAsync
 

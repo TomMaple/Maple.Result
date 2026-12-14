@@ -18,6 +18,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class ClosedInterfaceBindingUnitTests
 {
+    #region consts
+
     /// <summary>
     ///     The internal member of the interface, which a type of another assembly cannot implement.
     /// </summary>
@@ -39,6 +41,8 @@ public class ClosedInterfaceBindingUnitTests
         static void Log(IOperationResult result) { if (result.TryGetError(out var error)) Console.WriteLine(error.Title); }
         static T Pass<T>(T result) where T : IOperationResult => result.IfError(e => { });
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("class")]

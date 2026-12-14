@@ -25,9 +25,14 @@ namespace Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 /// </remarks>
 internal sealed class ResultDefaultValueProvider : LookupOrFallbackDefaultValueProvider
 {
-    internal static readonly ResultDefaultValueProvider Instance = new();
+    #region consts
 
     private static readonly Error DefaultError = Error.Failure(ErrorUri.None, "d5c4d8a2-6f0e-4d7b-9a51-3f1c8e2b7a40", "Default error");
+    internal static readonly ResultDefaultValueProvider Instance = new();
+
+    #endregion
+
+    #region constructors
 
     private ResultDefaultValueProvider()
     {
@@ -40,12 +45,16 @@ internal sealed class ResultDefaultValueProvider : LookupOrFallbackDefaultValueP
         Register(typeof(ValueTask<>), (type, mock) => Activator.CreateInstance(type, GetDefaultValue(type.GetGenericArguments()[0], mock))!);
     }
 
+    #endregion
+
     protected override object? GetFallbackDefaultValue(Type type, Mock mock)
     {
         return type.IsValueType
             ? Activator.CreateInstance(type)
             : null;
     }
+
+    #region helper methods
 
     private object CreateSuccessfulResult(Type type, Mock mock)
     {
@@ -60,4 +69,6 @@ internal sealed class ResultDefaultValueProvider : LookupOrFallbackDefaultValueP
 
         return fromResult.Invoke(null, [GetDefaultValue(valueType, mock)])!;
     }
+
+    #endregion
 }

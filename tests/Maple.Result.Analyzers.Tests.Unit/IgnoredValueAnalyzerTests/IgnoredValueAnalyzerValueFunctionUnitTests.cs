@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.IgnoredValueAnalyzerTests;
 /// </summary>
 public class IgnoredValueAnalyzerValueFunctionUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static int Last;
@@ -29,6 +31,8 @@ public class IgnoredValueAnalyzerValueFunctionUnitTests
         static ValueTask<int> GetIntVt() => new(1);
         static ValueTask<Error> GetErrorVt() => new(Err);
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = Ok().IfSuccess(x => Count++);")]

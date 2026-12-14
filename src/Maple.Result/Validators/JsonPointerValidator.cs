@@ -61,6 +61,29 @@ internal static class JsonPointerValidator
         return IsValidPath(path);
     }
 
+    #region helper methods
+
+    // every '%' is followed by two hexadecimal digits
+    private static bool IsPercentEncoded(ReadOnlySpan<char> fragment)
+    {
+        for (var i = 0; i < fragment.Length; i++)
+        {
+            if (fragment[i] != '%')
+                continue;
+
+            var isEscape = i + 2 < fragment.Length
+                           && char.IsAsciiHexDigit(fragment[i + 1])
+                           && char.IsAsciiHexDigit(fragment[i + 2]);
+
+            if (!isEscape)
+                return false;
+
+            i += 2;
+        }
+
+        return true;
+    }
+
     // json-pointer = *( "/" reference-token ); a '~' only as "~0" or "~1"
     private static bool IsValidPath(ReadOnlySpan<char> path)
     {
@@ -87,24 +110,5 @@ internal static class JsonPointerValidator
         return true;
     }
 
-    // every '%' is followed by two hexadecimal digits
-    private static bool IsPercentEncoded(ReadOnlySpan<char> fragment)
-    {
-        for (var i = 0; i < fragment.Length; i++)
-        {
-            if (fragment[i] != '%')
-                continue;
-
-            var isEscape = i + 2 < fragment.Length
-                           && char.IsAsciiHexDigit(fragment[i + 1])
-                           && char.IsAsciiHexDigit(fragment[i + 2]);
-
-            if (!isEscape)
-                return false;
-
-            i += 2;
-        }
-
-        return true;
-    }
+    #endregion
 }

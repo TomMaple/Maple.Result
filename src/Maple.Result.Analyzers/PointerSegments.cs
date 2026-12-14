@@ -41,6 +41,8 @@ internal enum PointerSegmentKind
 /// </summary>
 internal static class PointerSegments
 {
+    #region consts
+
     private static readonly ImmutableArray<SpecialType> NameAndIndexTypes =
     [
         SpecialType.System_String,
@@ -55,6 +57,8 @@ internal static class PointerSegments
         SpecialType.System_IntPtr,
         SpecialType.System_UIntPtr,
     ];
+
+    #endregion
 
     /// <summary>
     ///     Returns what a segment of the <paramref name="type" /> can be. A string or a built-in integer may be the value of a segment of

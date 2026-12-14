@@ -53,6 +53,8 @@ public sealed class PointerSegmentAnalyzer : ResultAnalyzer
         context.RegisterOperationAction(operationContext => Analyze(operationContext, compilation, types), OperationKind.Invocation);
     }
 
+    #region helper methods
+
     private static void Analyze(OperationAnalysisContext context, CSharpCompilation compilation, KnownTypes types)
     {
         var invocation = (IInvocationOperation)context.Operation;
@@ -97,4 +99,6 @@ public sealed class PointerSegmentAnalyzer : ResultAnalyzer
             }
         }
     }
+
+    #endregion
 }

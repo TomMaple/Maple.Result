@@ -15,6 +15,8 @@ namespace Maple.Results.Validators;
 
 internal static class UriLocatorValidator
 {
+    #region consts
+
     private const string Message = "The URI locator is not valid. Check https://datatracker.ietf.org/doc/html/rfc3986#section-3.1 for details.";
 
     // new Uri trims surrounding whitespace and escapes characters such as spaces, invalid percent-encoding and non-ASCII characters,
@@ -26,6 +28,8 @@ internal static class UriLocatorValidator
         @"^(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})+" +
         @"(?:#(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    #endregion
 
     /// <summary>
     ///     Whether the value is a valid absolute <c>http</c> or <c>https</c> <i>URI</i>, stored as passed.

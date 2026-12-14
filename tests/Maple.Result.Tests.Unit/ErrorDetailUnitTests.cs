@@ -18,6 +18,13 @@ namespace Maple.Results.Tests.Unit;
 
 public class ErrorDetailUnitTests
 {
+    #region consts
+
+    private const string SpreadHint = "To pass the elements of a collection as segments, spread it into a collection expression, e.g., "
+        + "[.. segments] or [\"items\", .. segments]. (Parameter 'segments')";
+
+    #endregion
+
     #region ctor
 
     [Fact]
@@ -540,9 +547,6 @@ public class ErrorDetailUnitTests
     #region Pointer with a collection
 
     // See issue #364.
-
-    private const string SpreadHint = "To pass the elements of a collection as segments, spread it into a collection expression, e.g., "
-        + "[.. segments] or [\"items\", .. segments]. (Parameter 'segments')";
 
     [Fact]
     public void Pointer_ListOfObjects_JoinsItsElements()

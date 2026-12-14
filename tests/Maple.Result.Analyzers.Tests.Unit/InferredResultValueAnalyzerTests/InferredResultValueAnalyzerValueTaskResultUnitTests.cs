@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.InferredResultValueAnalyzerTests;
 /// </summary>
 public class InferredResultValueAnalyzerValueTaskResultUnitTests
 {
+    #region consts
+
     private const string Members = """
         public record User(int Id, string Name);
         static readonly User Guest = new(0, "guest");
@@ -38,6 +40,8 @@ public class InferredResultValueAnalyzerValueTaskResultUnitTests
         static void Log(User u) { }
         static void LogError(Error e) { }
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("_ = GetUser().ThenAsync(u => SaveAsync(u));")]

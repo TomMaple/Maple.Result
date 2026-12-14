@@ -20,6 +20,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class ElseAsyncValueOrErrorBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static Result<int> failed = Err;
@@ -39,6 +41,8 @@ public class ElseAsyncValueOrErrorBindingUnitTests
         static ValueTask<Result<int>> FallbackVt() => new((Result<int>)0);
         static ValueTask<Result<int>> FallbackFromErrorVt(Error e) => new((Result<int>)0);
         """;
+
+    #endregion
 
     #region Maple.Results.Extensions
 

@@ -35,6 +35,8 @@ public sealed class DroppedResultAnalyzer : ResultAnalyzer
     private protected override void Register(CompilationStartAnalysisContext context, KnownTypes types)
         => context.RegisterOperationAction(operationContext => Analyze(operationContext, types), OperationKind.Invocation);
 
+    #region helper methods
+
     private static void Analyze(OperationAnalysisContext context, KnownTypes types)
     {
         var invocation = (IInvocationOperation)context.Operation;
@@ -97,4 +99,6 @@ public sealed class DroppedResultAnalyzer : ResultAnalyzer
             context.ReportDiagnostic(diagnostic);
         }
     }
+
+    #endregion
 }

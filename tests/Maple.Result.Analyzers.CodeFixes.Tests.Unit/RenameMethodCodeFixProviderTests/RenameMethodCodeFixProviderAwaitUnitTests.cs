@@ -21,7 +21,11 @@ namespace Maple.Results.Analyzers.CodeFixes.Tests.Unit.RenameMethodCodeFixProvid
 /// </summary>
 public class RenameMethodCodeFixProviderAwaitUnitTests
 {
+    #region consts
+
     private const string Start = "    static async Task M() { await Task.Yield(); ";
+
+    #endregion
 
     [Theory]
     [InlineData(

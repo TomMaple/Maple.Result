@@ -19,13 +19,12 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 // when it is not an async lambda.
 public class ResultTryAsyncFlatteningUnitTests
 {
+    #region consts
+
     private static readonly Error MappedError = Error.Unavailable(ErrorUri.None, "Mapped");
     private static readonly Error ReturnedError = Error.NotFound(ErrorUri.None, "Returned");
 
-    private static Error Map(Exception exception)
-    {
-        return MappedError;
-    }
+    #endregion
 
     #region TryAsync(Func<Task<Result>>, Func<Exception, Error>)
 
@@ -456,6 +455,15 @@ public class ResultTryAsyncFlatteningUnitTests
 
         // Assert
         result.Error.ShouldBe(MappedError);
+    }
+
+    #endregion
+
+    #region helper methods
+
+    private static Error Map(Exception exception)
+    {
+        return MappedError;
     }
 
     #endregion

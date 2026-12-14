@@ -19,11 +19,15 @@ namespace Maple.Results.Analyzers.Tests.Unit.ConvertedResultValueAnalyzerTests;
 /// </summary>
 public class ConvertedResultValueAnalyzerUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Result<object> obj = Result<object>.FromValue(1);
         static Task<Result<object>> objTask = Task.FromResult(obj);
         static Task LogAsync(Error e) => Task.CompletedTask;
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Result<object> r = SaveAsync();", "SaveAsync()", "A Task is converted to a successful Result<object> that holds it as its value")]

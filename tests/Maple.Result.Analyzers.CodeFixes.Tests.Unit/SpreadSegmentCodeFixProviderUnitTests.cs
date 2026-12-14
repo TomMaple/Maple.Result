@@ -20,12 +20,16 @@ namespace Maple.Results.Analyzers.CodeFixes.Tests.Unit;
 /// </summary>
 public class SpreadSegmentCodeFixProviderUnitTests
 {
+    #region consts
+
     private const string Locals = """
         var indexes = new List<int> { 1, 2 };
         var indexArray = new[] { 1, 2 };
         var path = new List<object> { 0, "name" };
 
         """;
+
+    #endregion
 
     // See issue #364.
 

@@ -18,7 +18,11 @@ namespace Maple.Results.Tests.Unit.Helpers;
 // callers may use (#246).
 public class NotNullTaskAwaitableUnitTests
 {
+    #region consts
+
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    #endregion
 
     [Fact]
     public async Task OnCompleted_PendingTask_RunsContinuationWhenTheTaskCompletes()

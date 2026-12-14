@@ -18,7 +18,11 @@ namespace Maple.Results.Analyzers.Tests.Unit.DiscardedResultAnalyzerTests;
 /// </summary>
 public class DiscardedResultAnalyzerTaskFunctionUnitTests
 {
+    #region consts
+
     private const string Members = "";
+
+    #endregion
 
     [Theory]
     [InlineData("Result.Try(async () => { await Task.Yield(); return 5; }, (IOException e) => err);")]

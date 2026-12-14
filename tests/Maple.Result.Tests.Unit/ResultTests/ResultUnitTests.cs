@@ -1376,7 +1376,7 @@ public class ResultUnitTests
 
     #endregion
 
-    #region helper classes
+    #region nested types
 
     private class TestClass
     {

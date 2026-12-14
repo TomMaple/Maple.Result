@@ -19,6 +19,14 @@ namespace Maple.Results.Tests.Unit.Extensions.ValueTasks;
 
 public class IfSuccessValueTaskAsyncExtensionsUnitTests
 {
+    #region consts
+
+    private static readonly Error OtherKindError = Error.Failure(ErrorUri.None, "Other kind of task test error");
+    private static readonly Error SyncTestError = Error.Failure(ErrorUri.None, "Synchronous delegate test error");
+    private static readonly Error ValueFunctionError = Error.Failure(ErrorUri.None, "Value function test error");
+
+    #endregion
+
     #region IfSuccessAsync (Result, Func<ValueTask>)
 
     [Fact]
@@ -478,8 +486,6 @@ public class IfSuccessValueTaskAsyncExtensionsUnitTests
 
     // See issue #214.
 
-    private static readonly Error SyncTestError = Error.Failure(ErrorUri.None, "Synchronous delegate test error");
-
     [Fact]
     public async Task IfSuccessAsync_SuccessfulResultTaskWithSyncAction_CallsActionAndReturnsResult()
     {
@@ -630,8 +636,6 @@ public class IfSuccessValueTaskAsyncExtensionsUnitTests
 
     // A function that returns the other kind of task is awaited, and the receiver decides the kind (#226).
 
-    private static readonly Error OtherKindError = Error.Failure(ErrorUri.None, "Other kind of task test error");
-
     [Fact]
     public async Task IfSuccessAsync_SuccessfulResultValueTaskWithTaskAction_CallsActionAndReturnsResultUnchanged()
     {
@@ -721,8 +725,6 @@ public class IfSuccessValueTaskAsyncExtensionsUnitTests
     #region Functions returning a ValueTask with a value
 
     // See issue #289. A function that returns a ValueTask<TValue> is awaited, and its value is ignored.
-
-    private static readonly Error ValueFunctionError = Error.Failure(ErrorUri.None, "Value function test error");
 
     [Fact]
     public async Task IfSuccessAsync_SuccessfulResultWithValueFunction_CallsFunctionAndReturnsResult()

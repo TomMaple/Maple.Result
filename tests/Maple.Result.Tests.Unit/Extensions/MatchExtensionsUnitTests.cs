@@ -19,8 +19,12 @@ namespace Maple.Results.Tests.Unit.Extensions;
 
 public class MatchExtensionsUnitTests
 {
-    private static readonly Error SourceError = Error.Failure(ErrorUri.None, "50f1c1fb-560e-4bb3-84da-034072df7ca2", "Error title 6");
+    #region consts
+
     private static readonly Error OtherError = Error.Conflict(ErrorUri.None, "3d7a81ec-801d-45f4-b4b0-8d58e93b1d89", "Error title 7");
+    private static readonly Error SourceError = Error.Failure(ErrorUri.None, "50f1c1fb-560e-4bb3-84da-034072df7ca2", "Error title 6");
+
+    #endregion
 
     #region Match (Result, Func<TOut>, Func<Error, TOut>)
 

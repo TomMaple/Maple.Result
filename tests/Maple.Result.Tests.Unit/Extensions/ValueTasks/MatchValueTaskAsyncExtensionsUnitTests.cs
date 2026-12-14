@@ -18,7 +18,12 @@ namespace Maple.Results.Tests.Unit.Extensions.ValueTasks;
 
 public class MatchValueTaskAsyncExtensionsUnitTests
 {
+    #region consts
+
+    private static readonly Error OtherKindError = Error.Failure(ErrorUri.None, "Other kind of task test error");
     private static readonly Error SourceError = Error.Failure(ErrorUri.None, "50f1c1fb-560e-4bb3-84da-034072df7ca2", "Error title 6");
+
+    #endregion
 
     #region MatchAsync (ValueTask<Result>, Func<TOut>, Func<Error, TOut>)
 
@@ -471,8 +476,6 @@ public class MatchValueTaskAsyncExtensionsUnitTests
     #region ValueTask results with functions returning a Task
 
     // A function that returns the other kind of task is awaited, and the receiver decides the kind (#226).
-
-    private static readonly Error OtherKindError = Error.Failure(ErrorUri.None, "Other kind of task test error");
 
     [Fact]
     public async Task MatchAsync_SuccessfulResultValueTaskWithTaskFunctions_RunsTheSuccessFunction()

@@ -20,7 +20,11 @@ namespace Maple.Results.Tests.Unit;
 // the parameter of an Action, even though its type is a Func. The LINQ parameters keep the names of the query pattern.
 public class ParameterNamingUnitTests
 {
+    #region consts
+
     private static readonly string[] QueryPatternNames = ["selector", "collectionSelector", "resultSelector"];
+
+    #endregion
 
     [Fact]
     public void PublicMethods_ParameterOfAsynchronousActionType_IsNamedAction()
@@ -62,6 +66,8 @@ public class ParameterNamingUnitTests
         misnamed.ShouldBeEmpty();
     }
 
+    #region helper methods
+
     private static string ExpectedValuesName(string templateIdName)
     {
         var prefix = templateIdName[..^"TemplateId".Length];
@@ -69,16 +75,6 @@ public class ParameterNamingUnitTests
         return prefix.Length == 0
             ? "parameters"
             : $"{prefix}Parameters";
-    }
-
-    private static bool IsTemplateValues(Type type)
-    {
-        return type == typeof(ReadOnlySpan<(string, object?)>) || type == typeof(IEnumerable<KeyValuePair<string, object?>>);
-    }
-
-    private static bool IsFunction(Type type)
-    {
-        return type.IsGenericType && type.GetGenericTypeDefinition().FullName!.StartsWith("System.Func`", StringComparison.Ordinal);
     }
 
     private static bool IsAsynchronousAction(Type type)
@@ -92,4 +88,16 @@ public class ParameterNamingUnitTests
                || returned == typeof(ValueTask)
                || (returned.IsGenericParameter && returned.GetGenericParameterConstraints().Any(c => c == typeof(Task) || c == typeof(IEquatable<ValueTask>)));
     }
+
+    private static bool IsFunction(Type type)
+    {
+        return type.IsGenericType && type.GetGenericTypeDefinition().FullName!.StartsWith("System.Func`", StringComparison.Ordinal);
+    }
+
+    private static bool IsTemplateValues(Type type)
+    {
+        return type == typeof(ReadOnlySpan<(string, object?)>) || type == typeof(IEnumerable<KeyValuePair<string, object?>>);
+    }
+
+    #endregion
 }
