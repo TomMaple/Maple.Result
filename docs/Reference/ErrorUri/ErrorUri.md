@@ -19,10 +19,10 @@ Implements [IParsable&lt;ErrorUri&gt;](https://learn.microsoft.com/dotnet/api/sy
 ```csharp
 // A URI Tag identifies the problem type; a URI Locator points to its documentation.
 var error = Error.Validation(
-    ErrorUri.Tag("tag:exampleapp.com,2026:errors:signup:invalid-data"),
+    ErrorUri.Tag("tag:example.com,2026:errors:example-app/signup/invalid-data"),
     "Provided data is invalid.",
     "Address the validation errors and try again.",
-    ErrorUri.Locator("https://api.exampleapp.com/errors/7894375839/details"));
+    ErrorUri.Locator("https://api.example.com/errors/7894375839/details"));
 ```
 
 ```csharp

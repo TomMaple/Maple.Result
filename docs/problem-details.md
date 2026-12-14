@@ -17,7 +17,7 @@ The member names are available as constants in [ProblemDetailsMembers](Reference
 ## Example
 ```csharp
 var error = ErrorBuilder.Validation(
-        ErrorUri.Locator("https://exampleapp.com/docs/errors/signup/validation"),
+        ErrorUri.Locator("https://example.com/docs/errors/signup/validation"),
         "The sign-up data is not valid.")
     .WithDetail("Two fields are not valid.")
     .WithInstanceUri(ErrorUri.Relative("/signup/requests/4815162342"))
@@ -35,7 +35,7 @@ var error = ErrorBuilder.Validation(
 
 ```json
 {
-  "type": "https://exampleapp.com/docs/errors/signup/validation",
+  "type": "https://example.com/docs/errors/signup/validation",
   "title": "The sign-up data is not valid.",
   "status": 400,
   "detail": "Two fields are not valid.",

@@ -35,7 +35,7 @@ A new instance of the [Result&lt;T&gt;](ResultT.md) with the provided instance o
 ## Examples
 ```csharp
 var error = Error.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.");
 
 return Result<User>.FromError(error);

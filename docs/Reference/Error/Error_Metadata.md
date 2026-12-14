@@ -66,7 +66,7 @@ The keys that the packages which write and read problem details treat in a speci
 ## Examples
 ```csharp
 var error = Error.LimitExceeded(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
                 "Cannot generate the report.",
                 "The monthly limit of 100 reports has been reached.")
             .WithMetadata("limit", 100)

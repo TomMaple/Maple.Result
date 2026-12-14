@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.PermissionDenied, typeUri, t
 ## Examples
 ```csharp
 var error = ErrorBuilder.PermissionDenied(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:forbidden"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/forbidden"),
                 "You cannot update this account.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

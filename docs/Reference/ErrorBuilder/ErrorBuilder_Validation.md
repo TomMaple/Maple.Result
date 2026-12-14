@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.Validation, typeUri, title)`
 ## Examples
 ```csharp
 var error = ErrorBuilder.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

@@ -79,7 +79,7 @@ A successful result if the `action` completes; otherwise, a failed one with the 
 ```csharp
 var result = await Result.TryAsync(
     async () => await _mailer.SendAsync(message, cancellationToken),
-    ex => Error.Unavailable(ErrorUri.Tag("tag:exampleapp.com,2026:errors:mail:unavailable"), "The e-mail could not be sent."));
+    ex => Error.Unavailable(ErrorUri.Tag("tag:example.com,2026:errors:shop/mail/unavailable"), "The e-mail could not be sent."));
 ```
 
 ## TryAsync&lt;TException&gt;(Func&lt;Task&gt;, Func&lt;TException, Error&gt;, Nullable&lt;Boolean&gt;)

@@ -38,12 +38,12 @@ This override is consistent with [GetHashCode()](Error_GetHashCode.md): equal [E
 ## Examples
 ```csharp
 var first = Error.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.")
             .WithErrorDetail("/email", "The email address is required.");
 
 var second = Error.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.")
             .WithErrorDetail("/email", "The email address is required.");
 

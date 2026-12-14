@@ -58,10 +58,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.Failure(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:payment:insufficient.funds"),
+                ErrorUri.Tag("tag:example.com,2026:errors:shop/payments/insufficient-funds"),
                 "Insufficient funds.",
                 "The account balance is too low to complete the transaction.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/7983750923784025/details"),
+                ErrorUri.Locator("https://api.example.com/errors/7983750923784025/details"),
                 new TemplatedMessage("errors.payment.insufficient.funds", ("paymentId", "GVX235346")));
 ```
 

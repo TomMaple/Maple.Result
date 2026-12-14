@@ -60,10 +60,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.Unavailable(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:common:unavailable"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/common/unavailable"),
                 "Cannot update the account.",
                 "The UserService is unavaiable. Please retry.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/546523452/details"),
+                ErrorUri.Locator("https://api.example.com/errors/546523452/details"),
                 new TemplatedMessage("errors.common.userservice.unavailable", ("accountId", "D12345"), ("action", "account:update")));
 ```
 

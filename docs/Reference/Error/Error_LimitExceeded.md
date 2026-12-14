@@ -60,10 +60,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.LimitExceeded(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
                 "Cannot generate the report.",
                 "The monthly limit of 100 reports has been reached.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/546523452/details"),
+                ErrorUri.Locator("https://api.example.com/errors/546523452/details"),
                 new TemplatedMessage("errors.reports.limitexceeded", ("accountId", "D12345"), ("limit", 100)));
 ```
 

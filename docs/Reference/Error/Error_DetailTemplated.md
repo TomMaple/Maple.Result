@@ -30,7 +30,7 @@ It should contain equivalent information to the [Detail](Error_Detail.md) proper
 ## Examples
 ```csharp
 var error = Error.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:not-found"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/not-found"),
                 "The user has not been found.",
                 "The user with ID ‘12345’ was not found or has been deleted.",
                 // sets the DetailTemplated property

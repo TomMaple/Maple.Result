@@ -58,10 +58,10 @@ The template identifier and the parameters are validated by the [TemplatedMessag
 ## Examples
 ```csharp
 var error = Error.NotImplemented(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:payment:method.notimplemented"),
+                ErrorUri.Tag("tag:example.com,2026:errors:shop/payments/method-not-implemented"),
                 "Payment method not implemented.",
                 "Debit cards are not supported yet.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/8754398/details"),
+                ErrorUri.Locator("https://api.example.com/errors/8754398/details"),
                 new TemplatedMessage("errors.payment.method.notimplemented", ("paymentId", "GVX235346"), ("cardType", "Visa Debit")));
 ```
 

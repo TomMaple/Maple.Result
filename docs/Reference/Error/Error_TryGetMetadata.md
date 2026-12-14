@@ -46,7 +46,7 @@ Read a value with the same type it was stored with.
 ## Examples
 ```csharp
 var error = Error.LimitExceeded(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
                 "Cannot generate the report.")
             .WithMetadata("limit", 100);
 

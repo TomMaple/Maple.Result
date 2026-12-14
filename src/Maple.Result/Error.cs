@@ -117,7 +117,7 @@ public sealed record Error
     ///     <para>
     ///         To check the type of an error, compare it with the <see cref="ErrorUri" /> that defines it
     ///         (e.g., <c>error.TypeUri == OrderErrors.NotFoundType</c>); a pattern compares its text
-    ///         (e.g., <c>error.TypeUri.Value is "tag:example.com,2026:not-found"</c>).
+    ///         (e.g., <c>error.TypeUri.Value is "tag:example.com,2026:errors:shop/orders/not-found"</c>).
     ///     </para>
     ///     <para>
     ///         The scheme is not restricted: a value read from another service can be, e.g., <c>javascript:</c> or <c>file:</c>

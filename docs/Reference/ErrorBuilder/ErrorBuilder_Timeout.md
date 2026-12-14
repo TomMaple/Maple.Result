@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.Timeout, typeUri, title)`. S
 ## Examples
 ```csharp
 var error = ErrorBuilder.Timeout(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:payment:timeout"),
+                ErrorUri.Tag("tag:example.com,2026:errors:shop/payments/timeout"),
                 "The payment provider did not respond.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

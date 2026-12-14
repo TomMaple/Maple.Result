@@ -25,12 +25,12 @@ The builder shares the [ErrorDetails](Error_ErrorDetails.md) and [Metadata](Erro
 ## Examples
 ```csharp
 var error = Error.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:notfound"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/not-found"),
                 "Cannot update the account.");
 
 var localizedError = error.ToBuilder()
     .WithTitle("Impossible de mettre à jour le compte.")
-    .WithInstanceUri(ErrorUri.Locator("https://api.exampleapp.com/errors/8783927589734857/details"))
+    .WithInstanceUri(ErrorUri.Locator("https://api.example.com/errors/8783927589734857/details"))
     .Build();
 ```
 

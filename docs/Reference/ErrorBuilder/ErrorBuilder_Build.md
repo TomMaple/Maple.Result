@@ -25,7 +25,7 @@ There is no implicit conversion from [ErrorBuilder](ErrorBuilder.md) to [Error](
 ## Examples
 ```csharp
 var builder = ErrorBuilder.Validation(
-    ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+    ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
     "Invalid data to register a new user.");
 
 foreach (var field in invalidFields)

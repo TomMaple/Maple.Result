@@ -25,7 +25,7 @@ An [ErrorUri](../ErrorUri/ErrorUri.md) is always valid, so this method never thr
 ## Examples
 ```csharp
 var error = existingError.ToBuilder()
-    .WithTypeUri(ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:not-found"))
+    .WithTypeUri(ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/not-found"))
     .Build();
 ```
 

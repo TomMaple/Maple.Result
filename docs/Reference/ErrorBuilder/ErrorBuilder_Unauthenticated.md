@@ -37,7 +37,7 @@ It is equivalent to `new ErrorBuilder(ErrorCategory.Unauthenticated, typeUri, ti
 ## Examples
 ```csharp
 var error = ErrorBuilder.Unauthenticated(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:auth:unauthenticated"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/auth/unauthenticated"),
                 "Authentication is required.")
             .WithDetail("A human-readable explanation of this occurrence.")
             .Build();

@@ -34,7 +34,7 @@ To remove all details, use [WithoutErrorDetails()](Error_WithoutErrorDetails.md)
 ## Examples
 ```csharp
 var error = ErrorBuilder.Validation(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:create:invalid"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
                 "Invalid data to register a new user.")
             .AddErrorDetail(
                 "/username",

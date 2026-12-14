@@ -110,14 +110,14 @@ var orderResult =
 ```csharp
 Result<Customer> customer = await Result.TryAsync(
     () => _repository.LoadAsync(id, cancellationToken),
-    ex => ErrorBuilder.Unavailable(ErrorUri.Locator("https://exampleapp.com/docs/errors/database"), "The database is unavailable.")
+    ex => ErrorBuilder.Unavailable(ErrorUri.Locator("https://example.com/docs/errors/database"), "The database is unavailable.")
         .WithMetadata("exceptionType", ex.GetType().Name)
         .Build());
 
 // Only a FormatException is mapped; other exceptions propagate.
 Result<int> number = Result.Try<int, FormatException>(
     () => int.Parse(text),
-    _ => Error.Validation(ErrorUri.Tag("tag:exampleapp.com,2026:errors:number:invalid"), "The value is not a number."));
+    _ => Error.Validation(ErrorUri.Tag("tag:example.com,2026:errors:shop/common/invalid-number"), "The value is not a number."));
 ```
 
 To map only one exception type, pass both type arguments (as above) or type the parameter of the mapper (`(FormatException e) => …`). Do not pass the exception type alone: C# infers all type arguments or none, so `Result.Try<FormatException>(() => int.Parse(text), …)` discards the number and returns a non-generic `Result`.
@@ -131,8 +131,8 @@ Result result = Result.Try(
     () => _repository.Save(order),
     ex => ex switch
     {
-        DbUpdateConcurrencyException => Error.Conflict(ErrorUri.Tag("tag:exampleapp.com,2026:errors:orders:conflict"), "The order was changed."),
-        TimeoutException => Error.Timeout(ErrorUri.Tag("tag:exampleapp.com,2026:errors:database:timeout"), "The database did not respond."),
+        DbUpdateConcurrencyException => Error.Conflict(ErrorUri.Tag("tag:example.com,2026:errors:shop/orders/conflict"), "The order was changed."),
+        TimeoutException => Error.Timeout(ErrorUri.Tag("tag:example.com,2026:errors:shop/database/timeout"), "The database did not respond."),
         _ => null    // any other exception propagates
     });
 ```

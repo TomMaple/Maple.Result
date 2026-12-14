@@ -29,7 +29,7 @@ The value is advisory and is included only for users who are unaware of and cann
 ## Examples
 ```csharp
 var error = Error.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:not-found"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/not-found"),
                 // the value for the Title property
                 "User has not been found.",
                 "User with ID ‘12345’ was not found or has been deleted.");

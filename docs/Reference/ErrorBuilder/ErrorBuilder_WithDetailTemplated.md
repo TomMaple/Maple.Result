@@ -77,7 +77,7 @@ In both cases the builder is unchanged.
 ### Examples
 ```csharp
 var error = ErrorBuilder.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:account:notfound"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/not-found"),
                 "Cannot update the account.")
             .WithDetailTemplated("errors.account.notFound", ("accountId", "D12345"))
             .Build();

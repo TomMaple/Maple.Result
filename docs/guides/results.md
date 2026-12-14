@@ -37,7 +37,7 @@ Return the `Error`: it converts implicitly to a failed `Result` or `Result<T>` (
 ```csharp
 if (user is null)
 {
-    return Error.NotFound(ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:notfound"), "The user has not been found.");
+    return Error.NotFound(ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/not-found"), "The user has not been found.");
 }
 ```
 
@@ -68,10 +68,10 @@ public async Task<Result<User>> GetUserAsync(int userId)
         if (user is null)
         {
             return Error.NotFound(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:account:notfound"),
+                ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/not-found"),
                 "Invalid user ID.",
                 "The user account with the provided ID has not been found.",
-                ErrorUri.Locator("https://api.exampleapp.com/errors/8783927589734857/details"),
+                ErrorUri.Locator("https://api.example.com/errors/8783927589734857/details"),
                 new TemplatedMessage("errors.user.account.notFound", ("accountId", userId), ("action", "account:retrieve")));
         }
 
@@ -82,10 +82,10 @@ public async Task<Result<User>> GetUserAsync(int userId)
         _logger.LogError(ex, "An unexpected error occurred while retrieving user with ID {UserId}", userId);
 
         return Error.Critical(
-            ErrorUri.Tag("tag:exampleapp.com,2026:errors:user:account:geterror"),
+            ErrorUri.Tag("tag:example.com,2026:errors:example-app/accounts/retrieval-failed"),
             "An unexpected error occurred.",
             "An unexpected error occurred while getting the user account details.",
-            ErrorUri.Locator("https://api.exampleapp.com/errors/2393284590348/details"),
+            ErrorUri.Locator("https://api.example.com/errors/2393284590348/details"),
             new TemplatedMessage("errors.internal.dberror", ("accountId", userId), ("action", "account:retrieve")));
     }
 }

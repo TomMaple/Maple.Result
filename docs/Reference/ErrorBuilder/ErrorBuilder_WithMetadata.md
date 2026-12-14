@@ -51,7 +51,7 @@ The `key` is empty, consists only of white-space characters, starts or ends with
 ### Examples
 ```csharp
 var error = ErrorBuilder.LimitExceeded(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
                 "Cannot generate the report.")
             .WithMetadata("limit", 100)
             .WithMetadata("remaining", 0)
@@ -93,7 +93,7 @@ All keys are validated before any entry is applied, so the builder is unchanged 
 ### Examples
 ```csharp
 var error = ErrorBuilder.LimitExceeded(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
                 "Cannot generate the report.")
             .WithMetadata(new Dictionary<string, object?> { ["limit"] = 100, ["remaining"] = 0 })
             .Build();
@@ -132,7 +132,7 @@ All keys are validated before any entry is applied, so the builder is unchanged 
 ### Examples
 ```csharp
 var error = ErrorBuilder.LimitExceeded(
-                ErrorUri.Tag("tag:exampleapp.com,2026:errors:reports:limit-exceeded"),
+                ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
                 "Cannot generate the report.")
             .WithMetadata(("limit", 100), ("remaining", 0))
             .Build();
