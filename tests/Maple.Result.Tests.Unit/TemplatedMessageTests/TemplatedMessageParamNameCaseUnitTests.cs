@@ -21,8 +21,12 @@ namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 // case (#349).
 public class TemplatedMessageParamNameCaseUnitTests
 {
+    #region consts
+
     private const string ExpectedMessage = "The parameter names ‘Min’ and ‘min’ differ only in case. "
         + "Names that differ only in case would be the same placeholder and the same member of ‘params’; use one spelling.";
+
+    #endregion
 
     #region constructors
 

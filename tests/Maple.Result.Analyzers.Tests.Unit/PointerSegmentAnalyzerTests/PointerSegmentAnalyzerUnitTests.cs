@@ -20,6 +20,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.PointerSegmentAnalyzerTests;
 /// </summary>
 public class PointerSegmentAnalyzerUnitTests
 {
+    #region consts
+
     private const string Members = """
         static List<object> objects = new() { "items", 0 };
         static List<string> names = new() { "address", "city" };
@@ -33,6 +35,8 @@ public class PointerSegmentAnalyzerUnitTests
         static string Generic<T>(T value) where T : notnull => ErrorDetail.Pointer("items", value);
         static string Pointer(params object[] segments) => "";
         """;
+
+    #endregion
 
     // See issue #364.
 

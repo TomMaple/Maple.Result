@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.InferredResultValueAnalyzerTests;
 /// </summary>
 public class InferredResultValueAnalyzerNamedArgumentUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Result plain = Result.Success();
         static Task<Result<int>> okTask = Task.FromResult(Result.FromValue(1));
@@ -33,6 +35,8 @@ public class InferredResultValueAnalyzerNamedArgumentUnitTests
         static ValueTask<int> LogIntVt(Error e) => new(1);
         static Task<Result<int>> RecoverAsync(Error e) => Task.FromResult(Result.FromValue(1));
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = ok.Then(ifSuccessFunction: x => SaveAsync(x));")]

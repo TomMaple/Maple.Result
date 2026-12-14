@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.UnawaitedTaskAnalyzerTests;
 /// </summary>
 public class UnawaitedTaskAnalyzerSwitchUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Result done = Result.Success();
         static Task<Result<int>> okTask = Task.FromResult(Result.FromValue(1));
@@ -42,6 +44,8 @@ public class UnawaitedTaskAnalyzerSwitchUnitTests
         static HashSet<int> set = new();
         static int last;
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("ok.Switch(x => SaveAsync(x), e => Log(e));")]

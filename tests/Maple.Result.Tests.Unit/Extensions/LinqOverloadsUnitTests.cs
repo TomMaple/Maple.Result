@@ -25,12 +25,16 @@ namespace Maple.Results.Tests.Unit.Extensions;
 /// </summary>
 public class LinqOverloadsUnitTests
 {
-    private static readonly Error SourceError = Error.NotFound(ErrorUri.None, "2d1c6b0a-5e8f-4a7b-9c3d-1f0e2a4b6c8d", "Source error");
-    private static readonly Error SelectedError = Error.Conflict(ErrorUri.None, "7b9e4c2a-0d6f-4e1b-8a5c-3f2d1e0c9b7a", "Selected error");
+    #region consts
 
     private static readonly Dictionary<string, MethodInfo> Methods = new[] { typeof(LinqExtensions), typeof(LinqAsyncExtensions) }
         .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
         .ToDictionary(Describe, Close);
+
+    private static readonly Error SelectedError = Error.Conflict(ErrorUri.None, "7b9e4c2a-0d6f-4e1b-8a5c-3f2d1e0c9b7a", "Selected error");
+    private static readonly Error SourceError = Error.NotFound(ErrorUri.None, "2d1c6b0a-5e8f-4a7b-9c3d-1f0e2a4b6c8d", "Source error");
+
+    #endregion
 
     public static TheoryData<string> MethodCases()
     {
@@ -235,6 +239,10 @@ public class LinqOverloadsUnitTests
                 return (IOperationResult)asTask.GetType().GetProperty(nameof(Task<>.Result))!.GetValue(asTask)!;
         }
     }
+
+    #endregion
+
+    #region nested types
 
     private sealed class CallCounter
     {

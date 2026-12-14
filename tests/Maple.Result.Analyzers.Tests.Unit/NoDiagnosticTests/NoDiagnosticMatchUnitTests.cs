@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticMatchUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Result done = Result.Success();
         static Task<Result<int>> okTask = Task.FromResult(Result.FromValue(1));
@@ -42,6 +44,8 @@ public class NoDiagnosticMatchUnitTests
         static HashSet<int> set = new();
         static int last;
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("string r = ok.Match(x => x.ToString(), e => e.Title);")]

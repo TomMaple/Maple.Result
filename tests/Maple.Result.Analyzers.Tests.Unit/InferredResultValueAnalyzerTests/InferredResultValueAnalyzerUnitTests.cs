@@ -19,11 +19,15 @@ namespace Maple.Results.Analyzers.Tests.Unit.InferredResultValueAnalyzerTests;
 /// </summary>
 public class InferredResultValueAnalyzerUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Task<Result<int>> okTask = Task.FromResult(ok);
         static Result<Task<int>> resultOfTask = Result.FromValue(Task.FromResult(1));
         static Error MapException(Exception e) => err;
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = ok.Then(x => GetIntAsync());",

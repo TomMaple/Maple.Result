@@ -19,6 +19,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.DroppedResultAnalyzerTests;
 /// </summary>
 public class DroppedResultAnalyzerUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Result<int>? last;
         static Task<Result<int>> okTask = Task.FromResult(ok);
@@ -28,6 +30,8 @@ public class DroppedResultAnalyzerUnitTests
         static Result Audit(Error e) => Result.Success();
         static void Log(Error e) { }
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("_ = ok.IfSuccess(x => Validate(x));", "x => Validate(x)",

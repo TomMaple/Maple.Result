@@ -21,6 +21,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class ValueTaskValueFunctionBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static Result done = Result.Success();
@@ -33,6 +35,8 @@ public class ValueTaskValueFunctionBindingUnitTests
         static ValueTask<int> CountVt(Error e) => new(1);
         static Task<bool> SetAsync(int x) => Task.FromResult(true);
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("ValueTask<Result<int>> r = ok.IfSuccessAsync(x => SetVt(x));",

@@ -18,7 +18,11 @@ namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 // rules, without catching an exception (#355).
 public class TemplatedMessageTryCreateUnitTests
 {
+    #region consts
+
     private const string TemplateId = "errors.length";
+
+    #endregion
 
     public static TheoryData<string?, KeyValuePair<string, object?>[]?> Arguments => new()
     {

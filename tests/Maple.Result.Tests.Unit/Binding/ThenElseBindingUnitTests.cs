@@ -22,6 +22,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class ThenElseBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static readonly HashSet<int> Set = new();
@@ -49,6 +51,8 @@ public class ThenElseBindingUnitTests
         static Task<Result<object>> FailedObjectTask() => Task.FromResult(FailedObject());
         static ValueTask<Result<object>> FailedObjectVt() => new(FailedObject());
         """;
+
+    #endregion
 
     // A function that returns a value passed to a side effect as a method group or as a value that is not a statement, and a task
     // without a value passed to Else or ElseAsync on a task of a result: the compiler reports them by itself.

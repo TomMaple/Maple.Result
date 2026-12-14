@@ -57,10 +57,14 @@ namespace Maple.Results;
 /// </remarks>
 public readonly record struct ErrorUri : IParsable<ErrorUri>
 {
+    #region consts
+
     internal const string NoneValue = "about:blank";
 
     private const string UnknownKindMessage =
         "The error URI is not valid. Expected ‘about:blank’, a relative reference starting with ‘/’, or an absolute URI.";
+
+    #endregion
 
     #region constructors
 
@@ -430,6 +434,10 @@ public readonly record struct ErrorUri : IParsable<ErrorUri>
 
         return true;
     }
+
+    #endregion
+
+    #region nested types
 
     private enum Kind
     {

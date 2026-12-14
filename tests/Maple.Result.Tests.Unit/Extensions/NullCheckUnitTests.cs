@@ -26,13 +26,21 @@ namespace Maple.Results.Tests.Unit.Extensions;
 /// </summary>
 public class NullCheckUnitTests
 {
-    private static readonly Error SourceError = Error.Failure(ErrorUri.None, "0f6b1c1e-3f7d-4f43-9d4e-58b8b1a3c2d1", "Source error");
+    #region consts
+
+    private const string NullTask = "null task";
+    private const string NullTaskResult = "task with a null result";
+    private const string NullValue = "null";
 
     private static readonly Dictionary<string, MethodInfo> Methods = typeof(Result).Assembly.GetExportedTypes()
         .Where(t => t.Namespace?.StartsWith("Maple.Results.Extensions", StringComparison.Ordinal) == true)
         .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))
         .Select(Close)
         .ToDictionary(Describe);
+
+    private static readonly Error SourceError = Error.Failure(ErrorUri.None, "0f6b1c1e-3f7d-4f43-9d4e-58b8b1a3c2d1", "Source error");
+
+    #endregion
 
     #region asynchronous methods check their arguments synchronously
 
@@ -129,10 +137,6 @@ public class NullCheckUnitTests
     #endregion
 
     #region helper methods
-
-    private const string NullValue = "null";
-    private const string NullTask = "null task";
-    private const string NullTaskResult = "task with a null result";
 
     /// <summary>
     ///     The ways a function of the type can return <see langword="null" /> where the extension methods require a value.

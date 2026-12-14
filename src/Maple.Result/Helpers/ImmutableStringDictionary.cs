@@ -24,6 +24,8 @@ namespace Maple.Results.Helpers;
 /// </remarks>
 internal sealed class ImmutableStringDictionary : ReadOnlyDictionary<string, object?>
 {
+    #region consts
+
     /// <summary>
     ///     The comparer of the keys: every dictionary wrapped by this class, and every dictionary that is later wrapped (the pending metadata of
     ///     an <see cref="ErrorBuilder" />, the parameters of a <see cref="TemplatedMessage" /> being validated), is created with it.
@@ -41,6 +43,10 @@ internal sealed class ImmutableStringDictionary : ReadOnlyDictionary<string, obj
     /// </remarks>
     internal static readonly StringComparer KeyComparer = StringComparer.OrdinalIgnoreCase;
 
+    #endregion
+
+    #region constructors
+
     /// <summary>
     ///     Wraps the <paramref name="copy" />, which must use the <see cref="KeyComparer" /> and must not be referenced by any other code.
     /// </summary>
@@ -49,6 +55,8 @@ internal sealed class ImmutableStringDictionary : ReadOnlyDictionary<string, obj
     {
         Items = copy;
     }
+
+    #endregion
 
     /// <summary>
     ///     The wrapped copy; it must not be changed.

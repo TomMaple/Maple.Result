@@ -16,12 +16,6 @@ namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 // policies change the case), so they are one entry: a key in another case replaces the entry, and the spelling of the call is stored (#349).
 public class ErrorBuilderMetadataKeyCaseUnitTests
 {
-    private static ErrorBuilder CreateSut()
-    {
-        return ErrorBuilder.NotFound(ErrorUri.None, "Missing")
-            .WithMetadata("RetryAfter", 30);
-    }
-
     #region WithMetadata(string, object?)
 
     [Fact]
@@ -228,6 +222,16 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
 
         // Assert
         result.ShouldBeEmpty();
+    }
+
+    #endregion
+
+    #region helper methods
+
+    private static ErrorBuilder CreateSut()
+    {
+        return ErrorBuilder.NotFound(ErrorUri.None, "Missing")
+            .WithMetadata("RetryAfter", 30);
     }
 
     #endregion

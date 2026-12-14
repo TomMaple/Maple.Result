@@ -19,7 +19,11 @@ namespace Maple.Results.Analyzers.Tests.Unit;
 // that does not depend on its configuration.
 public class CompilerReferenceUnitTests
 {
+    #region consts
+
     private static readonly Version OldestSupportedCompiler = new(5, 0, 0, 0);
+
+    #endregion
 
     [Theory]
     [InlineData("Microsoft.CodeAnalysis")]

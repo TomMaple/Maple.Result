@@ -36,6 +36,8 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
     private protected override void Register(CompilationStartAnalysisContext context, KnownTypes types)
         => context.RegisterOperationAction(operationContext => Analyze(operationContext, types), OperationKind.ExpressionStatement);
 
+    #region helper methods
+
     private static void Analyze(OperationAnalysisContext context, KnownTypes types)
     {
         var statement = (IExpressionStatementOperation)context.Operation;
@@ -82,8 +84,6 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
 
         context.ReportDiagnostic(diagnostic);
     }
-
-    #region helper methods
 
     // The call that produces the value of the statement: directly, awaited, configured with ConfigureAwait, or after a null-conditional
     // access (order?.Save()).

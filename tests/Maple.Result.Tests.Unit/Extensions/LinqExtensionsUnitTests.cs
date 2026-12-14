@@ -17,6 +17,15 @@ namespace Maple.Results.Tests.Unit.Extensions;
 
 public class LinqExtensionsUnitTests
 {
+    #region consts
+
+    private static readonly Error QueryCheckError = Error.Conflict(ErrorUri.None, "Query check error");
+    private static readonly Error QuerySelectedError = Error.Failure(ErrorUri.None, "Query selected error");
+    private static readonly Error QuerySourceError = Error.NotFound(ErrorUri.None, "Query source error");
+    private static readonly Error TrapError = Error.Conflict(ErrorUri.Tag("tag:test.com,2024:Trap"), "Trap title");
+
+    #endregion
+
     #region SelectMany(Result<T>, Func<T, Result<TMiddle>>, Func<T, TMiddle, TNext>)
 
     [Fact]
@@ -575,8 +584,6 @@ public class LinqExtensionsUnitTests
 
     // See issue #119.
 
-    private static readonly Error TrapError = Error.Conflict(ErrorUri.Tag("tag:test.com,2024:Trap"), "Trap title");
-
     private static Result<int> Get(int value)
         => Result<int>.FromValue(value);
 
@@ -705,10 +712,6 @@ public class LinqExtensionsUnitTests
     #region non-generic results and selected results
 
     // See issue #217.
-
-    private static readonly Error QuerySourceError = Error.NotFound(ErrorUri.None, "Query source error");
-    private static readonly Error QueryCheckError = Error.Conflict(ErrorUri.None, "Query check error");
-    private static readonly Error QuerySelectedError = Error.Failure(ErrorUri.None, "Query selected error");
 
     private static Result Check(Action onCall)
     {

@@ -20,10 +20,14 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class QuerySelectingTaskBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Task<Result<int>> GetOkAsync() => Task.FromResult(Result.FromValue(1));
         static ValueTask<Result<int>> GetOkValueTask() => new(Result.FromValue(1));
         """;
+
+    #endregion
 
     // A selector that returns a result is flattened, so the task in it is the value of the result of the query: nothing wraps it by
     // accident, and the analyzer does not report it.

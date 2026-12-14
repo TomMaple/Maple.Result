@@ -20,6 +20,16 @@ namespace Maple.Results.Tests.Unit.Extensions.ValueTasks;
 
 public class ThenValueTaskAsyncExtensionsUnitTests
 {
+    #region consts
+
+    private static readonly Error OtherKindError = Error.Failure(ErrorUri.None, "Other kind of task test error");
+    private static readonly Error OtherKindReplacement = Error.Conflict(ErrorUri.None, "Other kind of task replacement error");
+    private static readonly Error SyncOtherError = Error.Conflict(ErrorUri.None, "Synchronous delegate other error");
+    private static readonly Error SyncTestError = Error.Failure(ErrorUri.None, "Synchronous delegate test error");
+    private static readonly Error TrapError = Error.Conflict(ErrorUri.Tag("tag:test.com,2024:Trap"), "Trap title");
+
+    #endregion
+
     #region IfSuccessAsync (Result, Func<ValueTask<Result>>)
 
     [Fact]
@@ -1506,8 +1516,6 @@ public class ThenValueTaskAsyncExtensionsUnitTests
 
     // See issue #119.
 
-    private static readonly Error TrapError = Error.Conflict(ErrorUri.Tag("tag:test.com,2024:Trap"), "Trap title");
-
     [Fact]
     public async Task IfSuccessAsync_SuccessfulResultWithErrorFunction_ReturnsFailedResultWithReturnedError()
     {
@@ -1679,9 +1687,6 @@ public class ThenValueTaskAsyncExtensionsUnitTests
     #region ValueTask results with synchronous delegates
 
     // See issue #214.
-
-    private static readonly Error SyncTestError = Error.Failure(ErrorUri.None, "Synchronous delegate test error");
-    private static readonly Error SyncOtherError = Error.Conflict(ErrorUri.None, "Synchronous delegate other error");
 
     private static int ThrowingFunction(int value)
     {
@@ -2030,9 +2035,6 @@ public class ThenValueTaskAsyncExtensionsUnitTests
     #region ValueTask results with functions returning a Task
 
     // A function that returns the other kind of task is awaited, and the receiver decides the kind (#226).
-
-    private static readonly Error OtherKindError = Error.Failure(ErrorUri.None, "Other kind of task test error");
-    private static readonly Error OtherKindReplacement = Error.Conflict(ErrorUri.None, "Other kind of task replacement error");
 
     [Fact]
     public async Task ThenAsync_SuccessfulResultValueTaskWithTaskValueFunction_ReturnsTheNextResult()

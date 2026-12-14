@@ -18,7 +18,11 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticClosedInterfaceUnitTests
 {
+    #region consts
+
     private const string Members = "";
+
+    #endregion
 
     [Theory]
     [InlineData("IOperationResult r = GetResult(); bool failed = r.IsError;")]

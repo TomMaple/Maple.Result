@@ -21,6 +21,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class LinqQueryBindingUnitTests
 {
+    #region consts
+
     private const string Locals = """
         static Result Check(int value) => value > 0 ? Result.Success() : Error.Failure(ErrorUri.None, "negative");
         static Result<string> ToText(int value) => Result.FromValue(value.ToString());
@@ -30,6 +32,8 @@ public class LinqQueryBindingUnitTests
         static ValueTask<Result> CheckValueTask() => new(Result.Success());
 
         """;
+
+    #endregion
 
     [Theory]
     [InlineData(Locals + "Result<int> r = from x in ok from _ in GetResult() select x;")]

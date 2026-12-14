@@ -26,18 +26,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.TestingInfrastructure.Helpers;
 /// </summary>
 internal static class AnalyzerRunner
 {
-    private const string Usings = """
-        using System;
-        using System.Collections.Generic;
-        using System.IO;
-        using System.Linq;
-        using System.Text;
-        using System.Threading;
-        using System.Threading.Tasks;
-        using Maple.Results;
-        using Maple.Results.Extensions;
-
-        """;
+    #region consts
 
     private const string ClassStart = """
 
@@ -61,7 +50,22 @@ internal static class AnalyzerRunner
         }
         """;
 
+    private const string Usings = """
+        using System;
+        using System.Collections.Generic;
+        using System.IO;
+        using System.Linq;
+        using System.Text;
+        using System.Threading;
+        using System.Threading.Tasks;
+        using Maple.Results;
+        using Maple.Results.Extensions;
+
+        """;
+
     private static readonly ImmutableArray<MetadataReference> References = BuildReferences();
+
+    #endregion
 
     /// <summary>
     ///     Every analyzer of the analyzer assembly, for the tests that assert that nothing is reported.
@@ -138,6 +142,8 @@ internal static class AnalyzerRunner
         return new AnalysisResult(tree, errors, diagnostics);
     }
 
+    #region helper methods
+
     private static ImmutableArray<MetadataReference> BuildReferences()
     {
         var platform = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!;
@@ -150,6 +156,8 @@ internal static class AnalyzerRunner
 
         return [.. references];
     }
+
+    #endregion
 }
 
 /// <summary>

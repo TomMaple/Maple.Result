@@ -15,6 +15,8 @@ namespace Maple.Results.Validators;
 
 internal static class UriRelativeValidator
 {
+    #region consts
+
     private const string Message =
         "The relative URI reference is not valid. Check https://datatracker.ietf.org/doc/html/rfc3986#section-4.2 for details.";
 
@@ -36,6 +38,8 @@ internal static class UriRelativeValidator
         @"(?:\?(?:" + PChar + "|[/?])*)?" +
         "(?:#(?:" + PChar + @"|[/?])*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    #endregion
 
     /// <summary>
     ///     Whether the value is a relative reference with an absolute path (<i>RFC 3986</i>).

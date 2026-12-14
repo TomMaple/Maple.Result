@@ -19,42 +19,11 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 
 public class ResultTryUnitTests
 {
+    #region consts
+
     private static readonly Error MappedError = Error.Unavailable(ErrorUri.None, "Mapped");
 
-    private static Error Map(Exception exception)
-    {
-        return MappedError;
-    }
-
-    // A lambda that always throws (`() => throw …`) has no return type and converts to every delegate type, so it binds to the
-    // overload for a function that returns an Error. The tests throw through these methods to reach the other overloads:
-    // `() => Throw(…)` is an Action, `() => Fail<int>(…)` a Func<int>.
-    private static void Throw(Exception exception)
-    {
-        throw exception;
-    }
-
-    private static T Fail<T>(Exception exception)
-    {
-        throw exception;
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void ThrowFromNamedMethod(Exception exception)
-    {
-        throw exception;
-    }
-
-    // One mapper for several types: the others are declined (null) and rethrown.
-    private static Error? MapFormatOrArgument(Exception exception)
-    {
-        return exception switch
-        {
-            FormatException => MappedError,
-            ArgumentException => MappedError,
-            _ => null
-        };
-    }
+    #endregion
 
     #region Try(Action, Func<Exception, Error>)
 
@@ -507,6 +476,45 @@ public class ResultTryUnitTests
         // Assert
         priorities.Count.ShouldBe(10);
         priorities.ShouldAllBe(p => p == 1);
+    }
+
+    #endregion
+
+    #region helper methods
+
+    private static T Fail<T>(Exception exception)
+    {
+        throw exception;
+    }
+
+    private static Error Map(Exception exception)
+    {
+        return MappedError;
+    }
+
+    // One mapper for several types: the others are declined (null) and rethrown.
+    private static Error? MapFormatOrArgument(Exception exception)
+    {
+        return exception switch
+        {
+            FormatException => MappedError,
+            ArgumentException => MappedError,
+            _ => null
+        };
+    }
+
+    // A lambda that always throws (`() => throw …`) has no return type and converts to every delegate type, so it binds to the
+    // overload for a function that returns an Error. The tests throw through Throw and Fail to reach the other overloads:
+    // `() => Throw(…)` is an Action, `() => Fail<int>(…)` a Func<int>.
+    private static void Throw(Exception exception)
+    {
+        throw exception;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowFromNamedMethod(Exception exception)
+    {
+        throw exception;
     }
 
     #endregion

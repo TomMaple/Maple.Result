@@ -15,6 +15,8 @@ namespace Maple.Results.Validators;
 
 internal static class UriTagValidator
 {
+    #region consts
+
     private const string Message =
         "The URI tag is not valid. Check https://datatracker.ietf.org/doc/html/rfc4151#section-2.1 for details.";
 
@@ -40,6 +42,8 @@ internal static class UriTagValidator
         // ":" specific [ "#" fragment ]
         @":(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*(?:#(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    #endregion
 
     /// <summary>
     ///     Whether the value matches the <i>RFC 4151</i> grammar. The pattern is the full grammar, including the <c>tag:</c> scheme, so the value

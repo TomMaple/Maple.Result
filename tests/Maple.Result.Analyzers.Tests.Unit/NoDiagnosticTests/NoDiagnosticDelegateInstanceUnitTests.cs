@@ -18,11 +18,15 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticDelegateInstanceUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Action<int> show = x => Console.WriteLine(x);
         static readonly Func<int, Task> save = x => Task.CompletedTask;
         static readonly Func<int, int> twice = x => x * 2;
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = ok.IfSuccess(show);")]

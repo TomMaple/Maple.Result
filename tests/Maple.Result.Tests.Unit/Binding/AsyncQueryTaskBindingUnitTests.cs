@@ -21,6 +21,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class AsyncQueryTaskBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Result done = Result.Success();
         static Task<Result<int>> GetTask() => Task.FromResult<Result<int>>(1);
@@ -36,6 +38,8 @@ public class AsyncQueryTaskBindingUnitTests
         static Task<int> GetIntAsync(int x) => Task.FromResult(x);
         static Exception Fail() => new InvalidOperationException();
         """;
+
+    #endregion
 
     [Theory]
     // A selector that only throws (it is not a task) binds to an operator that runs.

@@ -15,6 +15,8 @@ namespace Maple.Results.Validators;
 
 internal static class UriUrnValidator
 {
+    #region consts
+
     private const string Message = "The URN is not valid. Check https://datatracker.ietf.org/doc/html/rfc8141#section-2 for details.";
 
     // RFC 3986: pchar = unreserved / pct-encoded / sub-delims / ":" / "@"
@@ -47,6 +49,8 @@ internal static class UriUrnValidator
         @"(?:\?=" + PChar + "(?:" + PChar + "|[/?])*)?" +
         "(?:#(?:" + PChar + @"|[/?])*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    #endregion
 
     /// <summary>
     ///     Whether the value matches the <i>RFC 8141</i> grammar.

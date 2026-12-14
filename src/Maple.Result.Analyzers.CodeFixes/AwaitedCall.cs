@@ -326,6 +326,10 @@ internal sealed class AwaitedCall
             : modifiers.Insert(index, keyword);
     }
 
+    #endregion
+
+    #region nested types
+
     /// <summary>
     ///     Rewrites the <see langword="return" /> statements of a function that returned a task and becomes asynchronous: with a value,
     ///     <c>return task;</c> becomes <c>return await task;</c>; without one it becomes <c>await task; return;</c>, and the
@@ -340,11 +344,15 @@ internal sealed class AwaitedCall
 
         #endregion
 
+        #region constructors
+
         private ReturnRewriter(BlockSyntax body, bool returnsValue)
         {
             _body = body;
             _returnsValue = returnsValue;
         }
+
+        #endregion
 
         public static BlockSyntax Rewrite(BlockSyntax body, bool returnsValue)
             => (BlockSyntax)new ReturnRewriter(body, returnsValue).Visit(body);
@@ -413,6 +421,8 @@ internal sealed class AwaitedCall
         public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node)
             => node;
 
+        #region helper methods
+
         // "return task;" as two statements, each on a line of its own with the indentation and the line end of the original. The tokens
         // get their trivia explicitly, so that the formatter has nothing to decide.
         private static IEnumerable<StatementSyntax> AwaitThenReturn(ReturnStatementSyntax statement, ExpressionSyntax returned, bool withReturn)
@@ -454,6 +464,8 @@ internal sealed class AwaitedCall
         // "return task;" as "return;", with the trivia of the statement.
         private static ReturnStatementSyntax WithoutExpression(ReturnStatementSyntax statement)
             => statement.WithReturnKeyword(statement.ReturnKeyword.WithTrailingTrivia()).WithExpression(null);
+
+        #endregion
     }
 
     #endregion

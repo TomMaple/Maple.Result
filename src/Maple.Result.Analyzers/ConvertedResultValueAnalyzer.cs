@@ -31,6 +31,8 @@ public sealed class ConvertedResultValueAnalyzer : ResultAnalyzer
     private protected override void Register(CompilationStartAnalysisContext context, KnownTypes types)
         => context.RegisterOperationAction(operationContext => Analyze(operationContext, types), OperationKind.Conversion);
 
+    #region helper methods
+
     private static void Analyze(OperationAnalysisContext context, KnownTypes types)
     {
         var conversion = (IConversionOperation)context.Operation;
@@ -69,4 +71,6 @@ public sealed class ConvertedResultValueAnalyzer : ResultAnalyzer
         var diagnostic = Diagnostic.Create(Rules.ConvertedResultValue, location, operandName, resultName);
         context.ReportDiagnostic(diagnostic);
     }
+
+    #endregion
 }

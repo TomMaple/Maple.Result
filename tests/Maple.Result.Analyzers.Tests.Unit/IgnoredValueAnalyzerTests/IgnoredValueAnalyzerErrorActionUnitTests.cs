@@ -19,12 +19,16 @@ namespace Maple.Results.Analyzers.Tests.Unit.IgnoredValueAnalyzerTests;
 /// </summary>
 public class IgnoredValueAnalyzerErrorActionUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Task<int> LogIntAsync(Error error) => Task.FromResult(1);
         static ValueTask LogValueTask(Error error) => default;
         static ValueTask<int> LogIntValueTask(Error error) => new(1);
         static Task LogAsync(Error error) => Task.CompletedTask;
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("_ = ok.IfError(e => LogIntAsync(e));")]

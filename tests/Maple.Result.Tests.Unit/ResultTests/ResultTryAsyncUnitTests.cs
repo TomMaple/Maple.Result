@@ -20,30 +20,11 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 // a function that returns a ValueTask binds to the ValueTask overloads only when it is not an async lambda.
 public class ResultTryAsyncUnitTests
 {
+    #region consts
+
     private static readonly Error MappedError = Error.Unavailable(ErrorUri.None, "Mapped");
 
-    private static Error Map(Exception exception)
-    {
-        return MappedError;
-    }
-
-    private static T Fail<T>(Exception exception)
-    {
-        throw exception;
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void ThrowFromNamedMethod(Exception exception)
-    {
-        throw exception;
-    }
-
-    private static Error? MapTimeoutOnly(OperationCanceledException exception)
-    {
-        return exception.InnerException is TimeoutException
-            ? MappedError
-            : null;
-    }
+    #endregion
 
     #region TryAsync(Func<Task>, Func<Exception, Error>)
 
@@ -648,6 +629,33 @@ public class ResultTryAsyncUnitTests
 
             return (context, captured);
         });
+    }
+
+    #endregion
+
+    #region helper methods
+
+    private static T Fail<T>(Exception exception)
+    {
+        throw exception;
+    }
+
+    private static Error Map(Exception exception)
+    {
+        return MappedError;
+    }
+
+    private static Error? MapTimeoutOnly(OperationCanceledException exception)
+    {
+        return exception.InnerException is TimeoutException
+            ? MappedError
+            : null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowFromNamedMethod(Exception exception)
+    {
+        throw exception;
     }
 
     #endregion

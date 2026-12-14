@@ -17,11 +17,6 @@ namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 // "metadata" for every invalid key; the single-key overload reports "key" (#250).
 public class ErrorBuilderMetadataParamNameUnitTests
 {
-    private static ErrorBuilder CreateSut()
-    {
-        return ErrorBuilder.NotFound(ErrorUri.None, "Missing");
-    }
-
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
@@ -135,4 +130,13 @@ public class ErrorBuilderMetadataParamNameUnitTests
         argumentNullException.ShouldNotBeNull();
         argumentNullException.ParamName.ShouldBe("key");
     }
+
+    #region helper methods
+
+    private static ErrorBuilder CreateSut()
+    {
+        return ErrorBuilder.NotFound(ErrorUri.None, "Missing");
+    }
+
+    #endregion
 }

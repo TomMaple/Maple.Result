@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticAsyncQueryUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Result done = Result.Success();
         static Task<Result<int>> GetTask() => Task.FromResult<Result<int>>(1);
@@ -36,6 +38,8 @@ public class NoDiagnosticAsyncQueryUnitTests
         static ValueTask SaveValueAsync(int x) => default;
         static Exception Fail() => new InvalidOperationException();
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Task<Result> r = GetTask().Select(x => throw Fail());")]

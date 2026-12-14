@@ -18,7 +18,11 @@ namespace Maple.Results.Tests.Unit.Extensions;
 
 public class SwitchExtensionsUnitTests
 {
+    #region consts
+
     private static readonly Error SourceError = Error.Failure(ErrorUri.None, "8c0f5d0e-7d4b-4f0e-9d0a-2d3f8e6c1b7a", "Switch error");
+
+    #endregion
 
     #region Switch (Result, Action, Action<Error>)
 

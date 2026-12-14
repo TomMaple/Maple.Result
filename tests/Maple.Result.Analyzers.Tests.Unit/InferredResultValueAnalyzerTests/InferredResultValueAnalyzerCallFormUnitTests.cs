@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.InferredResultValueAnalyzerTests;
 /// </summary>
 public class InferredResultValueAnalyzerCallFormUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Result<int>? maybe = ok;
         """;
@@ -39,6 +41,8 @@ public class InferredResultValueAnalyzerCallFormUnitTests
             }
         }
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = ok.Then(x => GetIntAsync());")]

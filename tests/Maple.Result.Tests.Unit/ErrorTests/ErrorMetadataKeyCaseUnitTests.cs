@@ -18,12 +18,6 @@ namespace Maple.Results.Tests.Unit.ErrorTests;
 // covers each case in detail). Keys are compared ignoring case; a key in another case replaces the entry and its spelling (#349).
 public class ErrorMetadataKeyCaseUnitTests
 {
-    private static Sut CreateSut()
-    {
-        return Sut.NotFound(ErrorUri.None, "Missing")
-            .WithMetadata("RetryAfter", 30);
-    }
-
     [Fact]
     public void WithMetadata_KeyDifferingOnlyInCaseFromExistingKey_ReplacesTheEntryAndItsSpelling()
     {
@@ -174,4 +168,14 @@ public class ErrorMetadataKeyCaseUnitTests
         // Assert
         result.Metadata.ShouldBeEmpty();
     }
+
+    #region helper methods
+
+    private static Sut CreateSut()
+    {
+        return Sut.NotFound(ErrorUri.None, "Missing")
+            .WithMetadata("RetryAfter", 30);
+    }
+
+    #endregion
 }

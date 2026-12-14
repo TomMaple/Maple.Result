@@ -25,17 +25,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 internal static class SnippetCompiler
 {
-    private const string Usings = """
-        using System;
-        using System.Collections.Generic;
-        using System.IO;
-        using System.Linq;
-        using System.Threading;
-        using System.Threading.Tasks;
-        using Maple.Results;
-        using Maple.Results.Extensions;
-
-        """;
+    #region consts
 
     private const string ClassStart = """
 
@@ -53,19 +43,33 @@ internal static class SnippetCompiler
 
         """;
 
-    private const string RunStart = """
-
-            static void Run()
-            {
-        """;
-
     private const string Postlude = """
 
             }
         }
         """;
 
+    private const string RunStart = """
+
+            static void Run()
+            {
+        """;
+
+    private const string Usings = """
+        using System;
+        using System.Collections.Generic;
+        using System.IO;
+        using System.Linq;
+        using System.Threading;
+        using System.Threading.Tasks;
+        using Maple.Results;
+        using Maple.Results.Extensions;
+
+        """;
+
     private static readonly ImmutableArray<MetadataReference> References = BuildReferences();
+
+    #endregion
 
     /// <summary>
     ///     Compiles the statements as the body of a method, with the namespace of the extension methods imported (it holds the
@@ -91,6 +95,8 @@ internal static class SnippetCompiler
         return new SnippetResult(compilation, tree, errors);
     }
 
+    #region helper methods
+
     private static ImmutableArray<MetadataReference> BuildReferences()
     {
         var platform = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!;
@@ -105,6 +111,8 @@ internal static class SnippetCompiler
         references.Add(MetadataReference.CreateFromFile(typeof(Result).Assembly.Location));
         return [.. references];
     }
+
+    #endregion
 }
 
 internal sealed class SnippetResult(CSharpCompilation compilation, SyntaxTree tree, Diagnostic[] errors)

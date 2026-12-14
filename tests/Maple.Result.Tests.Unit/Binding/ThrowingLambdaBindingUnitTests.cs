@@ -22,6 +22,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class ThrowingLambdaBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Result done = Result.Success();
         static readonly Task<Result<int>> okTask = Task.FromResult(Result.FromValue(1));
@@ -36,6 +38,8 @@ public class ThrowingLambdaBindingUnitTests
         static Exception Fail() => new InvalidOperationException();
         static Exception Fail(Error e) => new InvalidOperationException(e.Title);
         """;
+
+    #endregion
 
     // The shapes of the issue that threw at compile time (a01 to a11), with Switch for a Match with an action (#255).
     [Theory]

@@ -18,12 +18,16 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticErrorFunctionUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Task<Result<int>> GetOkAsync() => Task.FromResult(Result.FromValue(1));
         static ValueTask<Result<int>> GetOkValueTask() => new(Result.FromValue(1));
         static Error ToError(int value) => err;
         static void LogError(Error error) { }
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Result r = ok.Then(x => GetError());")]
