@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticMixedTaskKindsUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Result done = Result.Success();
         static Task<Result<int>> GetTask() => Task.FromResult(Result.FromValue(1));
@@ -43,6 +45,8 @@ public class NoDiagnosticMixedTaskKindsUnitTests
         static Task<Error> RejectAsync(int x) => Task.FromResult(Error.Failure(ErrorUri.None, "x"));
         static ValueTask<Error> RejectValueAsync(int x) => ValueTask.FromResult(Error.Failure(ErrorUri.None, "x"));
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Task<Result<int>> r = ok.ThenAsync(x => DoubleAsync(x));")]

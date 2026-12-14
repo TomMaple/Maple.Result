@@ -20,6 +20,16 @@ namespace Maple.Results.Tests.Unit.Extensions.ValueTasks;
 
 public class ElseValueTaskAsyncExtensionsUnitTests
 {
+    #region consts
+
+    private static readonly Error FailedError = Error.Failure(ErrorUri.None, "The failed result");
+    private static readonly Error OtherKindError = Error.Failure(ErrorUri.None, "Other kind of task test error");
+    private static readonly Error OtherKindReplacement = Error.Conflict(ErrorUri.None, "Other kind of task replacement error");
+    private static readonly Error ReplacementError = Error.Conflict(ErrorUri.None, "The replacement error");
+    private static readonly Error SyncTestError = Error.Failure(ErrorUri.None, "Synchronous delegate test error");
+
+    #endregion
+
     #region IfErrorAsync (Result, Func<Error, ValueTask<Result>>)
 
     [Fact]
@@ -552,8 +562,6 @@ public class ElseValueTaskAsyncExtensionsUnitTests
 
     // See issue #214.
 
-    private static readonly Error SyncTestError = Error.Failure(ErrorUri.None, "Synchronous delegate test error");
-
     [Fact]
     public async Task ElseAsync_FailedResultOfTTaskWithSyncFunction_ReturnsFunctionResult()
     {
@@ -698,9 +706,6 @@ public class ElseValueTaskAsyncExtensionsUnitTests
     // ElseAsync takes a function that returns the value or the Error of the replacement result, as Else does through the implicit
     // conversions. A successful result is returned unchanged; the null rules are checked over every overload by NullCheckUnitTests.
     // See issue #237.
-
-    private static readonly Error FailedError = Error.Failure(ErrorUri.None, "The failed result");
-    private static readonly Error ReplacementError = Error.Conflict(ErrorUri.None, "The replacement error");
 
     [Fact]
     public async Task ElseAsync_FailedResultOfTWithValueFunction_ReturnsSuccessfulResultWithTheValue()
@@ -909,9 +914,6 @@ public class ElseValueTaskAsyncExtensionsUnitTests
     #region ValueTask results with functions returning a Task
 
     // A function that returns the other kind of task is awaited, and the receiver decides the kind (#226).
-
-    private static readonly Error OtherKindError = Error.Failure(ErrorUri.None, "Other kind of task test error");
-    private static readonly Error OtherKindReplacement = Error.Conflict(ErrorUri.None, "Other kind of task replacement error");
 
     [Fact]
     public async Task ElseAsync_FailedResultOfTValueTaskWithTaskResultFunction_ReturnsTheReplacement()

@@ -27,11 +27,15 @@ namespace Maple.Results.Tests.Unit;
 /// </summary>
 public class OverloadResolutionPriorityUnitTests
 {
+    #region consts
+
     private static readonly Dictionary<string, MethodInfo> Methods = typeof(Result).Assembly.GetExportedTypes()
         .Where(t => t.Namespace == typeof(ThenExtensions).Namespace)
         .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
         .Concat(TryMethods())
         .ToDictionary(Describe);
+
+    #endregion
 
     public static TheoryData<string> MethodCases()
     {
@@ -98,6 +102,8 @@ public class OverloadResolutionPriorityUnitTests
         result.ShouldBe(expected);
     }
 
+    #region helper methods
+
     private static string Describe(MethodInfo method)
     {
         var parameters = string.Join(", ", method.GetParameters().Select(p => TypeName(p.ParameterType)));
@@ -136,4 +142,6 @@ public class OverloadResolutionPriorityUnitTests
 
         return $"{name}<{string.Join(", ", type.GetGenericArguments().Select(TypeName))}>";
     }
+
+    #endregion
 }

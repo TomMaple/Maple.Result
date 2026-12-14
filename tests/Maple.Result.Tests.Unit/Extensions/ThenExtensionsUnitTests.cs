@@ -21,6 +21,12 @@ namespace Maple.Results.Tests.Unit.Extensions;
 
 public class ThenExtensionsUnitTests
 {
+    #region consts
+
+    private static readonly Error TrapError = Error.Conflict(ErrorUri.Tag("tag:test.com,2024:Trap"), "Trap title");
+
+    #endregion
+
     #region IfSuccess (Result, Func<Result>)
 
     [Fact]
@@ -808,8 +814,6 @@ public class ThenExtensionsUnitTests
     #region IfSuccess with a function returning an Error
 
     // See issue #119.
-
-    private static readonly Error TrapError = Error.Conflict(ErrorUri.Tag("tag:test.com,2024:Trap"), "Trap title");
 
     [Fact]
     public void IfSuccess_SuccessfulResultWithErrorFunction_ReturnsFailedResultWithReturnedError()

@@ -24,7 +24,11 @@ namespace Maple.Results.Tests.Unit;
 // which the build copies next to the library.
 public class ValueTaskDocumentationUnitTests
 {
+    #region consts
+
     private static readonly Lazy<Dictionary<string, XElement>> Members = new(LoadMembers);
+
+    #endregion
 
     [Fact]
     public void PublicMethodsWithAValueTask_HaveDocumentation()
@@ -86,33 +90,11 @@ public class ValueTaskDocumentationUnitTests
         documentedAsTask.ShouldBeEmpty();
     }
 
-    private static IEnumerable<MethodInfo> MethodsWithAValueTask()
-    {
-        return typeof(Result).Assembly.GetExportedTypes()
-            .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-            .Where(m => !m.IsSpecialName)
-            .Where(m => IsValueTask(m.ReturnType) || m.GetParameters().Any(p => IsValueTask(p.ParameterType)));
-    }
-
-    private static IEnumerable<ParameterInfo> ValueTaskParameters(MethodInfo method)
-    {
-        return method.GetParameters().Where(p => IsValueTask(p.ParameterType));
-    }
-
-    private static bool IsValueTask(Type type)
-    {
-        return type == typeof(ValueTask) || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>));
-    }
+    #region helper methods
 
     private static XElement? Documentation(MethodInfo method)
     {
         return Members.Value.GetValueOrDefault(DocumentationId(method));
-    }
-
-    private static Dictionary<string, XElement> LoadMembers()
-    {
-        var path = Path.ChangeExtension(typeof(Result).Assembly.Location, ".xml");
-        return XDocument.Load(path).Root!.Element("members")!.Elements("member").ToDictionary(e => (string)e.Attribute("name")!);
     }
 
     // The ID that the compiler gives a method in the XML documentation file, e.g.,
@@ -124,6 +106,25 @@ public class ValueTaskDocumentationUnitTests
         var list = parameters.Length == 0 ? "" : $"({string.Join(",", parameters.Select(p => TypeId(p.ParameterType)))})";
 
         return $"M:{method.DeclaringType!.FullName!.Replace('+', '.')}.{name}{list}";
+    }
+
+    private static bool IsValueTask(Type type)
+    {
+        return type == typeof(ValueTask) || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>));
+    }
+
+    private static Dictionary<string, XElement> LoadMembers()
+    {
+        var path = Path.ChangeExtension(typeof(Result).Assembly.Location, ".xml");
+        return XDocument.Load(path).Root!.Element("members")!.Elements("member").ToDictionary(e => (string)e.Attribute("name")!);
+    }
+
+    private static IEnumerable<MethodInfo> MethodsWithAValueTask()
+    {
+        return typeof(Result).Assembly.GetExportedTypes()
+            .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            .Where(m => !m.IsSpecialName)
+            .Where(m => IsValueTask(m.ReturnType) || m.GetParameters().Any(p => IsValueTask(p.ParameterType)));
     }
 
     private static string TypeId(Type type)
@@ -145,4 +146,11 @@ public class ValueTaskDocumentationUnitTests
 
         return type.FullName!.Replace('+', '.');
     }
+
+    private static IEnumerable<ParameterInfo> ValueTaskParameters(MethodInfo method)
+    {
+        return method.GetParameters().Where(p => IsValueTask(p.ParameterType));
+    }
+
+    #endregion
 }

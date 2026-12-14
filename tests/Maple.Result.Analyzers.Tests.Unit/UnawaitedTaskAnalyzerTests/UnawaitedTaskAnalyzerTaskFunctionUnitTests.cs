@@ -18,7 +18,11 @@ namespace Maple.Results.Analyzers.Tests.Unit.UnawaitedTaskAnalyzerTests;
 /// </summary>
 public class UnawaitedTaskAnalyzerTaskFunctionUnitTests
 {
+    #region consts
+
     private const string Members = "";
+
+    #endregion
 
     [Theory]
     [InlineData("ok.IfError(e => SaveAsync());")]

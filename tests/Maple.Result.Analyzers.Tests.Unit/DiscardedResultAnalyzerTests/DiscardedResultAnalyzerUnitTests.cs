@@ -19,6 +19,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.DiscardedResultAnalyzerTests;
 /// </summary>
 public class DiscardedResultAnalyzerUnitTests
 {
+    #region consts
+
     private const string Members = """
         sealed class Order { public Result Save() => Result.Success(); }
         static Order? order = new();
@@ -30,6 +32,8 @@ public class DiscardedResultAnalyzerUnitTests
         static void Log(Error e) { }
         static IOperationResult Check() => Result.Success();
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Save();", "Save()")]

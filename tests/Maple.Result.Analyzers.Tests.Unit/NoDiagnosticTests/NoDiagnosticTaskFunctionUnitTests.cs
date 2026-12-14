@@ -18,7 +18,11 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticTaskFunctionUnitTests
 {
+    #region consts
+
     private const string Members = "";
+
+    #endregion
 
     [Theory]
     [InlineData("ok.IfSuccess(x => { });")]

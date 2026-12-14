@@ -20,6 +20,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.IgnoredValueAnalyzerTests;
 /// </summary>
 public class IgnoredValueAnalyzerUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly StringBuilder builder = new();
         static readonly HashSet<int> set = new();
@@ -32,6 +34,8 @@ public class IgnoredValueAnalyzerUnitTests
         static int Fallback(Error e) => 0;
         static Result<int>? maybe = ok;
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = ok.IfSuccess(x => Normalize(x));", "Normalize(x)",

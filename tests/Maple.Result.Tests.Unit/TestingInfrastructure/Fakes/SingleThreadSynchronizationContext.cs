@@ -21,8 +21,6 @@ namespace Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 /// </summary>
 internal sealed class SingleThreadSynchronizationContext : SynchronizationContext
 {
-    private readonly BlockingCollection<(SendOrPostCallback Callback, object? State)> _queue = new();
-
     public override void Post(SendOrPostCallback d, object? state)
     {
         _queue.Add((d, state));
@@ -58,4 +56,10 @@ internal sealed class SingleThreadSynchronizationContext : SynchronizationContex
             SetSynchronizationContext(previous);
         }
     }
+
+    #region helper methods
+
+    private readonly BlockingCollection<(SendOrPostCallback Callback, object? State)> _queue = new();
+
+    #endregion
 }

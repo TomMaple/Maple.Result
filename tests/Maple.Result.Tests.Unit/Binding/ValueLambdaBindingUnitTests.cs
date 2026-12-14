@@ -19,6 +19,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class ValueLambdaBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static int Last;
@@ -30,6 +32,8 @@ public class ValueLambdaBindingUnitTests
         static ValueTask<int> GetIntVt() => new(1);
         static ValueTask<Error> GetErrorVt() => new(Err);
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("_ = Ok().IfSuccess(x => Last = x);")]

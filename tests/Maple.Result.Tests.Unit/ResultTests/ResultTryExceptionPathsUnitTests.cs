@@ -24,8 +24,10 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 /// </summary>
 public class ResultTryExceptionPathsUnitTests
 {
-    private const string Throws = "throws";
+    #region consts
+
     private const string Faults = "faults";
+    private const string Throws = "throws";
 
     private static readonly Error MappedError = Error.Failure(ErrorUri.None, "4c7a1e9b-2f3d-4b6a-8e0c-5d9f1a3b7c2e", "Mapped error");
 
@@ -33,6 +35,8 @@ public class ResultTryExceptionPathsUnitTests
         .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
         .Where(m => m.Name is nameof(Result.Try) or nameof(Result.TryAsync))
         .ToDictionary(Describe, Close);
+
+    #endregion
 
     public static TheoryData<string, string> MethodCases()
     {

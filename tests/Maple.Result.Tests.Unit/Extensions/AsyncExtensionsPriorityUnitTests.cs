@@ -97,6 +97,8 @@ public class AsyncExtensionsPriorityUnitTests
         onAResult.ShouldBeEmpty();
     }
 
+    #region helper methods
+
     // The delegate parameters of the method (an empty list is never "all of a kind").
     private static Type[] Delegates(MethodInfo method)
     {
@@ -106,16 +108,6 @@ public class AsyncExtensionsPriorityUnitTests
             .ToArray();
 
         return delegates.Length == 0 ? [typeof(object)] : delegates;
-    }
-
-    // The name, the number of type parameters and the parameter types; with withValueTaskFunction, a Task in the type of the first
-    // function (the second parameter) becomes a ValueTask, which gives the signature of the twin in the ValueTask-based part.
-    private static string Signature(MethodInfo method, bool withValueTaskFunction)
-    {
-        var parameters = method.GetParameters()
-            .Select((p, i) => Format(p.ParameterType, withValueTaskFunction && i == 1));
-
-        return $"{method.Name}`{method.GetGenericArguments().Length}({string.Join(", ", parameters)})";
     }
 
     private static string Format(Type type, bool withValueTask)
@@ -135,4 +127,16 @@ public class AsyncExtensionsPriorityUnitTests
 
         return $"{name}[{string.Join(", ", arguments)}]";
     }
+
+    // The name, the number of type parameters and the parameter types; with withValueTaskFunction, a Task in the type of the first
+    // function (the second parameter) becomes a ValueTask, which gives the signature of the twin in the ValueTask-based part.
+    private static string Signature(MethodInfo method, bool withValueTaskFunction)
+    {
+        var parameters = method.GetParameters()
+            .Select((p, i) => Format(p.ParameterType, withValueTaskFunction && i == 1));
+
+        return $"{method.Name}`{method.GetGenericArguments().Length}({string.Join(", ", parameters)})";
+    }
+
+    #endregion
 }

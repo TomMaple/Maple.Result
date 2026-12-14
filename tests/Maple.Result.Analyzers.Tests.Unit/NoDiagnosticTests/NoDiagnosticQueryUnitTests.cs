@@ -18,11 +18,15 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticQueryUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Task<Result<int>> GetOkAsync() => Task.FromResult(Result.FromValue(1));
         static ValueTask<Result<int>> GetOkValueTask() => new(Result.FromValue(1));
         static ValueTask SaveValueTask() => default;
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Result<Task> r = ok.Select(x => Result.FromValue(SaveAsync()));")]

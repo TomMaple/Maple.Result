@@ -207,6 +207,10 @@ public sealed class SynchronizationContextValueTaskUnitTests : IDisposable
         ThreadPool.QueueUserWorkItem(_ => source.SetResult(Result<int>.FromValue(value)));
     }
 
+    #endregion
+
+    #region nested types
+
     private sealed class ContextHolder
     {
         public SynchronizationContext? Value { get; set; }

@@ -23,6 +23,8 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class MergedAsyncClassesBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Result done = Result.Success();
         static Task<Result<int>> GetTask() => Task.FromResult(Result.FromValue(1));
@@ -48,6 +50,8 @@ public class MergedAsyncClassesBindingUnitTests
         static Task<Error> RejectAsync(int x) => Task.FromResult(Error.Failure(ErrorUri.None, "x"));
         static ValueTask<Error> RejectValueAsync(int x) => ValueTask.FromResult(Error.Failure(ErrorUri.None, "x"));
         """;
+
+    #endregion
 
     [Theory]
     // A synchronous result: the function decides the kind of task.

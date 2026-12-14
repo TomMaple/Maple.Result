@@ -14,7 +14,11 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 // so a missing or wrong annotation is a nullable warning (an error in CI).
 public class ResultTryGetUnitTests
 {
+    #region consts
+
     private static readonly Error TestError = Error.NotFound(ErrorUri.Tag("tag:test.com,2024:Test"), "Test title");
+
+    #endregion
 
     #region Result<T>, TryGetValue(out T, out Error)
 

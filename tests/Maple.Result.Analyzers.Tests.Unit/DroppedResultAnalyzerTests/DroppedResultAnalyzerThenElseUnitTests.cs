@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.DroppedResultAnalyzerTests;
 /// </summary>
 public class DroppedResultAnalyzerThenElseUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static readonly HashSet<int> Set = new();
@@ -45,6 +47,8 @@ public class DroppedResultAnalyzerThenElseUnitTests
         static Task<Result<object>> FailedObjectTask() => Task.FromResult(FailedObject());
         static ValueTask<Result<object>> FailedObjectVt() => new(FailedObject());
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("_ = Ok().IfSuccess(x => Validate(x));")]

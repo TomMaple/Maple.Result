@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.IgnoredValueAnalyzerTests;
 /// </summary>
 public class IgnoredValueAnalyzerThenElseUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static readonly HashSet<int> Set = new();
@@ -45,6 +47,8 @@ public class IgnoredValueAnalyzerThenElseUnitTests
         static Task<Result<object>> FailedObjectTask() => Task.FromResult(FailedObject());
         static ValueTask<Result<object>> FailedObjectVt() => new(FailedObject());
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = Failed().IfError(e => Interlocked.Increment(ref Failures));")]

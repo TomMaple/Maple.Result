@@ -185,6 +185,18 @@ public sealed record ErrorDetail(string? PropertyPointer, string Detail, Templat
         return Pointer(copy);
     }
 
+    internal static string ValidateDetail(string detail, string parameterName)
+    {
+        ArgumentNullException.ThrowIfNull(detail, parameterName);
+
+        if (string.IsNullOrWhiteSpace(detail))
+            throw new ArgumentException("The detail of an error occurrence must not be empty or whitespace-only.", parameterName);
+
+        return detail;
+    }
+
+    #region helper methods
+
     /// <summary>
     ///     Writes an index of a built-in integer type in decimal, with the invariant culture.
     /// </summary>
@@ -207,13 +219,5 @@ public sealed record ErrorDetail(string? PropertyPointer, string Detail, Templat
         return ((IFormattable)index).ToString(null, CultureInfo.InvariantCulture);
     }
 
-    internal static string ValidateDetail(string detail, string parameterName)
-    {
-        ArgumentNullException.ThrowIfNull(detail, parameterName);
-
-        if (string.IsNullOrWhiteSpace(detail))
-            throw new ArgumentException("The detail of an error occurrence must not be empty or whitespace-only.", parameterName);
-
-        return detail;
-    }
+    #endregion
 }

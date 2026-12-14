@@ -31,6 +31,16 @@ public sealed class UnawaitedTaskAnalyzer : ResultAnalyzer
     private protected override void Register(CompilationStartAnalysisContext context, KnownTypes types)
         => context.RegisterOperationAction(operationContext => Analyze(operationContext, types), OperationKind.Invocation);
 
+    #region helper methods
+
+    // The advice for a method without an asynchronous form (Then and the others with one are renamed).
+    private static string Advice(IMethodSymbol method)
+    {
+        return method.Name is "Switch" or "SwitchAsync"
+            ? "Use Match or MatchAsync with two functions that return a task"
+            : "Pass a function that returns a Task or a ValueTask without a value, e.g., an async lambda that awaits it";
+    }
+
     private static void Analyze(OperationAnalysisContext context, KnownTypes types)
     {
         var invocation = (IInvocationOperation)context.Operation;
@@ -70,16 +80,6 @@ public sealed class UnawaitedTaskAnalyzer : ResultAnalyzer
             var diagnostic = Diagnostic.Create(Rules.UnawaitedTask, location, nameLocations, RenameTo(invocation, newName), method.Name, what, advice);
             context.ReportDiagnostic(diagnostic);
         }
-    }
-
-    #region helper methods
-
-    // The advice for a method without an asynchronous form (Then and the others with one are renamed).
-    private static string Advice(IMethodSymbol method)
-    {
-        return method.Name is "Switch" or "SwitchAsync"
-            ? "Use Match or MatchAsync with two functions that return a task"
-            : "Pass a function that returns a Task or a ValueTask without a value, e.g., an async lambda that awaits it";
     }
 
     // IfSuccess and IfError with a function whose task holds a result, an Error or the value of the result are transformations: ThenAsync

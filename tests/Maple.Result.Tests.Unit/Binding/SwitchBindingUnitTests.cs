@@ -23,7 +23,11 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class SwitchBindingUnitTests
 {
+    #region consts
+
     private const string Members = MatchSwitchSnippetMembers.Members;
+
+    #endregion
 
     [Theory]
     [InlineData("ok.Switch(x => Show(x), e => Log(e));")]

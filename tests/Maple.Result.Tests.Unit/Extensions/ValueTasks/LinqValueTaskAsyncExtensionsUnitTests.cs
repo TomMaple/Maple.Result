@@ -17,6 +17,16 @@ namespace Maple.Results.Tests.Unit.Extensions.ValueTasks;
 
 public class LinqValueTaskAsyncExtensionsUnitTests
 {
+    #region consts
+
+    private static readonly Error MixedError = Error.NotFound(ErrorUri.Tag("tag:test.com,2024:Mixed"), "Mixed title");
+    private static readonly Error QueryCheckError = Error.Conflict(ErrorUri.None, "Query check error");
+    private static readonly Error QuerySelectedError = Error.Failure(ErrorUri.None, "Query selected error");
+    private static readonly Error QuerySourceError = Error.NotFound(ErrorUri.None, "Query source error");
+    private static readonly Error TrapError = Error.Conflict(ErrorUri.Tag("tag:test.com,2024:Trap"), "Trap title");
+
+    #endregion
+
     #region SelectMany(ValueTask<Result<T>>, Func<T, ValueTask<Result<TMiddle>>>, Func<T, TMiddle, TNext>)
 
     [Fact]
@@ -606,8 +616,6 @@ public class LinqValueTaskAsyncExtensionsUnitTests
 
     // See issue #119.
 
-    private static readonly Error MixedError = Error.NotFound(ErrorUri.Tag("tag:test.com,2024:Mixed"), "Mixed title");
-
     private static ValueTask<Result<int>> GetAsync(int value)
         => ValueTask.FromResult(Result<int>.FromValue(value));
 
@@ -754,8 +762,6 @@ public class LinqValueTaskAsyncExtensionsUnitTests
     #region LINQ query selecting an Error
 
     // See issue #119.
-
-    private static readonly Error TrapError = Error.Conflict(ErrorUri.Tag("tag:test.com,2024:Trap"), "Trap title");
 
     [Fact]
     public async Task LinqQuerySyntax_AsyncSuccessfulResultSelectingError_ReturnsFailedResultWithSelectedError()
@@ -913,10 +919,6 @@ public class LinqValueTaskAsyncExtensionsUnitTests
     #region non-generic results and selected results
 
     // See issue #217.
-
-    private static readonly Error QuerySourceError = Error.NotFound(ErrorUri.None, "Query source error");
-    private static readonly Error QueryCheckError = Error.Conflict(ErrorUri.None, "Query check error");
-    private static readonly Error QuerySelectedError = Error.Failure(ErrorUri.None, "Query selected error");
 
     [Fact]
     public async Task SelectMany_TaskResultAndTaskNonGenericClause_ReturnsSelectedValue()

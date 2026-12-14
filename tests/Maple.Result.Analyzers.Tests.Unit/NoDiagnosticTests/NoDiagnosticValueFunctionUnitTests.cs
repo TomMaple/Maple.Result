@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticValueFunctionUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Error Err = Error.Failure(ErrorUri.None, "x");
         static int Last;
@@ -29,6 +31,8 @@ public class NoDiagnosticValueFunctionUnitTests
         static ValueTask<int> GetIntVt() => new(1);
         static ValueTask<Error> GetErrorVt() => new(Err);
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("_ = Ok().IfSuccess(x => Last = x);")]

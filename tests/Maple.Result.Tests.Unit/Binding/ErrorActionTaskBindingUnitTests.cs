@@ -22,12 +22,16 @@ namespace Maple.Results.Tests.Unit.Binding;
 /// </summary>
 public class ErrorActionTaskBindingUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Task<int> LogIntAsync(Error error) => Task.FromResult(1);
         static ValueTask LogValueTask(Error error) => default;
         static ValueTask<int> LogIntValueTask(Error error) => new(1);
         static Task LogAsync(Error error) => Task.CompletedTask;
         """;
+
+    #endregion
 
     // A method group does not convert to an action when the method returns a value, so the compiler reports it by itself.
     [Theory]

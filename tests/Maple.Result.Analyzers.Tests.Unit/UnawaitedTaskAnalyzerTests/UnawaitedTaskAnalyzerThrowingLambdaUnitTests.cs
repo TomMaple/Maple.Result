@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.UnawaitedTaskAnalyzerTests;
 /// </summary>
 public class UnawaitedTaskAnalyzerThrowingLambdaUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Result done = Result.Success();
         static readonly Task<Result<int>> okTask = Task.FromResult(Result.FromValue(1));
@@ -32,6 +34,8 @@ public class UnawaitedTaskAnalyzerThrowingLambdaUnitTests
         static Exception Fail() => new InvalidOperationException();
         static Exception Fail(Error e) => new InvalidOperationException(e.Title);
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = ok.IfError(e => LogAsync(e));")]

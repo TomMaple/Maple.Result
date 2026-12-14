@@ -605,12 +605,6 @@ public class ErrorMetadataUnitTests
 
     #region helper methods
 
-    private enum TestLevel
-    {
-        Low = 1,
-        High = 2
-    }
-
     private static Sut CreateError()
     {
         return Sut.LimitExceeded(
@@ -690,6 +684,16 @@ public class ErrorMetadataUnitTests
 
         // Assert
         sut.Metadata["retry after"].ShouldBe(30);
+    }
+
+    #endregion
+
+    #region nested types
+
+    private enum TestLevel
+    {
+        Low = 1,
+        High = 2
     }
 
     #endregion

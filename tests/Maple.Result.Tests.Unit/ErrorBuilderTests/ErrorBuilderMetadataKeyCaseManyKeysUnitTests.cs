@@ -19,35 +19,17 @@ namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 // become metadata, so the number of keys is not trusted, and finding the entry of a key in another case must not scan the other keys.
 public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
 {
-    private const int ManyKeys = 100;
+    #region consts
 
     // About 6 seconds with a scan of the existing keys for each key, a few milliseconds with a lookup;
     // the limit is generous for slow CI machines.
     private const int HostileKeyCount = 40_000;
+
+    private const int ManyKeys = 100;
+
     private static readonly TimeSpan Maximum = TimeSpan.FromSeconds(2);
 
-    private static ErrorBuilder CreateSut(int keyCount = ManyKeys)
-    {
-        var sut = ErrorBuilder.NotFound(ErrorUri.None, "Missing");
-        for (var i = 0; i < keyCount; i++)
-            sut.WithMetadata($"key{i}", i);
-
-        return sut;
-    }
-
-    private static (string Key, object? Value)[] CreateTuples(int keyCount)
-    {
-        return Enumerable.Range(0, keyCount)
-            .Select(i => ($"key{i}", (object?)i))
-            .ToArray();
-    }
-
-    private static List<KeyValuePair<string, object?>> CreatePairs(int keyCount)
-    {
-        return Enumerable.Range(0, keyCount)
-            .Select(i => new KeyValuePair<string, object?>($"key{i}", i))
-            .ToList();
-    }
+    #endregion
 
     #region linear time
 
@@ -239,8 +221,35 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
 
     #endregion
 
+    #region helper methods
+
+    private static List<KeyValuePair<string, object?>> CreatePairs(int keyCount)
+    {
+        return Enumerable.Range(0, keyCount)
+            .Select(i => new KeyValuePair<string, object?>($"key{i}", i))
+            .ToList();
+    }
+
+    private static ErrorBuilder CreateSut(int keyCount = ManyKeys)
+    {
+        var sut = ErrorBuilder.NotFound(ErrorUri.None, "Missing");
+        for (var i = 0; i < keyCount; i++)
+            sut.WithMetadata($"key{i}", i);
+
+        return sut;
+    }
+
     private static bool IsKey50(string key)
     {
         return string.Equals(key, "key50", StringComparison.OrdinalIgnoreCase);
     }
+
+    private static (string Key, object? Value)[] CreateTuples(int keyCount)
+    {
+        return Enumerable.Range(0, keyCount)
+            .Select(i => ($"key{i}", (object?)i))
+            .ToArray();
+    }
+
+    #endregion
 }

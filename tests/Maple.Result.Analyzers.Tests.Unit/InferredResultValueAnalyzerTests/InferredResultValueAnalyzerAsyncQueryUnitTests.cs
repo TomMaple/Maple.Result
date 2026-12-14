@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.InferredResultValueAnalyzerTests;
 /// </summary>
 public class InferredResultValueAnalyzerAsyncQueryUnitTests
 {
+    #region consts
+
     private const string Members = """
         static readonly Result done = Result.Success();
         static Task<Result<int>> GetTask() => Task.FromResult<Result<int>>(1);
@@ -36,6 +38,8 @@ public class InferredResultValueAnalyzerAsyncQueryUnitTests
         static ValueTask SaveValueAsync(int x) => default;
         static Exception Fail() => new InvalidOperationException();
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("var r = GetTask().Select(x => GetIntAsync(x));")]

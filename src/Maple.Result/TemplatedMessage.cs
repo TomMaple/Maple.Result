@@ -427,7 +427,7 @@ public sealed record TemplatedMessage
 
     #endregion
 
-    #region helper types
+    #region nested types
 
     /// <summary>
     ///     A rejected parameter name and the reason; <see cref="EarlierName" /> is the name that it repeats or differs from only in case.

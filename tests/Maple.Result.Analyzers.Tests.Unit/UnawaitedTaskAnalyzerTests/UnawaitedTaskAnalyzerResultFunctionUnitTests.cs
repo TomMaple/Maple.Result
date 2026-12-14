@@ -19,6 +19,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.UnawaitedTaskAnalyzerTests;
 /// </summary>
 public class UnawaitedTaskAnalyzerResultFunctionUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Task<Result> ValidateAsync(int x) => Task.FromResult(Result.Success());
         static Task<Result<int>> RecoverAsync(Error e) => Task.FromResult(Result.FromValue(1));
@@ -28,6 +30,8 @@ public class UnawaitedTaskAnalyzerResultFunctionUnitTests
         static Task<int> DefaultAsync(Error e) => Task.FromResult(0);
         static Task<Error> WrapAsync(Error e) => Task.FromResult(e);
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("ok.IfSuccess(async x => await ValidateAsync(x));", "ThenAsync")]

@@ -15,6 +15,8 @@ namespace Maple.Results.Validators;
 
 internal static class UriOtherValidator
 {
+    #region consts
+
     private const string AboutBlankMessage =
         "The URI ‘about:blank’ has its own property. Use ErrorUri.None, or ErrorUri.Parse when the kind is not known.";
 
@@ -34,6 +36,8 @@ internal static class UriOtherValidator
         @"(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*" +
         @"(?:#(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    #endregion
 
     /// <summary>
     ///     Whether the value is an absolute <i>URI</i> (<i>RFC 3986</i>) that is neither <c>about:blank</c> (in any case) nor of a scheme
@@ -62,6 +66,8 @@ internal static class UriOtherValidator
                 $"The scheme ‘{scheme}’ has its own factory method. Use ErrorUri.{factory}, or ErrorUri.Parse when the kind is not known.");
         }
     }
+
+    #region helper methods
 
     /// <summary>
     ///     Whether the value is <c>about:blank</c> in any case, which is <see cref="ErrorUri.None" />: as an other <i>URI</i>, its value
@@ -92,4 +98,6 @@ internal static class UriOtherValidator
 
         return null;
     }
+
+    #endregion
 }

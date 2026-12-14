@@ -18,6 +18,8 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 /// </summary>
 public class NoDiagnosticNamedArgumentUnitTests
 {
+    #region consts
+
     private const string Members = """
         static Result plain = Result.Success();
         static Task<Result<int>> okTask = Task.FromResult(Result.FromValue(1));
@@ -33,6 +35,8 @@ public class NoDiagnosticNamedArgumentUnitTests
         static ValueTask<int> LogIntVt(Error e) => new(1);
         static Task<Result<int>> RecoverAsync(Error e) => Task.FromResult(Result.FromValue(1));
         """;
+
+    #endregion
 
     [Theory]
     [InlineData("Result<int> r = ok.Then(ifSuccessFunction: x => x + 1);")]
