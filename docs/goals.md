@@ -8,6 +8,7 @@
 	1. A `Result`, a `Result<T>` and an `Error` are valid when they are created, and never change afterwards: an error kept in a static field or used as a dictionary key stays the same.
 	1. A result is either successful or failed; there is no third state.
 	1. An invalid value is rejected where it is passed, with an exception that names the parameter, instead of being stored or silently dropped.
+	1. An error can always be built: it is created while a failure is handled, so adding data to it throws only for an invalid argument, never for what the error already holds or for how it will be written. Such a conflict is resolved where the error is written, by rules that the application can change.
 1. No silent mistakes:
 	1. A call does what it looks like, or the compiler or the analyzer reports it: no task that nobody awaits, and no failure that nobody sees.
 	1. One meaning per method name, which does not depend on what a lambda returns (e.g., `Then` transforms a result, `IfSuccess` runs a side effect).
@@ -19,7 +20,7 @@
 	1. The common cases need no extra code (e.g., synchronous and asynchronous steps in one chain or one *LINQ* query, both kinds of tasks, turning an exception into a result).
 1. Flexible:
 	1. Easy to extend—without writing additional code.
-	1. Easy to extend—by writing additional code.
+	1. Easy to extend—by writing additional code (e.g., a type of your own for the data of an error, which the packages that write responses and the converters handle without knowing it).
 	1. Supports i18n.
 1. Runs on modern .NET:
 	1. Supports *Native AOT* and trimming: the core package produces no trimming or AOT warnings, and the JSON converters are separate packages.
