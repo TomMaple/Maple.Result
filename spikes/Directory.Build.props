@@ -1,0 +1,3 @@
+<Project>
+  <!-- The spikes do not take the settings of the repository (lock files, code style in the build). -->
+</Project>
