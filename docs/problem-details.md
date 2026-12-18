@@ -9,7 +9,7 @@ The member names are available as constants in [ProblemDetailsMembers](Reference
 * [Members](#members)
 * [Error details (`errors`)](#error-details-errors)
 * [Templated messages (`detailTemplated`)](#templated-messages-detailtemplated)
-* [Metadata (extension members)](#metadata-extension-members)
+* [Extension items (extension members)](#extension-items-extension-members)
 * [HTTP metadata keys](#http-metadata-keys)
 * [Category and status](#category-and-status)
 * [Reading problem details](#reading-problem-details)
@@ -68,7 +68,7 @@ A member is written only when it has a value: `null` values and an empty `errors
 | `instance`        | string    | `InstanceUri`     | when not `null`                  | `ProblemDetailsMembers.Instance` |
 | `errors`          | array     | `ErrorDetails`    | when not empty                   | `ProblemDetailsMembers.Errors` |
 | `detailTemplated` | object    | `DetailTemplated` | when not `null`                  | `ProblemDetailsMembers.DetailTemplated` |
-| *(metadata key)*  | any       | `Metadata`        | one member per entry             | — |
+| *(a member of a public extension item)* | any | the item, e.g., `Metadata` | see [Extension items](#extension-items-extension-members) | — |
 
 `type`, `title`, `status`, `detail` and `instance` are the standard members of RFC 9457 (section 3.1). `errors` and `detailTemplated` are extension members defined by this format (RFC 9457, section 3.2). The `status` member is advisory: the HTTP response carries the same status code.
 
@@ -77,6 +77,8 @@ A member is written only when it has a value: `null` values and an empty `errors
 There is **no `category` member**: the category is carried by `status`. A metadata entry may still use the key `category`.
 
 ## Error details (`errors`)
+The `errors` member is assembled by the package that writes the response: the error details of the `ErrorDetails` item come first, and an item of another package can add its own, or replace the one with the same pointer (e.g., with a localized text). This section describes the default shape, the array of RFC 9457; a package may offer another one as an option (e.g., the dictionary of field names and messages of ASP.NET Core).
+
 Each `ErrorDetail` is one object of the `errors` array:
 
 | Member            | JSON type | `ErrorDetail` property | Present          | Constant |
@@ -122,7 +124,24 @@ A `TemplatedMessage` (of the error or of an error detail) is an object:
 
 Two parameter names of one message never differ only in case (e.g., `Min` and `min`), as two metadata keys of one error: they would be the same placeholder for a template engine that ignores case, and the same member of `params` once a naming policy changes the case of the keys (e.g., `DictionaryKeyPolicy` of *System.Text.Json*). `TemplatedMessage` throws an `ArgumentException` for them, and the lookups in `Parameters` ignore the case (`Parameters["MIN"]` finds `min`). Like the other rules of the names, this is a rule of this library, not of an RFC: JSON allows any string as a member name (RFC 8259, section 4).
 
-## Metadata (extension members)
+## Extension items (extension members)
+Everything that an error holds besides its category and the standard members is an *extension item*: an object of a type of its own, at most one of each type (see the [design decisions](design-decisions.md#typed-extension-items-not-a-bag-of-values)). What is written for an item follows from its type:
+
+| Item | Written as |
+| ---- | ---------- |
+| A public item: `Metadata`, or a type that declares its members (e.g., a type of your application) | the top-level extension members that it declares, with their values as JSON |
+| `ErrorDetails` | its error details, in [`errors`](#error-details-errors) |
+| An item that the writing package knows (e.g., a retry hint) | what that package documents, e.g., a header of the response; its public members too, if it declares any |
+| Any other item (e.g., `InternalMetadata`) | nothing: an internal item is never written to a response |
+
+### Names
+The members of an item are not checked when it is added to an error, so that building an error never throws for what it will write. The package that writes the response applies these rules, and lets the application change them:
+
+* A member named like a standard member (`type`, `title`, `status`, `detail` or `instance`), in any case, is not written.
+* When two items declare a member of the same name, the item that was added later writes it.
+* The error details of several items are merged into one `errors` member (see [Error details](#error-details-errors)).
+
+### Metadata
 Each `Metadata` entry is a top-level extension member: the key is the member name and the value is written as JSON.
 
 The top-level members of the format are **reserved**: `type`, `title`, `status`, `detail`, `instance`, `errors` and `detailTemplated` cannot be used as metadata keys, in any case (e.g., `Title` or `ERRORS`), because the entry would collide with the member once the metadata is flattened into the object, and clients often read JSON case-insensitively. `Error.WithMetadata()` and `ErrorBuilder.WithMetadata()` throw an `ArgumentException` for them. For the same reason, keys that differ only in case (e.g., `RetryAfter` and `retryAfter`) are one key: an error never holds both, and a key in another case replaces the entry, with the spelling of the last call, which is the one written. The names inside an `errors` item or a `detailTemplated` object (`pointer`, `templateId`, `params`) are not reserved.
