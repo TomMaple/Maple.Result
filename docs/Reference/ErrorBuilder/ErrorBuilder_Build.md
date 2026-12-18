@@ -24,12 +24,12 @@ There is no implicit conversion from [ErrorBuilder](ErrorBuilder.md) to [Error](
 
 ## Examples
 ```csharp
-var builder = ErrorBuilder.Validation(
-    ErrorUri.Tag("tag:example.com,2026:errors:example-app/users/invalid-data"),
-    "Invalid data to register a new user.");
+var builder = ErrorBuilder.LimitExceeded(
+    ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
+    "Cannot generate the report.");
 
-foreach (var field in invalidFields)
-    builder.AddErrorDetail($"/{field}", $"The {field} is invalid.");
+if (quota is not null)
+    builder.Set(new QuotaDetails(quota.Limit, quota.Remaining));
 
 Error error = builder.Build();
 ```

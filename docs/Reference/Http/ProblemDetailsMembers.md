@@ -15,7 +15,7 @@ Inheritance [Object](https://learn.microsoft.com/dotnet/api/system.object) → P
 ## Remarks
 The packages that write and read problem details share these names, so that an `Error` written by one service is read back the same way by another. The format is described in [Problem Details Format](../../problem-details.md).
 
-The top-level members (`Type`, `Title`, `Status`, `Detail`, `Instance`, `Errors` and `DetailTemplated`) are **reserved**: they cannot be used as [Metadata](../Error/Error_Metadata.md) keys, in any case, because each metadata entry becomes a top-level extension member. The names inside an `errors` item or a `detailTemplated` object are not reserved.
+The top-level members (`Type`, `Title`, `Status`, `Detail`, `Instance`, `Errors` and `DetailTemplated`) are **reserved**: they cannot be used as [metadata](../../problem-details.md#metadata) keys, in any case, because each metadata entry becomes a top-level extension member. The names inside an `errors` item or a `detailTemplated` object are not reserved.
 
 ## Fields
 ### Top-level members
@@ -26,7 +26,7 @@ The top-level members (`Type`, `Title`, `Status`, `Detail`, `Instance`, `Errors`
 | <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/ProblemDetailsMembers.cs#L44" target="_blank">Status</a> | `"status"` | The HTTP status code mapped from the [Category](../Error/Error_Category.md) (RFC 9457, section 3.1.2); the [default mapping](../../problem-details.md#category-and-status) can be customized. |
 | <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/ProblemDetailsMembers.cs#L49" target="_blank">Detail</a> | `"detail"` | The [Detail](../Error/Error_Detail.md), an explanation of this occurrence (RFC 9457, section 3.1.4). |
 | <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/ProblemDetailsMembers.cs#L54" target="_blank">Instance</a> | `"instance"` | The [InstanceUri](../Error/Error_InstanceUri.md) of this occurrence (RFC 9457, section 3.1.5). |
-| <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/ProblemDetailsMembers.cs#L62" target="_blank">Errors</a> | `"errors"` | An array with one object per [ErrorDetails](../Error/Error_ErrorDetails.md) item (extension member). |
+| <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/ProblemDetailsMembers.cs#L62" target="_blank">Errors</a> | `"errors"` | An array with one object per [ErrorDetail](../ErrorDetail/ErrorDetail.md) (extension member). |
 | <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/ProblemDetailsMembers.cs#L70" target="_blank">DetailTemplated</a> | `"detailTemplated"` | The [DetailTemplated](../Error/Error_DetailTemplated.md) object (extension member). |
 
 ### Members of an `errors` item
@@ -44,5 +44,5 @@ The top-level members (`Type`, `Title`, `Status`, `Detail`, `Instance`, `Errors`
 
 ## See Also
 * [Problem Details Format](../../problem-details.md)
-* [Error.Metadata](../Error/Error_Metadata.md)
+* [Error.Extensions](../Error/Error_Extensions.md)
 * [RFC 9457: Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457)

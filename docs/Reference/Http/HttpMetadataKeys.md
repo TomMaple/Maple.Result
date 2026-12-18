@@ -4,7 +4,7 @@ Namespace: [Maple.Results.Http](namespace.md)<br>
 Assembly: Maple.Result.dll<br>
 Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/HttpMetadataKeys.cs" target="_blank">HttpMetadataKeys.cs</a>
 
-The [Metadata](../Error/Error_Metadata.md) keys that the packages which write and read problem details ([RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457)) treat in a special way.
+The [metadata](../../problem-details.md#metadata) keys that the packages which write and read problem details ([RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457)) treat in a special way.
 
 ```csharp
 public static class HttpMetadataKeys
@@ -17,7 +17,7 @@ Inheritance [Object](https://learn.microsoft.com/dotnet/api/system.object) → H
 
 `TraceId` is the member that ASP.NET Core adds for the request it answers. A writer does not let a metadata entry replace its own value, and a reader keeps the value of the body, as the trace of the request in the other service.
 
-The keys are **not reserved**: [WithMetadata(String, Object)](../Error/Error_WithMetadata.md) accepts them. The rules are about writing and reading problem details, not about the error; see [HTTP metadata keys](../../problem-details.md#http-metadata-keys).
+The keys are **not reserved**. The rules are about writing and reading problem details, not about the error; see [HTTP metadata keys](../../problem-details.md#http-metadata-keys).
 
 ## Fields
 | Name | Value | Description |
@@ -26,21 +26,8 @@ The keys are **not reserved**: [WithMetadata(String, Object)](../Error/Error_Wit
 | <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/HttpMetadataKeys.cs#L51" target="_blank">HttpStatusCode</a> | `"httpStatusCode"` | The status code of the response to an HTTP call (an [Int32](https://learn.microsoft.com/dotnet/api/system.int32), e.g., `404`), on an error mapped from that response. A writer leaves it out by default, as the status code of the response being written is the `status` member, and a reader never reads it from a body. |
 | <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Http/HttpMetadataKeys.cs#L61" target="_blank">TraceId</a> | `"traceId"` | The identifier of the trace of a request (a [String](https://learn.microsoft.com/dotnet/api/system.string)), the extension member that ASP.NET Core adds to the problem details of the request it answers. A writer does not let a metadata entry replace the value of the request it answers, and a reader keeps the value of the body. |
 
-## Examples
-Read the status code of the call that failed, on an error that `Maple.Result.Extensions.HttpClient` mapped from a response:
-
-```csharp
-using Maple.Results.Http;
-
-if (error.TryGetMetadata<int>(HttpMetadataKeys.HttpStatusCode, out var statusCode))
-{
-    logger.LogWarning("The call failed with the status code {StatusCode}.", statusCode);
-}
-```
-
 ## See Also
 * [Maple.Results.Http namespace](namespace.md)
 * [ProblemDetailsMembers](ProblemDetailsMembers.md)
-* [Metadata](../Error/Error_Metadata.md)
-* [TryGetMetadata](../Error/Error_TryGetMetadata.md)
+* [Metadata of problem details](../../problem-details.md#metadata)
 * [Problem Details Format](../../problem-details.md)

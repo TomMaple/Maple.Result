@@ -225,7 +225,7 @@ if (error.TryGetMetadata<int>("limit", out var limit))
 * Keys should start with a letter, use letters, digits and `_`, and be at least 3 characters long (RFC 9457 recommendation, not enforced).
 * Values can be `null`. `TryGetMetadata<T>()` is strict: it returns `true` only when the stored value is a `T` (a stored `int` is not read as `long`), and never for a `null` value.
 
-See more: [Metadata](../Reference/Error/Error_Metadata.md)
+See more: [Metadata](../problem-details.md#metadata)
 
 ## ErrorBuilder
 `Error` is immutable. Use an `ErrorBuilder` to assemble an error step by step, and `Build()` to get it:

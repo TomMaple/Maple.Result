@@ -19,7 +19,7 @@ A description of the specific problem detail of the [Error](../Error/Error.md).
 This is a mandatory property that contains a human-readable description of the specific problem detail. It is never `null`, empty or whitespace-only: the [constructor](ErrorDetail_constructors.md) rejects such a text. The text is not trimmed.
 
 > [!NOTE]
-> [ErrorDetail](ErrorDetail.md) is immutable, so this property is set by the [constructor](ErrorDetail_constructors.md). It is usually created through [Error.WithErrorDetail](../Error/Error_WithErrorDetail.md) or [ErrorBuilder.AddErrorDetail](../ErrorBuilder/ErrorBuilder_AddErrorDetail.md).
+> [ErrorDetail](ErrorDetail.md) is immutable, so this property is set by the [constructor](ErrorDetail_constructors.md).
 
 ## See Also
 * [Error](../Error/Error.md)

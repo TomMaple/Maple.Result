@@ -8,7 +8,7 @@ They are in their own namespace so that using them is a choice: `using Maple.Res
 | ---- | ----------- |
 | [HttpErrorTitles](HttpErrorTitles.md) | The reason phrases of the HTTP status codes that the [ErrorCategory](../ErrorCategory.md) values map to by default, for the title of an error whose type has no semantics of its own. |
 | [HttpErrorUris](HttpErrorUris.md) | The type URIs of the HTTP status codes that the [ErrorCategory](../ErrorCategory.md) values map to by default: the section of the specification that defines each status code. |
-| [HttpMetadataKeys](HttpMetadataKeys.md) | The [Metadata](../Error/Error_Metadata.md) keys that the packages which write and read problem details (RFC 9457) treat in a special way: `httpStatusCode`, `httpRequestError` and `traceId`. |
+| [HttpMetadataKeys](HttpMetadataKeys.md) | The [metadata](../../problem-details.md#metadata) keys that the packages which write and read problem details (RFC 9457) treat in a special way: `httpStatusCode`, `httpRequestError` and `traceId`. |
 | [ProblemDetailsMembers](ProblemDetailsMembers.md) | The member names of the problem details object (RFC 9457) that represents an [Error](../Error/Error.md). |
 
 ## See Also
