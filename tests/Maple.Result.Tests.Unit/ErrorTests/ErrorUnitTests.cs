@@ -153,7 +153,6 @@ public class ErrorUnitTests
 
     #region WithErrorDetail
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void WithErrorDetail_TemplateIdWithoutParameters_AddsDetailWithNullParameters()
     {
@@ -164,8 +163,8 @@ public class ErrorUnitTests
         var result = sut.WithErrorDetail("#/email", "The email is required.", "errors.email.required");
 
         // Assert
-        result.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.ErrorDetails[0].DetailTemplated!.Parameters.ShouldBeNull();
+        result.GetErrorDetails()[0].DetailTemplated.ShouldNotBeNull();
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters.ShouldBeNull();
     }
 
     [Fact]
@@ -182,10 +181,10 @@ public class ErrorUnitTests
 
         // Assert
         result.ShouldNotBeNull();
-        result.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
-        result.ErrorDetails[0].PropertyPointer.ShouldBeNull();
-        result.ErrorDetails[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
-        result.ErrorDetails[0].DetailTemplated.ShouldBeNull();
+        result.GetErrorDetails().Count.ShouldBe(ExpectedErrorDetailsCount);
+        result.GetErrorDetails()[0].PropertyPointer.ShouldBeNull();
+        result.GetErrorDetails()[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
+        result.GetErrorDetails()[0].DetailTemplated.ShouldBeNull();
     }
 
     [Fact]
@@ -210,15 +209,15 @@ public class ErrorUnitTests
 
         // Assert
         result.ShouldNotBeNull();
-        result.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
-        result.ErrorDetails[0].PropertyPointer.ShouldBe(ExpectedErrorDetail1PropertyPointer);
-        result.ErrorDetails[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
-        result.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.ErrorDetails[0].DetailTemplated!.TemplateId.ShouldBe(ExpectedErrorDetail1DetailTemplateId);
-        result.ErrorDetails[0].DetailTemplated!.Parameters.ShouldNotBeNull();
-        result.ErrorDetails[0].DetailTemplated!.Parameters!.Count.ShouldBe(ExpectedErrorDetail1DetailParametersCount);
-        result.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam1Key].ShouldBe(ExpectedErrorDetail1DetailParam1Value);
-        result.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam2Key].ShouldBe(ExpectedErrorDetail1DetailParam2Value);
+        result.GetErrorDetails().Count.ShouldBe(ExpectedErrorDetailsCount);
+        result.GetErrorDetails()[0].PropertyPointer.ShouldBe(ExpectedErrorDetail1PropertyPointer);
+        result.GetErrorDetails()[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
+        result.GetErrorDetails()[0].DetailTemplated.ShouldNotBeNull();
+        result.GetErrorDetails()[0].DetailTemplated!.TemplateId.ShouldBe(ExpectedErrorDetail1DetailTemplateId);
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters.ShouldNotBeNull();
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters!.Count.ShouldBe(ExpectedErrorDetail1DetailParametersCount);
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam1Key].ShouldBe(ExpectedErrorDetail1DetailParam1Value);
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam2Key].ShouldBe(ExpectedErrorDetail1DetailParam2Value);
     }
 
     [Fact]
@@ -232,9 +231,9 @@ public class ErrorUnitTests
         var result = sut.WithErrorDetail(detail);
 
         // Assert
-        result.ErrorDetails.Count.ShouldBe(2);
-        result.ErrorDetails[0].PropertyPointer.ShouldBe("#/first");
-        result.ErrorDetails[1].ShouldBeSameAs(detail);
+        result.GetErrorDetails().Count.ShouldBe(2);
+        result.GetErrorDetails()[0].PropertyPointer.ShouldBe("#/first");
+        result.GetErrorDetails()[1].ShouldBeSameAs(detail);
     }
 
     [Fact]
@@ -248,8 +247,8 @@ public class ErrorUnitTests
 
         // Assert
         result.ShouldNotBeSameAs(sut);
-        sut.ErrorDetails.Count.ShouldBe(1);
-        result.ErrorDetails.Count.ShouldBe(2);
+        sut.GetErrorDetails().Count.ShouldBe(1);
+        result.GetErrorDetails().Count.ShouldBe(2);
         result.Title.ShouldBe(sut.Title);
         result.Category.ShouldBe(sut.Category);
     }
@@ -317,7 +316,7 @@ public class ErrorUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("propertyPointer");
-        sut.ErrorDetails.ShouldBeEmpty();
+        sut.GetErrorDetails().ShouldBeEmpty();
     }
 
     [Fact]
@@ -327,20 +326,18 @@ public class ErrorUnitTests
         var sut = Sut.Validation(ErrorUri.None, "Test title").WithErrorDetail("#/property", "Detail");
 
         // Act
-        var exception = Record.Exception(() => ((IList<ErrorDetail>)sut.ErrorDetails).Add(new ErrorDetail(null, "x")));
+        var exception = Record.Exception(() => ((IList<ErrorDetail>)sut.GetErrorDetails()).Add(new ErrorDetail(null, "x")));
 
         // Assert
         exception.ShouldNotBeNull();
         exception.ShouldBeOfType<NotSupportedException>();
-        sut.ErrorDetails.Count.ShouldBe(1);
+        sut.GetErrorDetails().Count.ShouldBe(1);
     }
-#endif
 
     #endregion
 
     #region WithoutErrorDetails
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void WithoutErrorDetails_SomeDetails_ReturnsCopyWithoutDetailsAndLeavesOriginalUntouched()
     {
@@ -353,8 +350,8 @@ public class ErrorUnitTests
         var result = original.WithoutErrorDetails();
 
         // Assert
-        result.ErrorDetails.ShouldBeEmpty();
-        original.ErrorDetails.Count.ShouldBe(2);
+        result.GetErrorDetails().ShouldBeEmpty();
+        original.GetErrorDetails().Count.ShouldBe(2);
     }
 
     [Fact]
@@ -386,9 +383,8 @@ public class ErrorUnitTests
 
         // Assert
         result.ShouldBe(original);
-        result.ErrorDetails.ShouldBeEmpty();
+        result.GetErrorDetails().ShouldBeEmpty();
     }
-#endif
 
     #endregion
 
@@ -461,15 +457,14 @@ public class ErrorUnitTests
 
     #region ToString
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void ToString_DetailsAndMetadata_WritesTheirContent()
     {
         // Arrange
         const string Expected = "Error { Category = Validation, TypeUri = https://example.org/e, Title = Bad, Detail = , "
             + "DetailTemplated = TemplatedMessage { TemplateId = t, Parameters = { a = 1 } }, InstanceUri = , "
-            + "ErrorDetails = [ ErrorDetail { PropertyPointer = /x, Detail = bad x, DetailTemplated =  } ], "
-            + "Metadata = { n =  } }";
+            + "Extensions = [ Maple.Results.ErrorDetails = [{\"detail\":\"bad x\",\"pointer\":\"/x\"}], "
+            + "Maple.Results.Metadata = {\"n\":null} ], RawMembers = {} }";
 
         var sut = Sut.Validation(ErrorUri.Locator("https://example.org/e"), "Bad", detailTemplated: new TemplatedMessage("t", ("a", 1)))
             .WithErrorDetail("/x", "bad x")
@@ -481,7 +476,6 @@ public class ErrorUnitTests
         // Assert
         result.ShouldBe(Expected);
     }
-#endif
 
     [Fact]
     public void ToString_ExtensionsAndRawMembers_WritesTheirContent()
@@ -2124,7 +2118,6 @@ public class ErrorUnitTests
         sut.Detail.ShouldBe(" Too short. ");
     }
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -2143,7 +2136,7 @@ public class ErrorUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detail");
-        sut.ErrorDetails.ShouldBeEmpty();
+        sut.GetErrorDetails().ShouldBeEmpty();
     }
 
     [Theory]
@@ -2167,7 +2160,6 @@ public class ErrorUnitTests
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detailParameters");
     }
-#endif
 
     #endregion
 }

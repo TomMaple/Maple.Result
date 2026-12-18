@@ -8,66 +8,20 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#if PENDING_393 // The tests of the members that the ErrorDetails and Metadata items bring back (#393).
 using System;
 using System.Collections.Generic;
 
 namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 
 // An ArgumentException carries the name of a parameter of the called method (#203): the batch overloads of WithMetadata report
-// "metadata" for every invalid key; the single-key overload reports "key" (#250).
+// "metadata" for a null key, the only key that is rejected (#393); the single-key overload reports "key" (#250).
 public class ErrorBuilderMetadataParamNameUnitTests
 {
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData(" limit")]
-    [InlineData("limit ")]
-    [InlineData("type")]
-    [InlineData("STATUS")]
-    public void WithMetadataEnumerable_InvalidKey_ReportsMetadata(string key)
-    {
-        // Arrange
-        var metadata = new List<KeyValuePair<string, object?>> { new("remaining", 0), new(key, 1) };
-        var sut = CreateSut();
-
-        // Act
-        var exception = Record.Exception(() => sut.WithMetadata(metadata));
-
-        // Assert
-        exception.ShouldBeAssignableTo<ArgumentException>();
-        var argumentException = exception as ArgumentException;
-        argumentException.ShouldNotBeNull();
-        argumentException.ParamName.ShouldBe("metadata");
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData(" limit")]
-    [InlineData("limit ")]
-    [InlineData("type")]
-    [InlineData("STATUS")]
-    public void WithMetadataTuples_InvalidKey_ReportsMetadata(string key)
-    {
-        // Arrange
-        var sut = CreateSut();
-
-        // Act
-        var exception = Record.Exception(() => sut.WithMetadata(("remaining", 0), (key, 1)));
-
-        // Assert
-        exception.ShouldBeAssignableTo<ArgumentException>();
-        var argumentException = exception as ArgumentException;
-        argumentException.ShouldNotBeNull();
-        argumentException.ParamName.ShouldBe("metadata");
-    }
-
     [Fact]
     public void WithMetadataEnumerable_NullKey_ThrowsArgumentNullExceptionThatReportsMetadata()
     {
         // Arrange
-        var metadata = new List<KeyValuePair<string, object?>> { new("remaining", 0), new(null!, 1) };
+        var metadata = new List<KeyValuePair<string, MetadataValue>> { new("remaining", 0), new(null!, 1) };
         var sut = CreateSut();
 
         // Act
@@ -96,26 +50,6 @@ public class ErrorBuilderMetadataParamNameUnitTests
         argumentNullException.ParamName.ShouldBe("metadata");
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData(" limit")]
-    [InlineData("type")]
-    public void WithMetadata_InvalidKey_ReportsKey(string key)
-    {
-        // Arrange
-        var sut = CreateSut();
-
-        // Act
-        var exception = Record.Exception(() => sut.WithMetadata(key, 1));
-
-        // Assert
-        exception.ShouldBeAssignableTo<ArgumentException>();
-        var argumentException = exception as ArgumentException;
-        argumentException.ShouldNotBeNull();
-        argumentException.ParamName.ShouldBe("key");
-    }
-
     [Fact]
     public void WithMetadata_NullKey_ThrowsArgumentNullExceptionThatReportsKey()
     {
@@ -141,4 +75,3 @@ public class ErrorBuilderMetadataParamNameUnitTests
 
     #endregion
 }
-#endif

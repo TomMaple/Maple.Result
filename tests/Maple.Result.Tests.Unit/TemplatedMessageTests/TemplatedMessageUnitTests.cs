@@ -131,23 +131,6 @@ public class TemplatedMessageUnitTests
         sut.Parameters.ContainsKey("MIN").ShouldBeTrue();
     }
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
-    [Fact]
-    public void Parameters_MetadataOfAnError_IsSharedAndIgnoresTheCase()
-    {
-        // Arrange
-        var error = Error.Validation(ErrorUri.None, "Invalid").WithMetadata("min", 3);
-
-        // Act
-        var sut = new TemplatedMessage("message-id", error.Metadata);
-
-        // Assert
-        sut.Parameters.ShouldNotBeNull();
-        sut.Parameters.ShouldBeSameAs(error.Metadata);
-        sut.Parameters.ContainsKey("MIN").ShouldBeTrue();
-    }
-#endif
-
     #endregion
 
     #region parameters
@@ -246,21 +229,6 @@ public class TemplatedMessageUnitTests
         // Assert
         sut.Parameters.ShouldBeNull();
     }
-
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
-    [Fact]
-    public void Ctor_EmptyMetadataOfAnError_BuildsNullParameters()
-    {
-        // Arrange
-        var error = Error.NotFound(ErrorUri.None, "Missing");
-
-        // Act
-        var sut = new TemplatedMessage("errors.length", error.Metadata);
-
-        // Assert
-        sut.Parameters.ShouldBeNull();
-    }
-#endif
 
     [Fact]
     public void Ctor_RepeatedTupleName_ThrowsArgumentException()

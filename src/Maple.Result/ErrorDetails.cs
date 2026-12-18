@@ -1,0 +1,345 @@
+// SPDX-License-Identifier: MIT
+/*
+ * This code is a part of a Maple.Result library project.
+ * https://github.com/TomMaple/Maple.Result/
+ * Copyright (c) Tom Maple
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+using Maple.Results.Helpers;
+using Maple.Results.Http;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+
+namespace Maple.Results;
+
+/// <summary>
+///     The error details of an <see cref="Error" />: the occurrences of the error, e.g., one for each property that failed a validation.
+/// </summary>
+/// <remarks>
+///     <para>
+///         This is an extension item (see <see cref="IErrorExtension" />): an error has at most one, which holds the whole list. Because
+///         it is a public item (<see cref="IPublicErrorExtension" />), any package that writes a response writes the list as the member
+///         <c>errors</c> (<see cref="ProblemDetailsMembers.Errors" />).
+///     </para>
+///     <para>
+///         The extension members of <see cref="ErrorDetailsExtensions" /> read and change the item of an error, e.g.,
+///         <c>error.WithErrorDetail("#/email", "The email is required.")</c> and <c>error.GetErrorDetails()</c>.
+///     </para>
+///     <para>The item is immutable.</para>
+/// </remarks>
+public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
+{
+    #region fields
+
+    // Immutable for everything that can read the item: only a builder that is its only owner adds to the list (see ErrorBuilder.GetOwned).
+    private readonly List<ErrorDetail> _items;
+    private readonly ReadOnlyCollection<ErrorDetail> _readOnlyItems;
+
+    #endregion
+
+    #region constructors
+
+    private ErrorDetails(List<ErrorDetail> items)
+    {
+        _items = items;
+        _readOnlyItems = new ReadOnlyCollection<ErrorDetail>(items);
+    }
+
+    #endregion
+
+    /// <summary>
+    ///     The item without error details.
+    /// </summary>
+    public static ErrorDetails Empty { get; } = new([]);
+
+    /// <summary>
+    ///     The error details, in the order in which they were added.
+    /// </summary>
+    public IReadOnlyList<ErrorDetail> Items => _readOnlyItems;
+
+    /// <summary>
+    ///     Returns the error details as the member <c>errors</c> of a response (<see cref="ProblemDetailsMembers.Errors" />).
+    /// </summary>
+    /// <returns>
+    ///     One member, <c>errors</c>: a read-only list with a read-only dictionary for each error detail, which has its <c>detail</c>, its
+    ///     <c>pointer</c> if it has one, and its <c>detailTemplated</c> (with <c>templateId</c> and <c>params</c>) if it has one.
+    /// </returns>
+    public IReadOnlyDictionary<string, object?> GetMembers()
+    {
+        var list = ToValue();
+        var errors = list.ToPlainValue();
+        var members = new Dictionary<string, object?>(1, ImmutableStringDictionary.KeyComparer) { [ProblemDetailsMembers.Errors] = errors };
+
+        return new ImmutableStringDictionary(members);
+    }
+
+    /// <summary>
+    ///     Reads an item from the text that <see cref="Write" /> returned.
+    /// </summary>
+    /// <param name="value">The written text: a JSON array.</param>
+    /// <param name="item">
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON array of error details.
+    /// </param>
+    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
+    public static bool TryRead(string? value, [NotNullWhen(true)] out ErrorDetails? item)
+    {
+        item = null;
+
+        return MetadataValue.TryParse(value, out var list)
+            && TryCreate(list, true, out item);
+    }
+
+    /// <summary>
+    ///     Reads an item from the member <c>errors</c> of a response (<see cref="ProblemDetailsMembers.Errors" />).
+    /// </summary>
+    /// <remarks>
+    ///     The member has to be a list. An entry that has no <c>detail</c> is left out, and so is a <c>pointer</c> or a
+    ///     <c>detailTemplated</c> that cannot be read: the response of another service is not trusted to follow the format.
+    /// </remarks>
+    /// <param name="members">The members of the response, with plain values or JSON elements.</param>
+    /// <param name="item">The item, or <see langword="null" /> if no error detail was read.</param>
+    /// <returns><see langword="true" /> if at least one error detail was read; otherwise, <see langword="false" />.</returns>
+    /// <exception cref="ArgumentNullException">If <paramref name="members" /> is <see langword="null" />.</exception>
+    public static bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out ErrorDetails? item)
+    {
+        ArgumentNullException.ThrowIfNull(members);
+
+        item = null;
+
+        if (!members.TryGetValue(ProblemDetailsMembers.Errors, out var errors))
+            return false;
+
+        if (!MetadataValue.TryFromObject(errors, out var list))
+            return false;
+
+        if (!TryCreate(list, false, out var read))
+            return false;
+
+        if (read.Items.Count == 0)
+            return false;
+
+        item = read;
+
+        return true;
+    }
+
+    /// <summary>
+    ///     Returns a copy of the item with the <paramref name="errorDetail" /> at the end.
+    /// </summary>
+    /// <param name="errorDetail">The error detail to add.</param>
+    /// <returns>A new item with the error detail.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="errorDetail" /> is <see langword="null" />.</exception>
+    public ErrorDetails With(ErrorDetail errorDetail)
+    {
+        ArgumentNullException.ThrowIfNull(errorDetail);
+
+        var copy = CopyOf(this);
+        copy.Add(errorDetail);
+
+        return copy;
+    }
+
+    /// <summary>
+    ///     Writes the item as a text: a JSON array of the error details, in their order.
+    /// </summary>
+    /// <remarks>
+    ///     An error detail is written with the names of the format (<c>detail</c>, <c>pointer</c>, and <c>detailTemplated</c> with
+    ///     <c>templateId</c> and <c>params</c>). A parameter of a template is written as JSON holds it: a number, a boolean, a text; a
+    ///     value of another type (e.g., an enum) is written as its invariant text, and is a text when it is read back.
+    /// </remarks>
+    /// <returns>The text, which <see cref="TryRead" /> reads back.</returns>
+    public string Write()
+    {
+        var list = ToValue();
+
+        return list.ToJson();
+    }
+
+    /// <summary>
+    ///     Adds an error detail in place. Only for an item whose only owner is a builder (see <see cref="ErrorBuilder.GetOwned{T}" />).
+    /// </summary>
+    internal void Add(ErrorDetail errorDetail)
+    {
+        _items.Add(errorDetail);
+    }
+
+    /// <summary>
+    ///     Creates an item with the error details of the <paramref name="source" />, which it shares no list with, and with room for one
+    ///     more.
+    /// </summary>
+    internal static ErrorDetails CopyOf(ErrorDetails? source)
+    {
+        var count = source?._items.Count ?? 0;
+        var items = new List<ErrorDetail>(count + 1);
+
+        if (source is not null)
+            items.AddRange(source._items);
+
+        return new ErrorDetails(items);
+    }
+
+    #region helper methods
+
+    private static MetadataValue ToParameterValue(object? parameter)
+    {
+        if (MetadataValue.TryFromObject(parameter, out var value))
+            return value;
+
+        return Convert.ToString(parameter, CultureInfo.InvariantCulture);
+    }
+
+    private MetadataValue ToValue()
+    {
+        var entries = new MetadataValue[_items.Count];
+
+        for (var index = 0; index < entries.Length; index++)
+            entries[index] = ToValue(_items[index]);
+
+        return MetadataValue.FromItems(entries);
+    }
+
+    private static MetadataValue ToValue(ErrorDetail errorDetail)
+    {
+        var members = new Dictionary<string, MetadataValue>(3, StringComparer.Ordinal) { [ProblemDetailsMembers.ErrorDetail] = errorDetail.Detail };
+
+        if (errorDetail.PropertyPointer is not null)
+            members[ProblemDetailsMembers.ErrorPointer] = errorDetail.PropertyPointer;
+
+        if (errorDetail.DetailTemplated is not null)
+            members[ProblemDetailsMembers.ErrorDetailTemplated] = ToValue(errorDetail.DetailTemplated);
+
+        return MetadataValue.FromMembers(members);
+    }
+
+    private static MetadataValue ToValue(TemplatedMessage template)
+    {
+        var members = new Dictionary<string, MetadataValue>(2, StringComparer.Ordinal) { [ProblemDetailsMembers.TemplateId] = template.TemplateId };
+
+        if (template.Parameters is not null)
+        {
+            var parameters = new Dictionary<string, MetadataValue>(template.Parameters.Count, StringComparer.Ordinal);
+
+            foreach (var (name, parameter) in template.Parameters)
+                parameters[name] = ToParameterValue(parameter);
+
+            members[ProblemDetailsMembers.TemplateParams] = MetadataValue.FromMembers(parameters);
+        }
+
+        return MetadataValue.FromMembers(members);
+    }
+
+    // A strict read fails when anything in the list is not what Write writes; otherwise, what cannot be read is left out.
+    private static bool TryCreate(MetadataValue list, bool isStrict, [NotNullWhen(true)] out ErrorDetails? item)
+    {
+        item = null;
+
+        if (!list.TryGet<IReadOnlyList<MetadataValue>>(out var entries))
+            return false;
+
+        var items = new List<ErrorDetail>(entries.Count);
+
+        foreach (var entry in entries)
+        {
+            if (TryCreateDetail(entry, isStrict, out var errorDetail))
+                items.Add(errorDetail);
+            else if (isStrict)
+                return false;
+        }
+
+        item = new ErrorDetails(items);
+
+        return true;
+    }
+
+    private static bool TryCreateDetail(MetadataValue entry, bool isStrict, [NotNullWhen(true)] out ErrorDetail? errorDetail)
+    {
+        errorDetail = null;
+
+        if (!entry.TryGet<IReadOnlyDictionary<string, MetadataValue>>(out var members))
+            return false;
+
+        var hasDetail = TryGetText(members, ProblemDetailsMembers.ErrorDetail, out var detail, out _)
+            && !string.IsNullOrWhiteSpace(detail);
+
+        if (!hasDetail)
+            return false;
+
+        var isPointerRead = TryGetText(members, ProblemDetailsMembers.ErrorPointer, out var pointer, out var hasPointer)
+            && ErrorDetail.IsValidPointer(pointer);
+        var isTemplateRead = TryGetTemplate(members, out var template, out var hasTemplate);
+        var isWhatWasWritten = (isPointerRead || !hasPointer)
+            && (isTemplateRead || !hasTemplate);
+
+        var isRejected = isStrict
+            && !isWhatWasWritten;
+
+        if (isRejected)
+            return false;
+
+        var validPointer = isPointerRead
+            ? pointer
+            : null;
+        errorDetail = new ErrorDetail(validPointer, detail!, template);
+
+        return true;
+    }
+
+    private static bool TryCreateTemplate(MetadataValue value, [NotNullWhen(true)] out TemplatedMessage? template)
+    {
+        template = null;
+
+        if (!value.TryGet<IReadOnlyDictionary<string, MetadataValue>>(out var members))
+            return false;
+
+        if (!TryGetText(members, ProblemDetailsMembers.TemplateId, out var templateId, out _))
+            return false;
+
+        Dictionary<string, object?>? parameters = null;
+        var hasParameters = members.TryGetValue(ProblemDetailsMembers.TemplateParams, out var parametersValue)
+            && parametersValue.Kind != MetadataValueKind.Null;
+
+        if (hasParameters)
+        {
+            if (!parametersValue.TryGet<IReadOnlyDictionary<string, MetadataValue>>(out var named))
+                return false;
+
+            parameters = new Dictionary<string, object?>(named.Count, StringComparer.Ordinal);
+
+            foreach (var (name, parameter) in named)
+                parameters[name] = parameter.ToPlainValue();
+        }
+
+        return TemplatedMessage.TryCreate(templateId, parameters, out template);
+    }
+
+    // hasTemplate tells whether the member is there with a value, also one that is no template.
+    private static bool TryGetTemplate(IReadOnlyDictionary<string, MetadataValue> members, out TemplatedMessage? template, out bool hasTemplate)
+    {
+        template = null;
+        hasTemplate = members.TryGetValue(ProblemDetailsMembers.ErrorDetailTemplated, out var value)
+            && value.Kind != MetadataValueKind.Null;
+
+        return hasTemplate
+            && TryCreateTemplate(value, out template);
+    }
+
+    // hasMember tells whether the member is there with a value, also one that is no text.
+    private static bool TryGetText(IReadOnlyDictionary<string, MetadataValue> members, string name, [NotNullWhen(true)] out string? text,
+        out bool hasMember)
+    {
+        text = null;
+        hasMember = members.TryGetValue(name, out var value)
+            && value.Kind != MetadataValueKind.Null;
+
+        return hasMember
+            && value.TryGet(out text);
+    }
+
+    #endregion
+}

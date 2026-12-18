@@ -27,7 +27,6 @@ public class ErrorDetailUnitTests
 
     #region ctor
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Equals_DetailWithTemplateIdOnlyVsDetailAddedToError_AreEqual()
     {
@@ -35,13 +34,12 @@ public class ErrorDetailUnitTests
         var detail = new ErrorDetail("#/email", "The email is required.", new TemplatedMessage("errors.email.required"));
         var added = Error.Validation(ErrorUri.None, "Test title")
             .WithErrorDetail("#/email", "The email is required.", "errors.email.required")
-            .ErrorDetails[0];
+            .GetErrorDetails()[0];
 
         // Act & Assert
         detail.Equals(added).ShouldBeTrue();
         detail.GetHashCode().ShouldBe(added.GetHashCode());
     }
-#endif
 
     [Fact]
     public void Ctor_AllMembers_SetsThem()

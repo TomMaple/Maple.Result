@@ -12,6 +12,7 @@ using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace Maple.Results;
@@ -51,6 +52,9 @@ public sealed class ErrorBuilder
     private ErrorExtensionCollection _builtExtensions;
     private List<ErrorExtensionEntry>? _pendingEntries;
     private Dictionary<string, object?>? _pendingRawMembers;
+
+    // The items that the builder created itself and that no error shares yet, so that they can still be changed in place (see GetOwned).
+    private HashSet<IErrorExtension>? _ownedItems;
 
     #endregion
 
@@ -479,6 +483,11 @@ public sealed class ErrorBuilder
         ArgumentNullException.ThrowIfNull(update);
 
         ErrorExtensionCollection.TryFind<T>(CurrentEntries, CurrentRawMembers, out var current);
+
+        // The function gets the item, so the builder no longer changes it in place.
+        if (current is not null)
+            _ownedItems?.Remove(current);
+
         var updated = update(current);
         Guard.EnsureNotNullReturned(updated, nameof(update));
 
@@ -511,9 +520,62 @@ public sealed class ErrorBuilder
             _builtExtensions = BuildExtensions();
             _pendingEntries = null;
             _pendingRawMembers = null;
+            _ownedItems = null;
         }
 
         return new Error(_category, _typeUri, _title, _detail, _detailTemplated, _instanceUri, _builtExtensions);
+    }
+
+    /// <summary>
+    ///     Returns the item of the type <typeparamref name="T" /> for a change in place: the item that an earlier call created, or a copy
+    ///     that replaces the current item at its position (copy-on-write).
+    /// </summary>
+    /// <remarks>
+    ///     An item is immutable for everything that can read it. The builder is the only owner of an item that it created here, until it
+    ///     builds an error or hands the item to a function (<see cref="Update{T}" />): from then on, the next call copies the item again.
+    ///     This keeps adding many values to one item (e.g., metadata, one key at a time) linear.
+    /// </remarks>
+    /// <param name="copy">
+    ///     Creates the item to change from the current one, which it must not share anything mutable with; it gets
+    ///     <see langword="null" /> when the builder has no item of the type.
+    /// </param>
+    internal T GetOwned<T>(Func<T?, T> copy)
+        where T : class, IErrorExtension<T>
+    {
+        var typeName = ErrorExtensionCollection.GetTypeName<T>();
+        var index = ErrorExtensionCollection.IndexOf(CurrentEntries, typeName);
+        var isOwned = index >= 0
+            && _ownedItems is not null
+            && CurrentEntries[index].Item is T existing
+            && _ownedItems.Contains(existing);
+
+        if (isOwned)
+            return (T)CurrentEntries[index].Item!;
+
+        ErrorExtensionCollection.TryFind<T>(CurrentEntries, CurrentRawMembers, out var current);
+        var owned = copy(current);
+        var entry = new ErrorExtensionEntry(typeName, owned);
+        var pending = GetPendingEntries();
+
+        if (index < 0)
+            pending.Add(entry);
+        else
+            pending[index] = entry;
+
+        _ownedItems ??= new HashSet<IErrorExtension>(ReferenceEqualityComparer.Instance);
+        _ownedItems.Add(owned);
+
+        return owned;
+    }
+
+    /// <summary>
+    ///     Gets the current item of the type <typeparamref name="T" />, as <see cref="Error.TryGet{T}" /> would get it from the built error.
+    ///     The item must not be changed.
+    /// </summary>
+    internal bool TryPeek<T>([NotNullWhen(true)] out T? item)
+        where T : class, IErrorExtension<T>
+    {
+        return ErrorExtensionCollection.TryFind(CurrentEntries, CurrentRawMembers, out item);
     }
 
     #region helper methods

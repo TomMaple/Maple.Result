@@ -44,7 +44,6 @@ public class ErrorEqualityUnitTests
         first.GetHashCode().ShouldBe(second.GetHashCode());
     }
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Equals_TwoIdenticallyBuiltErrorsWithDetails_AreEqual()
     {
@@ -150,7 +149,6 @@ public class ErrorEqualityUnitTests
         first.Equals(second).ShouldBeFalse();
         (first == second).ShouldBeFalse();
     }
-#endif
 
     [Fact]
     public void Equals_ErrorsWithDifferentScalarProperties_AreNotEqual()
@@ -209,7 +207,6 @@ public class ErrorEqualityUnitTests
 
     #region metadata equality
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Equals_ErrorsWithSameMetadata_AreEqual()
     {
@@ -309,13 +306,11 @@ public class ErrorEqualityUnitTests
         first.Equals(second).ShouldBeFalse();
         second.Equals(first).ShouldBeFalse();
     }
-#endif
 
     #endregion
 
     #region copies
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void ToBuilder_DetailAddedToCopy_DoesNotChangeOriginal()
     {
@@ -329,9 +324,9 @@ public class ErrorEqualityUnitTests
             .Build();
 
         // Assert
-        original.ErrorDetails.Count.ShouldBe(1);
+        original.GetErrorDetails().Count.ShouldBe(1);
         original.Title.ShouldBe("Test title");
-        copy.ErrorDetails.Count.ShouldBe(2);
+        copy.GetErrorDetails().Count.ShouldBe(2);
         copy.Title.ShouldBe("Changed title");
     }
 
@@ -346,11 +341,10 @@ public class ErrorEqualityUnitTests
         var changed = original.WithErrorDetail("#/added", "Added to the original only");
 
         // Assert
-        changed.ErrorDetails.Count.ShouldBe(2);
-        original.ErrorDetails.Count.ShouldBe(1);
-        copy.ErrorDetails.Count.ShouldBe(1);
+        changed.GetErrorDetails().Count.ShouldBe(2);
+        original.GetErrorDetails().Count.ShouldBe(1);
+        copy.GetErrorDetails().Count.ShouldBe(1);
     }
-#endif
 
     [Fact]
     public void With_EmptyWithExpression_ReturnsEqualCopy()

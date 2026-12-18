@@ -40,7 +40,6 @@ public class ResultEqualityUnitTests
         first.GetHashCode().ShouldBe(second.GetHashCode());
     }
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Equals_TwoFailedResultsWithEqualErrorsHavingTemplatedDetails_AreEqual()
     {
@@ -71,7 +70,6 @@ public class ResultEqualityUnitTests
         first.Equals(second).ShouldBeFalse();
         (first == second).ShouldBeFalse();
     }
-#endif
 
     [Fact]
     public void Equals_FailedResultsWithDifferentErrors_AreNotEqual()
@@ -139,7 +137,6 @@ public class ResultEqualityUnitTests
         first.GetHashCode().ShouldBe(second.GetHashCode());
     }
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Equals_TwoFailedGenericResultsWithEqualErrorsHavingTemplatedDetails_AreEqual()
     {
@@ -170,7 +167,6 @@ public class ResultEqualityUnitTests
         first.Equals(second).ShouldBeFalse();
         (first == second).ShouldBeFalse();
     }
-#endif
 
     [Fact]
     public void Equals_FailedGenericResultsWithDifferentErrors_AreNotEqual()

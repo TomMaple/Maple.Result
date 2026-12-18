@@ -237,7 +237,6 @@ public class TemplatedMessageParamNameCaseUnitTests
 
     #region the methods that create a templated message
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void ErrorWithErrorDetail_ParametersDifferingOnlyInCase_ThrowsArgumentException()
     {
@@ -253,7 +252,6 @@ public class TemplatedMessageParamNameCaseUnitTests
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detailParameters");
     }
-#endif
 
     [Fact]
     public void ErrorBuilderWithDetailTemplated_ParametersDifferingOnlyInCase_ThrowsArgumentException()
@@ -271,7 +269,6 @@ public class TemplatedMessageParamNameCaseUnitTests
         argumentException.ParamName.ShouldBe("parameters");
     }
 
-#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void ErrorBuilderAddErrorDetail_ParametersDifferingOnlyInCase_ThrowsArgumentException()
     {
@@ -287,7 +284,6 @@ public class TemplatedMessageParamNameCaseUnitTests
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detailParameters");
     }
-#endif
 
     #endregion
 }

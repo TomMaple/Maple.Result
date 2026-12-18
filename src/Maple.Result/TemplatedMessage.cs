@@ -165,7 +165,6 @@ public sealed record TemplatedMessage
         return new TemplatedMessage(validated);
     }
 
-#if PENDING_393 // Its only callers were the methods that add an error detail from its parts, which come back with the ErrorDetails item (#393).
     /// <summary>
     ///     Creates a templated message when <paramref name="templateId" /> is set;
     ///     otherwise returns <see langword="null" />, and throws if parameters were passed without a template identifier.
@@ -186,7 +185,6 @@ public sealed record TemplatedMessage
 
         return null;
     }
-#endif
 
     #endregion
 

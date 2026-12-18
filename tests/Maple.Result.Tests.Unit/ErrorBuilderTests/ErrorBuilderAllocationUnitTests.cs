@@ -8,7 +8,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#if PENDING_393 // The tests of the members that the ErrorDetails and Metadata items bring back (#393).
 using Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
 using System;
 using System.Linq;
@@ -22,7 +21,7 @@ public class ErrorBuilderAllocationUnitTests
 
     private static readonly ErrorDetail Detail = new("#/email", "The email is required.");
     private static readonly string[] Keys = Enumerable.Range(0, 10).Select(i => $"key{i}").ToArray();
-    private static readonly object Value = "value";
+    private static readonly MetadataValue Value = "value";
 
     #endregion
 
@@ -97,4 +96,3 @@ public class ErrorBuilderAllocationUnitTests
 
     #endregion
 }
-#endif

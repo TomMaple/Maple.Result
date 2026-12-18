@@ -637,6 +637,137 @@ public class ErrorBuilderExtensionsUnitTests
 
     #endregion
 
+    #region GetOwned
+
+    [Fact]
+    public void GetOwned_NoItemOfTheType_PassesNullAndAddsTheCreatedItem()
+    {
+        // Arrange
+        var sut = CreateSut();
+        var passed = ErrorDetails.Empty;
+
+        // Act
+        var result = sut.GetOwned<ErrorDetails>(current =>
+        {
+            passed = current;
+            return ErrorDetails.CopyOf(current);
+        });
+
+        // Assert
+        passed.ShouldBeNull();
+        sut.Build().TryGet<ErrorDetails>(out var item).ShouldBeTrue();
+        item.ShouldBeSameAs(result);
+    }
+
+    [Fact]
+    public void GetOwned_SecondCall_ReturnsTheSameItemWithoutCopyingIt()
+    {
+        // Arrange
+        var sut = CreateSut();
+        var copies = 0;
+
+        // Act
+        var first = sut.GetOwned<ErrorDetails>(Copy);
+        var second = sut.GetOwned<ErrorDetails>(Copy);
+
+        // Assert
+        second.ShouldBeSameAs(first);
+        copies.ShouldBe(1);
+
+        ErrorDetails Copy(ErrorDetails? current)
+        {
+            copies++;
+            return ErrorDetails.CopyOf(current);
+        }
+    }
+
+    [Fact]
+    public void GetOwned_AfterBuild_CopiesTheItemOfTheBuiltError()
+    {
+        // Arrange
+        var sut = CreateSut();
+        var first = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+        var built = sut.Build();
+
+        // Act
+        var second = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+
+        // Assert
+        second.ShouldNotBeSameAs(first);
+        built.TryGet<ErrorDetails>(out var item).ShouldBeTrue();
+        item.ShouldBeSameAs(first);
+    }
+
+    [Fact]
+    public void GetOwned_AfterUpdateGotTheItem_CopiesIt()
+    {
+        // Arrange
+        var sut = CreateSut();
+        var first = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+        sut.Update<ErrorDetails>(current => current!);
+
+        // Act
+        var second = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+
+        // Assert
+        second.ShouldNotBeSameAs(first);
+    }
+
+    [Fact]
+    public void GetOwned_ItemThatTheCallerSet_CopiesItAndKeepsItsPosition()
+    {
+        // Arrange
+        var set = ErrorDetails.Empty.With(new ErrorDetail(null, "First."));
+        var sut = CreateSut()
+            .Set(set)
+            .Set(new LegacyMarker(100, 0));
+
+        // Act
+        var result = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+
+        // Assert
+        result.ShouldNotBeSameAs(set);
+        result.Items.ShouldBe(set.Items);
+        sut.Build().Extensions.First().ShouldBeSameAs(result);
+    }
+
+    [Fact]
+    public void WithMetadata_AfterUpdateGotTheItem_DoesNotChangeThatItem()
+    {
+        // Arrange
+        var sut = CreateSut().WithMetadata("limit", 100);
+        Metadata? handedOut = null;
+        sut.Update<Metadata>(current =>
+        {
+            handedOut = current;
+            return current!;
+        });
+
+        // Act
+        sut.WithMetadata("limit", 200);
+
+        // Assert
+        handedOut!.Values["limit"].ShouldBe(100);
+        sut.Build().GetMetadata()["limit"].ShouldBe(200);
+    }
+
+    [Fact]
+    public void AddErrorDetail_AfterBuild_KeepsTheBuiltError()
+    {
+        // Arrange
+        var sut = CreateSut().AddErrorDetail(null, "First.");
+        var built = sut.Build();
+
+        // Act
+        sut.AddErrorDetail(null, "Second.");
+
+        // Assert
+        built.GetErrorDetails().Count.ShouldBe(1);
+        sut.Build().GetErrorDetails().Count.ShouldBe(2);
+    }
+
+    #endregion
+
     #region helper methods
 
     private static Sut CreateSut()
