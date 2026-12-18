@@ -19,4 +19,5 @@ namespace Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 [JsonSerializable(typeof(QuotaSummary))]
 [JsonSerializable(typeof(TitleOverride))]
 [JsonSerializable(typeof(AuditNote))]
+[JsonSerializable(typeof(PlainTextNote))]
 internal sealed partial class ErrorExtensionJsonContext : JsonSerializerContext;

@@ -32,6 +32,22 @@ public class IJsonErrorExtensionUnitTests
     }
 
     [Theory]
+    [InlineData("Checked by the night job.")]
+    [InlineData("""{"Text":"Checked by the night job."}""")]
+    public void TryRead_ItemWithItsOwnMethod_UsesTheMethodOfTheItem(string value)
+    {
+        // Arrange
+        var expected = new PlainTextNote("Checked by the night job.");
+
+        // Act
+        var result = TryRead<PlainTextNote>(value, out var item);
+
+        // Assert
+        result.ShouldBeTrue();
+        item.ShouldBe(expected);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("null")]
@@ -60,6 +76,19 @@ public class IJsonErrorExtensionUnitTests
     {
         // Arrange
         IErrorExtension sut = new AuditNote("Checked by the night job.");
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("""{"Text":"Checked by the night job."}""");
+    }
+
+    [Fact]
+    public void Write_ItemWithItsOwnTryRead_ReturnsItsJson()
+    {
+        // Arrange
+        IErrorExtension sut = new PlainTextNote("Checked by the night job.");
 
         // Act
         var result = sut.Write();
