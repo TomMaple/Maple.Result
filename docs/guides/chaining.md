@@ -111,7 +111,7 @@ var orderResult =
 Result<Customer> customer = await Result.TryAsync(
     () => _repository.LoadAsync(id, cancellationToken),
     ex => ErrorBuilder.Unavailable(ErrorUri.Locator("https://example.com/docs/errors/database"), "The database is unavailable.")
-        .WithMetadata("exceptionType", ex.GetType().Name)
+        .WithInternalMetadata("exceptionType", ex.GetType().Name)
         .Build());
 
 // Only a FormatException is mapped; other exceptions propagate.

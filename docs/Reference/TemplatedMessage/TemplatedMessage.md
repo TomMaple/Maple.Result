@@ -34,7 +34,7 @@ It is not a positional record and has no `Deconstruct` method; use a property pa
 `ToString()` writes the contents of [Parameters](TemplatedMessage_Parameters.md), e.g., `TemplatedMessage { TemplateId = message-id, Parameters = { min = 3 } }`.
 
 > [!NOTE]
-> An instance is created with a constructor and passed to the factory methods of the [Error](../Error/Error.md) record (the `detailTemplated` parameter, e.g., [NotFound](../Error/Error_NotFound.md)), or created from a template identifier and parameters by [Error.WithErrorDetail](../Error/Error_WithErrorDetail.md) and by the [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) methods [WithDetailTemplated](../ErrorBuilder/ErrorBuilder_WithDetailTemplated.md) and [AddErrorDetail](../ErrorBuilder/ErrorBuilder_AddErrorDetail.md).
+> An instance is created with a constructor and passed to the factory methods of the [Error](../Error/Error.md) record (the `detailTemplated` parameter, e.g., [NotFound](../Error/Error_NotFound.md)), or created from a template identifier and parameters by the [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) method [WithDetailTemplated](../ErrorBuilder/ErrorBuilder_WithDetailTemplated.md).
 
 
 ## Constructors

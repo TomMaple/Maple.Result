@@ -25,7 +25,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithMetadata("retryAfter", 60).Build().Metadata;
+        var result = sut.WithMetadata("retryAfter", 60).Build().GetMetadata();
 
         // Assert
         result.Keys.ShouldBe(["retryAfter"]);
@@ -39,7 +39,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithMetadata("RetryAfter", 60).Build().Metadata;
+        var result = sut.WithMetadata("RetryAfter", 60).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(1);
@@ -53,7 +53,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut().WithoutMetadata("RetryAfter");
 
         // Act
-        var result = sut.WithMetadata("retryAfter", 60).Build().Metadata;
+        var result = sut.WithMetadata("retryAfter", 60).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(1);
@@ -67,7 +67,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut().Build().ToBuilder();
 
         // Act
-        var result = sut.WithMetadata("RETRYAFTER", 60).Build().Metadata;
+        var result = sut.WithMetadata("RETRYAFTER", 60).Build().GetMetadata();
 
         // Assert
         result.Keys.ShouldBe(["RETRYAFTER"]);
@@ -85,8 +85,8 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         _ = sut.WithMetadata("retryAfter", 60);
 
         // Assert
-        builtBefore.Metadata.Keys.ShouldBe(["RetryAfter"]);
-        builtBefore.Metadata["RetryAfter"].ShouldBe(30);
+        builtBefore.GetMetadata().Keys.ShouldBe(["RetryAfter"]);
+        builtBefore.GetMetadata()["RetryAfter"].ShouldBe(30);
     }
 
     #endregion
@@ -100,7 +100,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithMetadata(("limit", 100), ("retryAfter", 60)).Build().Metadata;
+        var result = sut.WithMetadata(("limit", 100), ("retryAfter", 60)).Build().GetMetadata();
 
         // Assert
         result.Keys.ShouldBe(["limit", "retryAfter"], ignoreOrder: true);
@@ -114,7 +114,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = ErrorBuilder.NotFound(ErrorUri.None, "Missing");
 
         // Act
-        var result = sut.WithMetadata(("Limit", 100), ("remaining", 0), ("limit", 200)).Build().Metadata;
+        var result = sut.WithMetadata(("Limit", 100), ("remaining", 0), ("limit", 200)).Build().GetMetadata();
 
         // Assert
         result.Keys.ShouldBe(["limit", "remaining"], ignoreOrder: true);
@@ -128,7 +128,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithMetadata(("RetryAfter", 60), ("RetryAfter", 90)).Build().Metadata;
+        var result = sut.WithMetadata(("RetryAfter", 60), ("RetryAfter", 90)).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(1);
@@ -137,17 +137,17 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
 
     #endregion
 
-    #region WithMetadata(IEnumerable<KeyValuePair<string, object?>>)
+    #region WithMetadata(IEnumerable<KeyValuePair<string, MetadataValue>>)
 
     [Fact]
     public void WithMetadataEnumerable_KeyDifferingOnlyInCaseFromExistingKey_ReplacesTheEntryAndItsSpelling()
     {
         // Arrange
-        var metadata = new Dictionary<string, object?> { ["limit"] = 100, ["retryAfter"] = 60 };
+        var metadata = new Dictionary<string, MetadataValue> { ["limit"] = 100, ["retryAfter"] = 60 };
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithMetadata(metadata).Build().Metadata;
+        var result = sut.WithMetadata(metadata).Build().GetMetadata();
 
         // Assert
         result.Keys.ShouldBe(["limit", "retryAfter"], ignoreOrder: true);
@@ -158,7 +158,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
     public void WithMetadataEnumerable_KeysDifferingOnlyInCaseInOneCall_KeepsTheLastEntry()
     {
         // Arrange
-        var metadata = new List<KeyValuePair<string, object?>>
+        var metadata = new List<KeyValuePair<string, MetadataValue>>
         {
             new("Limit", 100),
             new("limit", 200)
@@ -167,7 +167,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = ErrorBuilder.NotFound(ErrorUri.None, "Missing");
 
         // Act
-        var result = sut.WithMetadata(metadata).Build().Metadata;
+        var result = sut.WithMetadata(metadata).Build().GetMetadata();
 
         // Assert
         result.Keys.ShouldBe(["limit"]);
@@ -178,7 +178,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
     public void WithMetadataEnumerable_SameKeyRepeatedInOneCall_TakesTheLastValue()
     {
         // Arrange
-        var metadata = new List<KeyValuePair<string, object?>>
+        var metadata = new List<KeyValuePair<string, MetadataValue>>
         {
             new("RetryAfter", 60),
             new("RetryAfter", 90)
@@ -187,7 +187,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithMetadata(metadata).Build().Metadata;
+        var result = sut.WithMetadata(metadata).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(1);
@@ -205,7 +205,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithoutMetadata("retryAfter").Build().Metadata;
+        var result = sut.WithoutMetadata("retryAfter").Build().GetMetadata();
 
         // Assert
         result.ShouldBeEmpty();
@@ -218,7 +218,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
         var sut = CreateSut().Build().ToBuilder();
 
         // Act
-        var result = sut.WithoutMetadata("RETRYAFTER").Build().Metadata;
+        var result = sut.WithoutMetadata("RETRYAFTER").Build().GetMetadata();
 
         // Assert
         result.ShouldBeEmpty();

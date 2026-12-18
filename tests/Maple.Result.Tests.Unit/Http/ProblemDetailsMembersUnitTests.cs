@@ -39,9 +39,10 @@ public class ProblemDetailsMembersUnitTests
 
     #endregion
 
-    #region reserved metadata keys
+    #region metadata keys
 
-    // Every top-level member of the format is a reserved metadata key, so that a metadata entry never collides with it.
+    // No key is rejected when a value is added: the package that writes a response leaves out a metadata entry that would collide with a
+    // top-level member of the format (#393).
     [Theory]
     [InlineData(ProblemDetailsMembers.Type)]
     [InlineData(ProblemDetailsMembers.Title)]
@@ -50,22 +51,19 @@ public class ProblemDetailsMembersUnitTests
     [InlineData(ProblemDetailsMembers.Instance)]
     [InlineData(ProblemDetailsMembers.Errors)]
     [InlineData(ProblemDetailsMembers.DetailTemplated)]
-    public void WithMetadata_TopLevelMemberAsKey_ThrowsArgumentException(string member)
+    public void WithMetadata_TopLevelMemberAsKey_AddsEntry(string member)
     {
         // Arrange
         var sut = Error.Validation(ErrorUri.None, "Test title");
 
         // Act
-        var exception = Record.Exception(() => sut.WithMetadata(member, 1));
+        var result = sut.WithMetadata(member, 1);
 
         // Assert
-        exception.ShouldBeOfType<ArgumentException>();
-        var argumentException = exception as ArgumentException;
-        argumentException.ShouldNotBeNull();
-        argumentException.ParamName.ShouldBe("key");
+        result.GetMetadata()[member].ShouldBe(1);
     }
 
-    // The names inside an "errors" item or a "detailTemplated" object are not top-level members, so they are valid keys.
+    // The names inside an "errors" item or a "detailTemplated" object are not top-level members, so a response can have them as metadata.
     [Theory]
     [InlineData(ProblemDetailsMembers.ErrorPointer)]
     [InlineData(ProblemDetailsMembers.TemplateId)]
@@ -79,7 +77,7 @@ public class ProblemDetailsMembersUnitTests
         var result = sut.WithMetadata(member, 1);
 
         // Assert
-        result.Metadata.ShouldContainKey(member);
+        result.GetMetadata().ShouldContainKey(member);
     }
 
     #endregion

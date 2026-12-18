@@ -1,0 +1,66 @@
+# MetadataExtensions.TryGetMetadata&lt;T&gt;(Error, String, T) Method
+## Definition
+Namespace: [Maple.Results](../namespace.md)<br>
+Assembly: Maple.Result.dll<br>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataExtensions.cs#L65" target="_blank">MetadataExtensions.cs</a>
+
+Reads the value of a key of the metadata as the specified type.
+
+```csharp
+public static bool TryGetMetadata<T>(this Error error, string key, out T value);
+```
+
+### Type Parameters
+#### `T`
+The type to read the value as.
+
+### Parameters
+#### `error` [Error](../Error/Error.md)
+The error.
+
+#### `key` [String](https://learn.microsoft.com/dotnet/api/system.string)
+The key, which is found whatever its case.
+
+#### `value` T
+When this method returns, the value; the default of `T` if the metadata has no value under the `key` or the value cannot be read as a `T`.
+
+### Returns
+[Boolean](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+`true` if the value was read; otherwise, `false`.
+
+### Exceptions
+[ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception)
+
+The `error` or the `key` is `null`.
+
+## Remarks
+The value is read as [MetadataValue.TryGet&lt;T&gt;(T)](../MetadataValue/MetadataValue_TryGet.md) reads it:
+
+* a number as any numeric type that holds it without a loss, e.g., `100` as an `Int32`, an `Int64` or a `Decimal`;
+* a text as a `String`, and as the type whose invariant format it has, e.g., a `DateTimeOffset`, a `TimeSpan` or a `Guid`;
+* a list as an `IReadOnlyList<MetadataValue>`, and an object as an `IReadOnlyDictionary<String, MetadataValue>`;
+* any value as a [MetadataValue](../MetadataValue/MetadataValue.md).
+
+A number is not read as a text, nor a text of digits as a number. This is the same before and after the error was written and read by another process, so the code that reads a value does not depend on where the error came from.
+
+## Examples
+```csharp
+var error = Error.LimitExceeded(
+        ErrorUri.Tag("tag:example.com,2026:errors:quota-exceeded"),
+        "Quota exceeded",
+        "The monthly quota of reports is used up.")
+    .WithMetadata("limit", 100);
+
+if (error.TryGetMetadata<int>("limit", out var number))
+    Console.WriteLine(number); // 100
+
+error.TryGetMetadata<long>("limit", out var longNumber); // true
+error.TryGetMetadata<string>("limit", out var text);     // false: a number is not a text
+```
+
+## See Also
+* [MetadataExtensions](MetadataExtensions.md)
+* [Metadata](../Metadata/Metadata.md)
+* [MetadataValue](../MetadataValue/MetadataValue.md)
+* [MetadataValue.TryGet&lt;T&gt;(T)](../MetadataValue/MetadataValue_TryGet.md)

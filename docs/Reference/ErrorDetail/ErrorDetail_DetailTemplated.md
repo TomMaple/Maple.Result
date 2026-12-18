@@ -19,7 +19,7 @@ A record that contains details of a templated version of the problem detail.
 This is an optional property that allows to generate a proper, localized human-readable explanation of the specific problem detail.
 
 > [!NOTE]
-> [ErrorDetail](ErrorDetail.md) is immutable, so this property is set by the [constructor](ErrorDetail_constructors.md). It is usually created through [Error.WithErrorDetail](../Error/Error_WithErrorDetail.md) or [ErrorBuilder.AddErrorDetail](../ErrorBuilder/ErrorBuilder_AddErrorDetail.md).
+> [ErrorDetail](ErrorDetail.md) is immutable, so this property is set by the [constructor](ErrorDetail_constructors.md).
 
 ## See Also
 * [Error](../Error/Error.md)

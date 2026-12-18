@@ -21,7 +21,7 @@ public class ErrorBuilderAllocationUnitTests
 
     private static readonly ErrorDetail Detail = new("#/email", "The email is required.");
     private static readonly string[] Keys = Enumerable.Range(0, 10).Select(i => $"key{i}").ToArray();
-    private static readonly object Value = "value";
+    private static readonly MetadataValue Value = "value";
 
     #endregion
 

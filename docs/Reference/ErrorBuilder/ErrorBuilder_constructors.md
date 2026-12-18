@@ -34,7 +34,7 @@ The `title` is `null`.
 The `title` is empty or consists only of white-space characters.
 
 ## Remarks
-The other members are empty: no detail, templated detail or instance *URI*, no error details and no metadata.
+The other members are empty: no detail, templated detail or instance *URI*, and no extension items.
 
 The static methods named after the categories (e.g., [Validation](ErrorBuilder_Validation.md)) are shorter when the category is known in advance.
 

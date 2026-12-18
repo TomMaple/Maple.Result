@@ -221,7 +221,7 @@ public static partial class ElseAsyncExtensions
     /// </summary>
     /// <remarks>
     ///     Use it to replace an error with another one, e.g., <c>result.ElseAsync(async error =&gt; await TranslateAsync(error))</c>, as
-    ///     <c>Else(error =&gt; error.WithMetadata(…))</c> does. When <typeparamref name="T" /> is <see cref="Error" />, a returned
+    ///     <c>Else(error =&gt; error.With(…))</c> does. When <typeparamref name="T" /> is <see cref="Error" />, a returned
     ///     <see cref="Error" /> is the error of a failed result too; return <c>Result&lt;Error&gt;.FromValue(…)</c> for a successful one.
     /// </remarks>
     /// <typeparam name="T">The type of the value of the <paramref name="result" />.</typeparam>
@@ -271,7 +271,7 @@ public static partial class ElseAsyncExtensions
     /// </summary>
     /// <remarks>
     ///     Use it to replace an error with another one, e.g., <c>result.ElseAsync(async error =&gt; await TranslateAsync(error))</c>, as
-    ///     <c>Else(error =&gt; error.WithMetadata(…))</c> does.
+    ///     <c>Else(error =&gt; error.With(…))</c> does.
     /// </remarks>
     /// <param name="result">The <see cref="Result" /> to evaluate for an error. Must not be <see langword="null" />.</param>
     /// <param name="ifErrorFunction">
@@ -374,7 +374,7 @@ public static partial class ElseAsyncExtensions
     /// </summary>
     /// <remarks>
     ///     Use it to replace an error with another one, e.g., <c>resultTask.ElseAsync(async error =&gt; await TranslateAsync(error))</c>, as
-    ///     <c>Else(error =&gt; error.WithMetadata(…))</c> does. When <typeparamref name="T" /> is <see cref="Error" />, a returned
+    ///     <c>Else(error =&gt; error.With(…))</c> does. When <typeparamref name="T" /> is <see cref="Error" />, a returned
     ///     <see cref="Error" /> is the error of a failed result too; return <c>Result&lt;Error&gt;.FromValue(…)</c> for a successful one.
     /// </remarks>
     /// <typeparam name="T">The type of the value of the result.</typeparam>
@@ -428,7 +428,7 @@ public static partial class ElseAsyncExtensions
     /// </summary>
     /// <remarks>
     ///     Use it to replace an error with another one, e.g., <c>resultTask.ElseAsync(async error =&gt; await TranslateAsync(error))</c>, as
-    ///     <c>Else(error =&gt; error.WithMetadata(…))</c> does.
+    ///     <c>Else(error =&gt; error.With(…))</c> does.
     /// </remarks>
     /// <param name="resultTask">The asynchronous operation that returns the result to inspect. Must not be <see langword="null" />.</param>
     /// <param name="ifErrorFunction">
@@ -660,7 +660,7 @@ public static partial class ElseAsyncExtensions
     /// </summary>
     /// <remarks>
     ///     Use it to replace an error with another one, e.g., <c>resultTask.ElseAsync(async error =&gt; await TranslateAsync(error))</c>, as
-    ///     <c>Else(error =&gt; error.WithMetadata(…))</c> does. When <typeparamref name="T" /> is <see cref="Error" />, a returned
+    ///     <c>Else(error =&gt; error.With(…))</c> does. When <typeparamref name="T" /> is <see cref="Error" />, a returned
     ///     <see cref="Error" /> is the error of a failed result too; return <c>Result&lt;Error&gt;.FromValue(…)</c> for a successful one.
     ///     <para>
     ///         The function returns a <see cref="ValueTask" />, the other kind of task: it is awaited, and a <see cref="Task" />
@@ -717,7 +717,7 @@ public static partial class ElseAsyncExtensions
     /// </summary>
     /// <remarks>
     ///     Use it to replace an error with another one, e.g., <c>resultTask.ElseAsync(async error =&gt; await TranslateAsync(error))</c>, as
-    ///     <c>Else(error =&gt; error.WithMetadata(…))</c> does.
+    ///     <c>Else(error =&gt; error.With(…))</c> does.
     ///     <para>
     ///         The function returns a <see cref="ValueTask" />, the other kind of task: it is awaited, and a <see cref="Task" />
     ///         is returned, as for a function that returns a <see cref="Task" />.

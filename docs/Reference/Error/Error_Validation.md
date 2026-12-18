@@ -53,7 +53,7 @@ It relates to `400` HTTP status code (Bad Request), but can also be used in othe
 The template identifier and the parameters are validated by the [TemplatedMessage](../TemplatedMessage/TemplatedMessage.md) constructor (see [TemplatedMessage constructors](../TemplatedMessage/TemplatedMessage_constructors.md)), so an invalid one throws before the factory is called.
 
 > [!NOTE]
-> To add individual error details, use [WithErrorDetail](Error_WithErrorDetail.md), which returns a copy, or build the error with an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) when adding several.
+> To add extension items, use [With&lt;T&gt;(T)](Error_With.md), which returns a copy, or build the error with an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) when adding several.
 
 ## Examples
 ```csharp
@@ -63,18 +63,6 @@ var error = Error.Validation(
                 "The provided user details are invalid. Please update and retry.",
                 ErrorUri.Locator("https://api.example.com/errors/7983750923784025/details"),
                 new TemplatedMessage("errors.user.create.invalid_data", ("entity", "user"), ("canRetry", true)));
-
-error = error.WithErrorDetail(
-    "/username",
-    "The username needs to be at least 3 characters long.",
-    "error:user:create:username-length",
-    ("username", "j"), ("minlength", 3));
-
-error = error.WithErrorDetail(
-    "/email",
-    "The email address is required.",
-    "error:user:create:email-required",
-    ("email", ""));
 ```
 
 ## See Also

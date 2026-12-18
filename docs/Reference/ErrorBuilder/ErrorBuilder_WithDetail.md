@@ -25,8 +25,6 @@ The current instance of the [ErrorBuilder](ErrorBuilder.md) class.
 The `detail` is empty or consists only of white-space characters. Pass `null` when there is no detail.
 
 ## Remarks
-To add an individual error occurrence (an [ErrorDetail](../ErrorDetail/ErrorDetail.md)), use [AddErrorDetail](ErrorBuilder_AddErrorDetail.md).
-
 The detail is `null` or a text with content: an empty or whitespace-only text is rejected, and a text is not trimmed (`" Too short. "` is stored as it is). This is a rule of this library, for consistency with the title; RFC 9457 has no rule for the content of `detail`.
 
 > [!NOTE]

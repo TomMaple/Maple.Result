@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 using Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
 using System;
 using System.Collections.Generic;
@@ -162,8 +163,8 @@ public class ErrorUnitTests
         var result = sut.WithErrorDetail("#/email", "The email is required.", "errors.email.required");
 
         // Assert
-        result.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.ErrorDetails[0].DetailTemplated!.Parameters.ShouldBeNull();
+        result.GetErrorDetails()[0].DetailTemplated.ShouldNotBeNull();
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters.ShouldBeNull();
     }
 
     [Fact]
@@ -180,10 +181,10 @@ public class ErrorUnitTests
 
         // Assert
         result.ShouldNotBeNull();
-        result.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
-        result.ErrorDetails[0].PropertyPointer.ShouldBeNull();
-        result.ErrorDetails[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
-        result.ErrorDetails[0].DetailTemplated.ShouldBeNull();
+        result.GetErrorDetails().Count.ShouldBe(ExpectedErrorDetailsCount);
+        result.GetErrorDetails()[0].PropertyPointer.ShouldBeNull();
+        result.GetErrorDetails()[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
+        result.GetErrorDetails()[0].DetailTemplated.ShouldBeNull();
     }
 
     [Fact]
@@ -208,15 +209,15 @@ public class ErrorUnitTests
 
         // Assert
         result.ShouldNotBeNull();
-        result.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
-        result.ErrorDetails[0].PropertyPointer.ShouldBe(ExpectedErrorDetail1PropertyPointer);
-        result.ErrorDetails[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
-        result.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.ErrorDetails[0].DetailTemplated!.TemplateId.ShouldBe(ExpectedErrorDetail1DetailTemplateId);
-        result.ErrorDetails[0].DetailTemplated!.Parameters.ShouldNotBeNull();
-        result.ErrorDetails[0].DetailTemplated!.Parameters!.Count.ShouldBe(ExpectedErrorDetail1DetailParametersCount);
-        result.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam1Key].ShouldBe(ExpectedErrorDetail1DetailParam1Value);
-        result.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam2Key].ShouldBe(ExpectedErrorDetail1DetailParam2Value);
+        result.GetErrorDetails().Count.ShouldBe(ExpectedErrorDetailsCount);
+        result.GetErrorDetails()[0].PropertyPointer.ShouldBe(ExpectedErrorDetail1PropertyPointer);
+        result.GetErrorDetails()[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
+        result.GetErrorDetails()[0].DetailTemplated.ShouldNotBeNull();
+        result.GetErrorDetails()[0].DetailTemplated!.TemplateId.ShouldBe(ExpectedErrorDetail1DetailTemplateId);
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters.ShouldNotBeNull();
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters!.Count.ShouldBe(ExpectedErrorDetail1DetailParametersCount);
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam1Key].ShouldBe(ExpectedErrorDetail1DetailParam1Value);
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam2Key].ShouldBe(ExpectedErrorDetail1DetailParam2Value);
     }
 
     [Fact]
@@ -230,9 +231,9 @@ public class ErrorUnitTests
         var result = sut.WithErrorDetail(detail);
 
         // Assert
-        result.ErrorDetails.Count.ShouldBe(2);
-        result.ErrorDetails[0].PropertyPointer.ShouldBe("#/first");
-        result.ErrorDetails[1].ShouldBeSameAs(detail);
+        result.GetErrorDetails().Count.ShouldBe(2);
+        result.GetErrorDetails()[0].PropertyPointer.ShouldBe("#/first");
+        result.GetErrorDetails()[1].ShouldBeSameAs(detail);
     }
 
     [Fact]
@@ -246,8 +247,8 @@ public class ErrorUnitTests
 
         // Assert
         result.ShouldNotBeSameAs(sut);
-        sut.ErrorDetails.Count.ShouldBe(1);
-        result.ErrorDetails.Count.ShouldBe(2);
+        sut.GetErrorDetails().Count.ShouldBe(1);
+        result.GetErrorDetails().Count.ShouldBe(2);
         result.Title.ShouldBe(sut.Title);
         result.Category.ShouldBe(sut.Category);
     }
@@ -282,6 +283,7 @@ public class ErrorUnitTests
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detailParameters");
     }
+
     [Fact]
     public void WithErrorDetail_NullDetailText_ThrowsArgumentNullException()
     {
@@ -314,7 +316,7 @@ public class ErrorUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("propertyPointer");
-        sut.ErrorDetails.ShouldBeEmpty();
+        sut.GetErrorDetails().ShouldBeEmpty();
     }
 
     [Fact]
@@ -324,12 +326,12 @@ public class ErrorUnitTests
         var sut = Sut.Validation(ErrorUri.None, "Test title").WithErrorDetail("#/property", "Detail");
 
         // Act
-        var exception = Record.Exception(() => ((IList<ErrorDetail>)sut.ErrorDetails).Add(new ErrorDetail(null, "x")));
+        var exception = Record.Exception(() => ((IList<ErrorDetail>)sut.GetErrorDetails()).Add(new ErrorDetail(null, "x")));
 
         // Assert
         exception.ShouldNotBeNull();
         exception.ShouldBeOfType<NotSupportedException>();
-        sut.ErrorDetails.Count.ShouldBe(1);
+        sut.GetErrorDetails().Count.ShouldBe(1);
     }
 
     #endregion
@@ -348,8 +350,8 @@ public class ErrorUnitTests
         var result = original.WithoutErrorDetails();
 
         // Assert
-        result.ErrorDetails.ShouldBeEmpty();
-        original.ErrorDetails.Count.ShouldBe(2);
+        result.GetErrorDetails().ShouldBeEmpty();
+        original.GetErrorDetails().Count.ShouldBe(2);
     }
 
     [Fact]
@@ -381,7 +383,7 @@ public class ErrorUnitTests
 
         // Assert
         result.ShouldBe(original);
-        result.ErrorDetails.ShouldBeEmpty();
+        result.GetErrorDetails().ShouldBeEmpty();
     }
 
     #endregion
@@ -394,8 +396,7 @@ public class ErrorUnitTests
         // Arrange
         var sut = Sut.Conflict(ErrorUri.Tag("tag:test.com,2024:Test"), "Test title", "Test description.",
                 ErrorUri.Locator("http://test.com/instance/1013"), new TemplatedMessage("message-id", ("key", "value")))
-            .WithErrorDetail("#/property", "Detail")
-            .WithMetadata("retryAfter", 30);
+            .With(new LegacyMarker(100, 0));
 
         // Act
         var result = sut.ToBuilder().Build();
@@ -409,14 +410,14 @@ public class ErrorUnitTests
     public void ToBuilder_ChangedTitle_ReturnsCopyAndLeavesOriginalUnchanged()
     {
         // Arrange
-        var sut = Sut.Conflict(ErrorUri.None, "Original title").WithErrorDetail("#/property", "Detail");
+        var sut = Sut.Conflict(ErrorUri.None, "Original title").With(new LegacyMarker(100, 0));
 
         // Act
         var result = sut.ToBuilder().WithTitle("Changed title").Build();
 
         // Assert
         result.Title.ShouldBe("Changed title");
-        result.ErrorDetails.ShouldBe(sut.ErrorDetails);
+        result.Extensions.ShouldBeSameAs(sut.Extensions);
         sut.Title.ShouldBe("Original title");
     }
 
@@ -462,8 +463,8 @@ public class ErrorUnitTests
         // Arrange
         const string Expected = "Error { Category = Validation, TypeUri = https://example.org/e, Title = Bad, Detail = , "
             + "DetailTemplated = TemplatedMessage { TemplateId = t, Parameters = { a = 1 } }, InstanceUri = , "
-            + "ErrorDetails = [ ErrorDetail { PropertyPointer = /x, Detail = bad x, DetailTemplated =  } ], "
-            + "Metadata = { n =  } }";
+            + "Extensions = [ Maple.Results.ErrorDetails = [{\"detail\":\"bad x\",\"pointer\":\"/x\"}], "
+            + "Maple.Results.Metadata = {\"n\":null} ], RawMembers = {} }";
 
         var sut = Sut.Validation(ErrorUri.Locator("https://example.org/e"), "Bad", detailTemplated: new TemplatedMessage("t", ("a", 1)))
             .WithErrorDetail("/x", "bad x")
@@ -477,11 +478,53 @@ public class ErrorUnitTests
     }
 
     [Fact]
-    public void ToString_NoDetailsOrMetadata_WritesEmptyCollections()
+    public void ToString_ExtensionsAndRawMembers_WritesTheirContent()
+    {
+        // Arrange
+        const string Expected = "Error { Category = Validation, TypeUri = https://example.org/e, Title = Bad, Detail = , "
+            + "DetailTemplated = TemplatedMessage { TemplateId = t, Parameters = { a = 1 } }, InstanceUri = , "
+            + "Extensions = [ Maple.Results.Tests.Unit.TestingInfrastructure.Fakes.LegacyMarker = 100;0, MyApp.Unknown = payload ], "
+            + "RawMembers = { traceId = abc, n =  } }";
+
+        var sut = Sut.Validation(ErrorUri.Locator("https://example.org/e"), "Bad", detailTemplated: new TemplatedMessage("t", ("a", 1)))
+            .ToBuilder()
+            .Set(new LegacyMarker(100, 0))
+            .SetUnresolved("MyApp.Unknown", "payload")
+            .SetRawMember("traceId", "abc")
+            .SetRawMember("n", null)
+            .Build();
+
+        // Act
+        var result = sut.ToString();
+
+        // Assert
+        result.ShouldBe(Expected);
+    }
+
+    [Fact]
+    public void ToString_ExtensionWithoutValue_WritesItsTypeNameOnly()
     {
         // Arrange
         const string Expected = "Error { Category = NotFound, TypeUri = about:blank, Title = Missing, Detail = , "
-            + "DetailTemplated = , InstanceUri = , ErrorDetails = [], Metadata = {} }";
+            + "DetailTemplated = , InstanceUri = , Extensions = [ MyApp.Flag =  ], RawMembers = {} }";
+
+        var sut = Sut.NotFound(ErrorUri.None, "Missing").ToBuilder()
+            .SetUnresolved("MyApp.Flag", null)
+            .Build();
+
+        // Act
+        var result = sut.ToString();
+
+        // Assert
+        result.ShouldBe(Expected);
+    }
+
+    [Fact]
+    public void ToString_NoExtensions_WritesEmptyCollections()
+    {
+        // Arrange
+        const string Expected = "Error { Category = NotFound, TypeUri = about:blank, Title = Missing, Detail = , "
+            + "DetailTemplated = , InstanceUri = , Extensions = [], RawMembers = {} }";
 
         var sut = Sut.NotFound(ErrorUri.None, "Missing");
 
@@ -497,7 +540,7 @@ public class ErrorUnitTests
     {
         // Arrange
         const string Expected = "Error { Category = NotFound, TypeUri = tag:test.com,2024:Test, Title = Missing, Detail = , "
-            + "DetailTemplated = , InstanceUri = /account/12345/msgs/abc, ErrorDetails = [], Metadata = {} }";
+            + "DetailTemplated = , InstanceUri = /account/12345/msgs/abc, Extensions = [], RawMembers = {} }";
 
         var sut = Sut.NotFound(ErrorUri.Tag("tag:test.com,2024:Test"), "Missing",
             instanceUri: ErrorUri.Relative("/account/12345/msgs/abc"));
@@ -554,22 +597,20 @@ public class ErrorUnitTests
     }
 
     [Theory]
-    [InlineData(nameof(Sut.WithErrorDetail))]
-    [InlineData(nameof(Sut.WithMetadata))]
-    [InlineData(nameof(Sut.WithoutMetadata))]
+    [InlineData(nameof(Sut.With))]
+    [InlineData(nameof(Sut.Without))]
     public void Copy_AnyChange_KeepsTheErrorUris(string copyMethod)
     {
         // Arrange
         var typeUri = ErrorUri.Tag("tag:test.com,2024:Test");
         var instanceUri = ErrorUri.Locator("http://test.com/instance/1013");
-        var sut = Sut.Conflict(typeUri, "Test title", instanceUri: instanceUri).WithMetadata("key", "value");
+        var sut = Sut.Conflict(typeUri, "Test title", instanceUri: instanceUri).With(new AuditNote("Note."));
 
         // Act
         var result = copyMethod switch
         {
-            nameof(Sut.WithErrorDetail) => sut.WithErrorDetail("#/property", "Detail"),
-            nameof(Sut.WithMetadata) => sut.WithMetadata("retryAfter", 30),
-            _ => sut.WithoutMetadata()
+            nameof(Sut.With) => sut.With(new LegacyMarker(100, 0)),
+            _ => sut.Without<AuditNote>()
         };
 
         // Assert
@@ -686,7 +727,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.Validation;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -700,8 +740,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -719,7 +758,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -744,8 +782,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -763,7 +800,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -792,8 +828,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -808,7 +843,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.Unauthenticated;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -822,8 +856,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -841,7 +874,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -866,8 +898,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -885,7 +916,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -914,8 +944,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -930,7 +959,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.PermissionDenied;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -944,8 +972,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -963,7 +990,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -988,8 +1014,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1007,7 +1032,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1036,8 +1060,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1052,7 +1075,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.NotFound;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -1066,8 +1088,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1085,7 +1106,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1110,8 +1130,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1129,7 +1148,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1158,8 +1176,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1174,7 +1191,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.Timeout;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -1188,8 +1204,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1207,7 +1222,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1232,8 +1246,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1251,7 +1264,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1280,8 +1292,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1296,7 +1307,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.Conflict;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -1310,8 +1320,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1329,7 +1338,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1354,8 +1362,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1373,7 +1380,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1402,8 +1408,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1418,7 +1423,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.Failure;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -1432,8 +1436,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1451,7 +1454,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1476,8 +1478,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1495,7 +1496,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1524,8 +1524,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1540,7 +1539,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.Critical;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -1554,8 +1552,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1573,7 +1570,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1598,8 +1594,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1617,7 +1612,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1646,8 +1640,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1662,7 +1655,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.NotImplemented;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -1676,8 +1668,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1695,7 +1686,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1720,8 +1710,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1739,7 +1728,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1768,8 +1756,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1784,7 +1771,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.Unavailable;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -1798,8 +1784,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1817,7 +1802,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1842,8 +1826,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1861,7 +1844,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1890,8 +1872,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1906,7 +1887,6 @@ public class ErrorUnitTests
     {
         // Arrange
         const ErrorCategory ExpectedCategory = ErrorCategory.LimitExceeded;
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
 
@@ -1920,8 +1900,7 @@ public class ErrorUnitTests
         sut.Category.ShouldBe(ExpectedCategory);
         sut.Detail.ShouldBeNull();
         sut.DetailTemplated.ShouldBeNull();
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBeNull();
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1939,7 +1918,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -1964,8 +1942,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -1983,7 +1960,6 @@ public class ErrorUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 0;
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -2012,8 +1988,7 @@ public class ErrorUnitTests
         sut.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         sut.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         sut.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        sut.ErrorDetails.ShouldNotBeNull();
-        sut.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
+        sut.Extensions.ShouldBeEmpty();
         sut.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         sut.Title.ShouldBe(ExpectedTitle);
         sut.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -2064,7 +2039,7 @@ public class ErrorUnitTests
     public void Serialize_AllPropertiesAndMicrosoftSerializer_ReturnsSerializedValueWithAllProperties()
     {
         // Arrange
-        const string ExpectedText = """{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"ErrorDetails":[{"PropertyPointer":"#/property1","Detail":"Property 1 test detail","DetailTemplated":{"TemplateId":"message-property-id","Parameters":{"pk1":"pv1","pk2":"pv2"}}}],"Metadata":{}}""";
+        const string ExpectedText = """{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]}""";
 
         var sut = Sut.NotFound(
             ErrorUri.Tag("tag:test.com,2024:Test"),
@@ -2072,8 +2047,6 @@ public class ErrorUnitTests
             "Test description.",
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("messageId", ("key1", "value1"), ("key2", "value2")));
-
-        sut = sut.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
 
         // Act
         var result = SerializationHelper.SerializeWithMicrosoft(sut);
@@ -2086,7 +2059,7 @@ public class ErrorUnitTests
     public void Serialize_AllPropertiesAndNewtonsoftSerializer_ReturnsSerializedValueWithAllProperties()
     {
         // Arrange
-        const string ExpectedText = """{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"ErrorDetails":[{"PropertyPointer":"#/property1","Detail":"Property 1 test detail","DetailTemplated":{"TemplateId":"message-property-id","Parameters":{"pk1":"pv1","pk2":"pv2"}}}],"Metadata":{}}""";
+        const string ExpectedText = """{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]}""";
 
         var sut = Sut.NotFound(
             ErrorUri.Tag("tag:test.com,2024:Test"),
@@ -2094,8 +2067,6 @@ public class ErrorUnitTests
             "Test description.",
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("messageId", ("key1", "value1"), ("key2", "value2")));
-
-        sut = sut.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
 
         // Act
         var result = SerializationHelper.SerializeWithNewtonsoft(sut);
@@ -2165,7 +2136,7 @@ public class ErrorUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detail");
-        sut.ErrorDetails.ShouldBeEmpty();
+        sut.GetErrorDetails().ShouldBeEmpty();
     }
 
     [Theory]

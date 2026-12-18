@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: MIT
+/*
+ * This code is a part of a Maple.Result library project.
+ * https://github.com/TomMaple/Maple.Result/
+ * Copyright (c) Tom Maple
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+
+namespace Maple.Results.Helpers;
+
+/// <summary>
+///     What the extension members of <see cref="Metadata" /> and <see cref="InternalMetadata" /> share: reading the values of an error, and
+///     changing those of a builder in place while the builder is the only owner of the item.
+/// </summary>
+internal static class MetadataItemHelper
+{
+    /// <summary>
+    ///     Gets the values of the item of an error; an empty dictionary if the error has no such item.
+    /// </summary>
+    internal static IReadOnlyDictionary<string, MetadataValue> GetValues<TItem>(Error error)
+        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+    {
+        return error.TryGet<TItem>(out var item)
+            ? item.Dictionary
+            : MetadataDictionary.NoValues;
+    }
+
+    /// <summary>
+    ///     Removes the value of a key; the item too, when it was its last value.
+    /// </summary>
+    internal static void Remove<TItem>(ErrorBuilder builder, string key)
+        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+    {
+        var hasKey = builder.TryPeek<TItem>(out var current)
+            && current.Dictionary.ContainsKey(key);
+
+        if (!hasKey)
+            return;
+
+        var values = GetOwnedValues<TItem>(builder);
+        values.Items.Remove(key);
+
+        if (values.Count == 0)
+            builder.Remove<TItem>();
+    }
+
+    /// <summary>
+    ///     Sets the value of a key.
+    /// </summary>
+    internal static void Set<TItem>(ErrorBuilder builder, string key, MetadataValue value)
+        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+    {
+        var values = GetOwnedValues<TItem>(builder);
+        values.Set(key, value);
+    }
+
+    /// <summary>
+    ///     Sets the values of the keys of a sequence, all of them or, when a key is <see langword="null" />, none.
+    /// </summary>
+    internal static void SetAll<TItem>(ErrorBuilder builder, IEnumerable<KeyValuePair<string, MetadataValue>> metadata, string parameterName)
+        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+    {
+        var entries = metadata.ToArray();
+
+        foreach (var (key, _) in entries)
+            ThrowIfNullKey(key, parameterName);
+
+        if (entries.Length == 0)
+            return;
+
+        var values = GetOwnedValues<TItem>(builder);
+
+        foreach (var (key, value) in entries)
+            values.Set(key, value);
+    }
+
+    /// <inheritdoc cref="SetAll{TItem}(ErrorBuilder, IEnumerable{KeyValuePair{string, MetadataValue}}, string)" />
+    internal static void SetAll<TItem>(ErrorBuilder builder, ReadOnlySpan<(string Key, MetadataValue Value)> metadata, string parameterName)
+        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+    {
+        foreach (var (key, _) in metadata)
+            ThrowIfNullKey(key, parameterName);
+
+        if (metadata.IsEmpty)
+            return;
+
+        var values = GetOwnedValues<TItem>(builder);
+
+        foreach (var (key, value) in metadata)
+            values.Set(key, value);
+    }
+
+    /// <summary>
+    ///     Reads the value of a key of the item of an error as a <typeparamref name="T" />.
+    /// </summary>
+    internal static bool TryGet<TItem, T>(Error error, string key, [MaybeNullWhen(false)] out T value)
+        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+    {
+        var values = GetValues<TItem>(error);
+
+        if (values.TryGetValue(key, out var stored))
+            return stored.TryGet(out value);
+
+        value = default;
+
+        return false;
+    }
+
+    #region helper methods
+
+    private static MetadataDictionary GetOwnedValues<TItem>(ErrorBuilder builder)
+        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+    {
+        var item = builder.GetOwned<TItem>(static current =>
+        {
+            var values = current is null
+                ? new MetadataDictionary()
+                : current.Dictionary.Copy();
+
+            return TItem.Create(values);
+        });
+
+        return item.Dictionary;
+    }
+
+    private static void ThrowIfNullKey(string? key, string parameterName)
+    {
+        if (key is null)
+            throw new ArgumentNullException(parameterName, "A metadata key must not be null.");
+    }
+
+    #endregion
+}

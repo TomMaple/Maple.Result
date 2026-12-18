@@ -301,7 +301,7 @@ The `result` or the `ifErrorFunction` is `null`.
 The `ifErrorFunction` returns a `null` task or a task with a `null` result.
 
 ### Remarks
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ### Examples
 ```csharp
@@ -343,7 +343,7 @@ The `result` or the `ifErrorFunction` is `null`.
 The `ifErrorFunction` returns a `null` task or a task with a `null` result.
 
 ### Remarks
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ### Examples
 ```csharp
@@ -435,7 +435,7 @@ The `resultTask` or the `ifErrorFunction` is `null`.
 The asynchronous operation represented by `resultTask` returns `null`, or the `ifErrorFunction` returns a `null` task or a task with a `null` result.
 
 ### Remarks
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ### Examples
 ```csharp
@@ -477,7 +477,7 @@ The `resultTask` or the `ifErrorFunction` is `null`.
 The asynchronous operation represented by `resultTask` returns `null`, or the `ifErrorFunction` returns a `null` task or a task with a `null` result.
 
 ### Remarks
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ### Examples
 ```csharp
@@ -608,7 +608,7 @@ The asynchronous operation represented by `resultTask` returns `null`, or the `i
 ### Remarks
 The function returns a `ValueTask`, the other kind of task: it is awaited, and a `Task` is returned, as for a function that returns a `Task`.
 
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ## ElseAsync(Task&lt;Result&gt;, Func&lt;Error, ValueTask&lt;Error&gt;&gt;, Nullable&lt;Boolean&gt;)
 Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Extensions/ElseAsyncExtensions.Task.cs#L747" target="_blank">ElseAsyncExtensions.Task.cs</a>
@@ -645,7 +645,7 @@ The asynchronous operation represented by `resultTask` returns `null`, or the `i
 ### Remarks
 The function returns a `ValueTask`, the other kind of task: it is awaited, and a `Task` is returned, as for a function that returns a `Task`.
 
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ## ElseAsync&lt;TResult&gt;(TResult, Func&lt;Error, ValueTask&lt;TResult&gt;&gt;, Nullable&lt;Boolean&gt;)
 Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Extensions/ElseAsyncExtensions.ValueTask.cs#L33" target="_blank">ElseAsyncExtensions.ValueTask.cs</a>
@@ -889,7 +889,7 @@ The `result` or the `ifErrorFunction` is `null`.
 The `ifErrorFunction` returns a value task with a `null` result.
 
 ### Remarks
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ### Examples
 ```csharp
@@ -930,7 +930,7 @@ The `result` or the `ifErrorFunction` is `null`.
 The `ifErrorFunction` returns a value task with a `null` result.
 
 ### Remarks
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ### Examples
 ```csharp
@@ -1020,7 +1020,7 @@ The `ifErrorFunction` is `null`.
 The asynchronous operation represented by `resultTask` returns `null`, or the `ifErrorFunction` returns a value task with a `null` result.
 
 ### Remarks
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ### Examples
 ```csharp
@@ -1061,7 +1061,7 @@ The `ifErrorFunction` is `null`.
 The asynchronous operation represented by `resultTask` returns `null`, or the `ifErrorFunction` returns a value task with a `null` result.
 
 ### Remarks
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ### Examples
 ```csharp
@@ -1195,7 +1195,7 @@ The asynchronous operation represented by `resultTask` returns `null`, or the `i
 ### Remarks
 The function returns a `Task`, the other kind of task: it is awaited, and a `ValueTask` is returned, as for a function that returns a `ValueTask`.
 
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ## ElseAsync(ValueTask&lt;Result&gt;, Func&lt;Error, Task&lt;Error&gt;&gt;, Nullable&lt;Boolean&gt;)
 Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/Extensions/ElseAsyncExtensions.ValueTask.cs#L498" target="_blank">ElseAsyncExtensions.ValueTask.cs</a>
@@ -1233,7 +1233,7 @@ The asynchronous operation represented by `resultTask` returns `null`, or the `i
 ### Remarks
 The function returns a `Task`, the other kind of task: it is awaited, and a `ValueTask` is returned, as for a function that returns a `ValueTask`.
 
-Use it to replace an error with another one, as `Else(error => error.WithMetadata(…))` does.
+Use it to replace an error with another one, as `Else(error => error.With(…))` does.
 
 ## See Also
 * [IfErrorAsync](IfErrorAsyncExtensions_IfErrorAsync.md)
