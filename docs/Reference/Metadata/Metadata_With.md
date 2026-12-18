@@ -1,0 +1,35 @@
+# Metadata.With(String, MetadataValue) Method
+## Definition
+Namespace: [Maple.Results](../namespace.md)<br>
+Assembly: Maple.Result.dll<br>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/Metadata.cs#L123" target="_blank">Metadata.cs</a>
+
+Returns a copy of the item with a value under a key.
+
+```csharp
+public Metadata With(string key, MetadataValue value);
+```
+
+### Parameters
+#### `key` [String](https://learn.microsoft.com/dotnet/api/system.string)
+The key. A key that differs only in case from a stored one replaces it, with its spelling. Any key is stored, also one that a response cannot have.
+
+#### `value` [MetadataValue](../MetadataValue/MetadataValue.md)
+The value.
+
+### Returns
+[Metadata](../Metadata/Metadata.md)
+
+A new item with the value.
+
+### Exceptions
+[ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception)
+
+The `key` is `null`.
+
+## Remarks
+The current item is not changed. To change the metadata of an error, use `error.WithMetadata(key, value)` ([MetadataExtensions.WithMetadata](../MetadataExtensions/MetadataExtensions_WithMetadata.md)), which does this for the item of the error.
+
+## See Also
+* [Metadata](Metadata.md)
+* [MetadataExtensions](../MetadataExtensions/MetadataExtensions.md)

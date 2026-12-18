@@ -15,7 +15,7 @@ Inheritance [Object](https://learn.microsoft.com/dotnet/api/system.object) → P
 ## Remarks
 The packages that write and read problem details share these names, so that an `Error` written by one service is read back the same way by another. The format is described in [Problem Details Format](../../problem-details.md).
 
-The top-level members (`Type`, `Title`, `Status`, `Detail`, `Instance`, `Errors` and `DetailTemplated`) are **reserved**: they cannot be used as [metadata](../../problem-details.md#metadata) keys, in any case, because each metadata entry becomes a top-level extension member. The names inside an `errors` item or a `detailTemplated` object are not reserved.
+The top-level members (`Type`, `Title`, `Status`, `Detail`, `Instance`, `Errors` and `DetailTemplated`) are written from the properties and the error details of the error. An extension item can still have a member with one of these names (e.g., a value of the [Metadata](../Metadata/Metadata.md) under the key `type`), as no key is rejected while an error is built: the package that writes the response leaves that member out, whatever its case. See [Metadata](../../problem-details.md#metadata). The names inside an `errors` item or a `detailTemplated` object are free.
 
 ## Fields
 ### Top-level members

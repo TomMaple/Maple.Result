@@ -74,8 +74,10 @@ See more: [ErrorCategory](../Reference/ErrorCategory.md)
 | `Detail` | `string` | The human-readable explanation specific to this occurrence of the problem. | No | Special character `/` is not allowed in the email address. |
 | `DetailTemplated` | `TemplatedMessage` | A structure to generate a localized detail message. | No | `{ "templateId": "errors.signup.email.specialcharacters", "params": { "invalidCharacter": "/" }}` |
 | `InstanceUri` | `ErrorUri?` | A *URI* that identifies the specific occurrence of the problem. | No | `https://api.example.com/errors/8783927589734857/details` |
-| `ErrorDetails` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details. | No | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
-| `Metadata` | `IReadOnlyDictionary<string, object?>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*). | No | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
+| `GetErrorDetails()` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details. | No | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
+| `GetMetadata()` | `IReadOnlyDictionary<string, MetadataValue>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*). | No | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
+
+The error details and the metadata are *extension items* of the error ([Extensions](../Reference/Error/Error_Extensions.md)), read with a method: an error holds any number of such items, each of a type of its own, and a package or an application can add its own types.
 
 See more: [Error](../Reference/Error/Error.md)
 
@@ -203,7 +205,7 @@ The `propertyPointer` is a JSON Pointer. For a name taken from the input (a dict
 See more: [ErrorDetail](../Reference/ErrorDetail/ErrorDetail.md)
 
 ## Metadata
-`Metadata` holds machine-readable, response-level values—the *extension members* of [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457#section-3.2)—that a client can read instead of parsing the `Detail` text. The library does not define any well-known keys.
+The metadata of an error holds machine-readable, response-level values—the *extension members* of [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457#section-3.2)—that a client can read instead of parsing the `Detail` text. The library does not define any well-known keys.
 
 ```csharp
 var error = Error.LimitExceeded(
@@ -211,21 +213,34 @@ var error = Error.LimitExceeded(
         "Cannot generate the report.",
         "The monthly limit of 100 reports has been reached.")
     .WithMetadata("limit", 100)
-    .WithMetadata("resetAt", "2026-12-01T00:00:00Z");
+    .WithMetadata("resetAt", new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero));
 
-// Reads the value only if it is an int (no conversion).
+// Reads the number as the type that is asked for, if it holds it.
 if (error.TryGetMetadata<int>("limit", out var limit))
 {
     // ...
 }
 ```
 
-* `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Several entries can be added in one call: `WithMetadata(("limit", 100), ("remaining", 0))`.
-* Keys must not match the standard members `type`, `title`, `status`, `detail`, `instance`, `errors` and `detailTemplated` (case-insensitive); `WithMetadata()` throws an `ArgumentException` for them. Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., `retryAfter` next to `RetryAfter`) replaces the entry, with the spelling of the call, and lookups (`TryGetMetadata<T>()`, `Metadata["retryafter"]`) find a key in any case. Each entry becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).
+* `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Several values can be added in one call: `WithMetadata(("limit", 100), ("remaining", 0))`.
+* A value is a [MetadataValue](../Reference/MetadataValue/MetadataValue.md): a text, a boolean, a number, a date, a time, a `TimeSpan` and a `Guid` are passed as they are, and `MetadataValue.List(…)` and `MetadataValue.Object(…)` create a list and an object. A value of another type (e.g., an enum) does not compile: pass its name or its number. For no value, pass `MetadataValue.Null` (e.g., `limit ?? MetadataValue.Null` for an `int?`).
+* **No key is rejected** (only `null` throws), so that adding a value never throws while a failure is handled. A package that writes a response leaves out a value whose key the response cannot have: the name of a member of the format (`type`, `title`, `status`, `detail`, `instance`, `errors` or `detailTemplated`, in any case), or a key that is empty or starts or ends with white space. Each other value becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).
+* Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., `retryAfter` next to `RetryAfter`) replaces the value, with the spelling of the call, and lookups (`TryGetMetadata<T>()`, `GetMetadata()["retryafter"]`) find a key in any case.
 * Keys should start with a letter, use letters, digits and `_`, and be at least 3 characters long (RFC 9457 recommendation, not enforced).
-* Values can be `null`. `TryGetMetadata<T>()` is strict: it returns `true` only when the stored value is a `T` (a stored `int` is not read as `long`), and never for a `null` value.
+* `TryGetMetadata<T>()` reads a number as any numeric type that holds it (a stored `int` is read as a `long`, but `300` not as a `byte`), and a text also as the type whose format it has (e.g., a `DateTimeOffset` or a `Guid`). It is the same before and after the error is written and read by another service. A number is not read as a text.
 
-See more: [Metadata](../problem-details.md#metadata)
+A value that must stay inside the service (e.g., the status code of an upstream call, for the logs) goes to the **internal metadata**, which no response carries:
+
+```csharp
+error = error.WithInternalMetadata("upstreamStatus", 502);
+
+if (error.TryGetInternalMetadata<int>("upstreamStatus", out var upstreamStatus))
+{
+    // ...
+}
+```
+
+See more: [MetadataExtensions](../Reference/MetadataExtensions/MetadataExtensions.md), [InternalMetadataExtensions](../Reference/InternalMetadataExtensions/InternalMetadataExtensions.md), [Metadata](../problem-details.md#metadata)
 
 ## ErrorBuilder
 `Error` is immutable. Use an `ErrorBuilder` to assemble an error step by step, and `Build()` to get it:

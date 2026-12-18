@@ -54,7 +54,8 @@ Create a builder with:
 Every argument is validated when it is passed, so [Build()](ErrorBuilder_Build.md) never throws:
 * the category must be a defined [ErrorCategory](../ErrorCategory.md) value,
 * the title must not be `null`, empty or white-space only,
-* an extension item must not be `null`. It is not checked against the other items: see [Set&lt;T&gt;(T)](ErrorBuilder_Set.md).
+* an extension item must not be `null`. It is not checked against the other items: see [Set&lt;T&gt;(T)](ErrorBuilder_Set.md);
+* an error detail must have a text and a valid pointer, and a metadata key must not be `null`. Any other key is stored: see [WithMetadata](../MetadataExtensions/MetadataExtensions_WithMetadata.md).
 
 A method that throws leaves the builder unchanged.
 
@@ -62,6 +63,9 @@ A method that throws leaves the builder unchanged.
 Every method returns the same builder instance, so calls can be chained. [Build()](ErrorBuilder_Build.md) takes a snapshot: later changes to the builder do not affect an [Error](../Error/Error.md) already built, and the builder can still be used to build more errors.
 
 A builder created by [Error.ToBuilder()](../Error/Error_ToBuilder.md) shares the [Extensions](../Error/Error_Extensions.md) of the source error until the first change to them.
+
+### Error details and metadata
+The error details and the metadata are extension items too ([ErrorDetails](../ErrorDetails/ErrorDetails.md), [Metadata](../Metadata/Metadata.md) and [InternalMetadata](../InternalMetadata/InternalMetadata.md)), with [extension methods](#extension-methods) of the builder that change them in place: [AddErrorDetail](../ErrorDetailsExtensions/ErrorDetailsExtensions_AddErrorDetail.md), [WithMetadata](../MetadataExtensions/MetadataExtensions_WithMetadata.md) and [WithInternalMetadata](../InternalMetadataExtensions/InternalMetadataExtensions_WithInternalMetadata.md). Adding many error details or values one by one copies nothing until [Build()](ErrorBuilder_Build.md).
 
 ### Thread safety
 The builder is not thread-safe. Use one builder per thread, or synchronize access to it.
@@ -99,6 +103,23 @@ The builder is not thread-safe. Use one builder per thread, or synchronize acces
 | [WithInstanceUri(Nullable&lt;ErrorUri&gt;)](ErrorBuilder_WithInstanceUri.md) | Sets the *URI* that identifies the problem occurrence. |
 | [WithTitle(String)](ErrorBuilder_WithTitle.md) | Sets the short, human-readable summary of the problem type. |
 | [WithTypeUri(ErrorUri)](ErrorBuilder_WithTypeUri.md) | Sets the *URI* that identifies the problem type. |
+
+## Extension Methods
+| Name | Description |
+| ---- | ----------- |
+| [AddErrorDetail(ErrorBuilder, ErrorDetail)](../ErrorDetailsExtensions/ErrorDetailsExtensions_AddErrorDetail.md#adderrordetailerrorbuilder-errordetail) | Adds the specified error detail. |
+| [AddErrorDetail(ErrorBuilder, String, String, String, ReadOnlySpan&lt;(String, Object)&gt;)](../ErrorDetailsExtensions/ErrorDetailsExtensions_AddErrorDetail.md#adderrordetailerrorbuilder-string-string-string-readonlyspanstring-object) | Adds a new error detail. |
+| [WithInternalMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)](../InternalMetadataExtensions/InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-ienumerablekeyvaluepairstring-metadatavalue) | Sets the values of a sequence in the internal metadata. |
+| [WithInternalMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, MetadataValue)&gt;)](../InternalMetadataExtensions/InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-readonlyspanstring-metadatavalue) | Sets several values in the internal metadata. |
+| [WithInternalMetadata(ErrorBuilder, String, MetadataValue)](../InternalMetadataExtensions/InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-string-metadatavalue) | Sets a value in the internal metadata. |
+| [WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)](../MetadataExtensions/MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-ienumerablekeyvaluepairstring-metadatavalue) | Sets the values of a sequence in the metadata. |
+| [WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, MetadataValue)&gt;)](../MetadataExtensions/MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-readonlyspanstring-metadatavalue) | Sets several values in the metadata. |
+| [WithMetadata(ErrorBuilder, String, MetadataValue)](../MetadataExtensions/MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-string-metadatavalue) | Sets a value in the metadata. |
+| [WithoutErrorDetails(ErrorBuilder)](../ErrorDetailsExtensions/ErrorDetailsExtensions_WithoutErrorDetails.md#withouterrordetailserrorbuilder) | Removes the error details. |
+| [WithoutInternalMetadata(ErrorBuilder, String)](../InternalMetadataExtensions/InternalMetadataExtensions_WithoutInternalMetadata.md#withoutinternalmetadataerrorbuilder-string) | Removes the value of a key. |
+| [WithoutInternalMetadata(ErrorBuilder)](../InternalMetadataExtensions/InternalMetadataExtensions_WithoutInternalMetadata.md#withoutinternalmetadataerrorbuilder) | Removes the internal metadata. |
+| [WithoutMetadata(ErrorBuilder, String)](../MetadataExtensions/MetadataExtensions_WithoutMetadata.md#withoutmetadataerrorbuilder-string) | Removes the value of a key. |
+| [WithoutMetadata(ErrorBuilder)](../MetadataExtensions/MetadataExtensions_WithoutMetadata.md#withoutmetadataerrorbuilder) | Removes the metadata. |
 
 ## See Also
 * [Error](../Error/Error.md)
