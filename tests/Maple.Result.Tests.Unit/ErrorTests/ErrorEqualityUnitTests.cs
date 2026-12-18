@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
@@ -357,6 +358,78 @@ public class ErrorEqualityUnitTests
         // Assert
         copy.ErrorDetails.Count.ShouldBe(1);
         (copy == original).ShouldBeTrue();
+    }
+
+    #endregion
+
+    #region extension items
+
+    [Fact]
+    public void Equals_SameExtensionItems_AreEqual()
+    {
+        // Arrange
+        var first = CreateError()
+            .With(new LegacyMarker(100, 0))
+            .With(new AuditNote("Note."));
+
+        var second = CreateError()
+            .With(new AuditNote("Note."))
+            .With(new LegacyMarker(100, 0));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeTrue();
+        (first == second).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ExtensionItemWithAnotherValue_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().With(new LegacyMarker(100, 0));
+        var second = CreateError().With(new LegacyMarker(100, 1));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+        (first != second).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Equals_OneWithAnExtensionItem_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().With(new LegacyMarker(100, 0));
+        var second = CreateError();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_ExtensionItemAndUnresolvedEntryWithItsWrittenValue_AreEqual()
+    {
+        // Arrange
+        var typed = CreateError().With(new AuditNote("Note."));
+        var read = CreateError()
+            .ToBuilder()
+            .SetUnresolved(ErrorExtensionCollection.GetTypeName<AuditNote>(), """{"Text":"Note."}""")
+            .Build();
+
+        // Act & Assert
+        typed.Equals(read).ShouldBeTrue();
+        read.Equals(typed).ShouldBeTrue();
+        typed.GetHashCode().ShouldBe(read.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_AnotherRawMember_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().ToBuilder().SetRawMember("traceId", "abc").Build();
+        var second = CreateError().ToBuilder().SetRawMember("traceId", "def").Build();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
     }
 
     #endregion

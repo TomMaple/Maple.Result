@@ -52,6 +52,9 @@ public sealed class ErrorBuilder
     private List<ErrorDetail>? _pendingErrorDetails;
     private ImmutableStringDictionary _builtMetadata;
     private Dictionary<string, object?>? _pendingMetadata;
+    private ErrorExtensionCollection _builtExtensions;
+    private List<ErrorExtensionEntry>? _pendingEntries;
+    private Dictionary<string, object?>? _pendingRawMembers;
 
     #region constructors
 
@@ -76,6 +79,7 @@ public sealed class ErrorBuilder
         _title = title;
         _builtErrorDetails = Error.EmptyErrorDetails;
         _builtMetadata = Error.EmptyMetadata;
+        _builtExtensions = ErrorExtensionCollection.Empty;
     }
 
     /// <summary>
@@ -93,6 +97,7 @@ public sealed class ErrorBuilder
 
         _builtErrorDetails = error.ErrorDetailsCollection;
         _builtMetadata = error.MetadataDictionary;
+        _builtExtensions = error.Extensions;
     }
 
     #endregion
@@ -540,6 +545,165 @@ public sealed class ErrorBuilder
 
     #endregion
 
+    #region extension items
+
+    /// <summary>
+    ///     Removes the extension item of the type <typeparamref name="T" /> from the <see cref="Error.Extensions" />.
+    /// </summary>
+    /// <typeparam name="T">The type of the extension item.</typeparam>
+    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
+    /// <remarks>
+    ///     An unresolved entry with the name of the type is removed too. An absent item is not an error.
+    /// </remarks>
+    public ErrorBuilder Remove<T>()
+        where T : class, IErrorExtension<T>
+    {
+        var typeName = ErrorExtensionCollection.GetTypeName<T>();
+        var index = ErrorExtensionCollection.IndexOf(CurrentEntries, typeName);
+        if (index >= 0)
+            GetPendingEntries().RemoveAt(index);
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Adds the specified extension item to the <see cref="Error.Extensions" />, or replaces the item of its type if there is one.
+    /// </summary>
+    /// <typeparam name="T">The type of the extension item.</typeparam>
+    /// <param name="item">The item to add.</param>
+    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
+    /// <remarks>
+    ///     The item becomes the last one, also when it replaces another. It is not checked against the other items: two items that write a member
+    ///     of the same name are both kept, and the package that writes the response decides what is written.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">If the <paramref name="item" /> is <see langword="null" />.</exception>
+    public ErrorBuilder Set<T>(T item)
+        where T : class, IErrorExtension<T>
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        var typeName = ErrorExtensionCollection.GetTypeName<T>();
+        var entry = new ErrorExtensionEntry(typeName, item);
+        SetEntry(entry);
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Adds a member of a problem details object that no extension item has claimed to the <see cref="ErrorExtensionCollection.RawMembers" />,
+    ///     or replaces its value if the name already exists.
+    /// </summary>
+    /// <param name="name">The name of the member.</param>
+    /// <param name="value">The value of the member, as it was read; it may be <see langword="null" />.</param>
+    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
+    /// <remarks>
+    ///     It is meant for the code that reads problem details: a public item reads itself from these members when the code asks for it
+    ///     (<see cref="Error.TryGet{T}" />). Names are compared ignoring case: a name that differs only in case from an existing one replaces the
+    ///     member, and the spelling of the <paramref name="name" /> is stored. Any other name is accepted, also that of a standard member.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">If the <paramref name="name" /> is <see langword="null" />.</exception>
+    public ErrorBuilder SetRawMember(string name, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        // The indexer would keep the spelling of the stored name, so the member is removed first.
+        var pending = GetPendingRawMembers();
+        pending.Remove(name);
+        pending.Add(name, value);
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Adds an unresolved entry to the <see cref="Error.Extensions" />: an extension item as it was read, with the name of its type and its
+    ///     written value. It replaces the entry of that type name if there is one.
+    /// </summary>
+    /// <param name="typeName">
+    ///     The name of the type of the item, as <see cref="ErrorExtensionCollection.GetTypeName{T}" /> returns it; it is compared character by
+    ///     character.
+    /// </param>
+    /// <param name="value">The written value of the item (<see cref="IErrorExtension.Write" />); it may be <see langword="null" />.</param>
+    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
+    /// <remarks>
+    ///     It is meant for the code that reads an error which another process wrote: the entry is kept as it is, also when no type of this process
+    ///     has the name, and <see cref="Error.TryGet{T}" /> reads it when the code asks for the item. The entry becomes the last one.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">If the <paramref name="typeName" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentException">If the <paramref name="typeName" /> is empty or whitespace-only.</exception>
+    public ErrorBuilder SetUnresolved(string typeName, string? value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(typeName);
+
+        var entry = new ErrorExtensionEntry(typeName, value);
+        SetEntry(entry);
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Adds the specified extension item to the <see cref="Error.Extensions" />, unless they have an entry of its type.
+    /// </summary>
+    /// <typeparam name="T">The type of the extension item.</typeparam>
+    /// <param name="item">The item to add.</param>
+    /// <returns>
+    ///     <see langword="true" /> if the item was added; <see langword="false" /> if there is an item of the type, or an unresolved entry with
+    ///     the name of the type, which is kept.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="item" /> is <see langword="null" />.</exception>
+    public bool TryAdd<T>(T item)
+        where T : class, IErrorExtension<T>
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        var typeName = ErrorExtensionCollection.GetTypeName<T>();
+        var index = ErrorExtensionCollection.IndexOf(CurrentEntries, typeName);
+        if (index >= 0)
+            return false;
+
+        var entry = new ErrorExtensionEntry(typeName, item);
+        GetPendingEntries().Add(entry);
+
+        return true;
+    }
+
+    /// <summary>
+    ///     Replaces the extension item of the type <typeparamref name="T" /> with the one that the function builds from it, or adds that item
+    ///     if there is none.
+    /// </summary>
+    /// <typeparam name="T">The type of the extension item.</typeparam>
+    /// <param name="update">
+    ///     The function that returns the new item. Its argument is the current item, as <see cref="Error.TryGet{T}" /> would return it, or
+    ///     <see langword="null" /> if there is none or it cannot be read.
+    /// </param>
+    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
+    /// <remarks>
+    ///     Use it for an item that collects values, e.g., to add one value to a list that the item holds. Unlike <see cref="Set{T}" />, it
+    ///     keeps the position of an item that it replaces; an item that it adds becomes the last one.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">If the <paramref name="update" /> is <see langword="null" />.</exception>
+    /// <exception cref="InvalidOperationException">If the <paramref name="update" /> returns <see langword="null" />.</exception>
+    public ErrorBuilder Update<T>(Func<T?, T> update)
+        where T : class, IErrorExtension<T>
+    {
+        ArgumentNullException.ThrowIfNull(update);
+
+        ErrorExtensionCollection.TryFind<T>(CurrentEntries, CurrentRawMembers, out var current);
+        var updated = update(current);
+        Guard.EnsureNotNullReturned(updated, nameof(update));
+
+        var typeName = ErrorExtensionCollection.GetTypeName<T>();
+        var entry = new ErrorExtensionEntry(typeName, updated);
+        var index = ErrorExtensionCollection.IndexOf(CurrentEntries, typeName);
+        if (index < 0)
+            GetPendingEntries().Add(entry);
+        else
+            GetPendingEntries()[index] = entry;
+
+        return this;
+    }
+
+    #endregion
+
     /// <summary>
     ///     Returns a new <see cref="Error" /> with the current members of the builder.
     /// </summary>
@@ -569,10 +733,57 @@ public sealed class ErrorBuilder
             _pendingMetadata = null;
         }
 
-        return new Error(_category, _typeUri, _title, _detail, _detailTemplated, _instanceUri, _builtErrorDetails, _builtMetadata);
+        if (_pendingEntries is not null || _pendingRawMembers is not null)
+        {
+            _builtExtensions = BuildExtensions();
+            _pendingEntries = null;
+            _pendingRawMembers = null;
+        }
+
+        return new Error(_category, _typeUri, _title, _detail, _detailTemplated, _instanceUri, _builtErrorDetails, _builtMetadata, _builtExtensions);
     }
 
     #region helper methods
+
+    private IReadOnlyList<ErrorExtensionEntry> CurrentEntries => _pendingEntries ?? (IReadOnlyList<ErrorExtensionEntry>)_builtExtensions.EntryCollection;
+
+    private IReadOnlyDictionary<string, object?> CurrentRawMembers
+        => _pendingRawMembers ?? (IReadOnlyDictionary<string, object?>)_builtExtensions.RawMemberDictionary;
+
+    private ErrorExtensionCollection BuildExtensions()
+    {
+        var entries = _builtExtensions.EntryCollection;
+        if (_pendingEntries is not null)
+        {
+            entries = _pendingEntries.Count == 0
+                ? ErrorExtensionCollection.EmptyEntries
+                : new ReadOnlyCollection<ErrorExtensionEntry>(_pendingEntries);
+        }
+
+        var rawMembers = _builtExtensions.RawMemberDictionary;
+        if (_pendingRawMembers is not null)
+            rawMembers = new ImmutableStringDictionary(_pendingRawMembers);
+
+        var isEmpty = entries.Count == 0
+            && rawMembers.Count == 0;
+
+        return isEmpty
+            ? ErrorExtensionCollection.Empty
+            : new ErrorExtensionCollection(entries, rawMembers);
+    }
+
+    private List<ErrorExtensionEntry> GetPendingEntries()
+    {
+        if (_pendingEntries is null)
+        {
+            // Room for one more entry, so that adding a single item to an existing error fills the list exactly.
+            var built = _builtExtensions.EntryCollection;
+            _pendingEntries = new List<ErrorExtensionEntry>(built.Count + 1);
+            _pendingEntries.AddRange(built);
+        }
+
+        return _pendingEntries;
+    }
 
     private List<ErrorDetail> GetPendingErrorDetails()
     {
@@ -589,6 +800,24 @@ public sealed class ErrorBuilder
     private Dictionary<string, object?> GetPendingMetadata()
     {
         return _pendingMetadata ??= new Dictionary<string, object?>(_builtMetadata, ImmutableStringDictionary.KeyComparer);
+    }
+
+    private Dictionary<string, object?> GetPendingRawMembers()
+    {
+        return _pendingRawMembers ??= new Dictionary<string, object?>(_builtExtensions.RawMemberDictionary, ImmutableStringDictionary.KeyComparer);
+    }
+
+    /// <summary>
+    ///     Adds the entry as the last one, in place of the entry of its type name if there is one.
+    /// </summary>
+    private void SetEntry(ErrorExtensionEntry entry)
+    {
+        var index = ErrorExtensionCollection.IndexOf(CurrentEntries, entry.TypeName);
+        var pending = GetPendingEntries();
+        if (index >= 0)
+            pending.RemoveAt(index);
+
+        pending.Add(entry);
     }
 
     /// <summary>

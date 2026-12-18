@@ -59,7 +59,7 @@ public sealed record Error
     /// </remarks>
     internal Error(ErrorCategory category, ErrorUri typeUri, string title, string? detail,
         TemplatedMessage? detailTemplated, ErrorUri? instanceUri, ReadOnlyCollection<ErrorDetail> errorDetails,
-        ImmutableStringDictionary metadata)
+        ImmutableStringDictionary metadata, ErrorExtensionCollection extensions)
     {
         Category = category;
         TypeUri = typeUri;
@@ -69,6 +69,7 @@ public sealed record Error
         InstanceUri = instanceUri;
         ErrorDetailsCollection = errorDetails;
         MetadataDictionary = metadata;
+        Extensions = extensions;
     }
 
     #endregion
@@ -231,6 +232,22 @@ public sealed record Error
     public IReadOnlyDictionary<string, object?> Metadata => MetadataDictionary;
 
     internal ImmutableStringDictionary MetadataDictionary { get; }
+
+    /// <summary>
+    ///     The extension items of the error: the data of types of their own that it carries besides its category and the members of
+    ///     <i>RFC 9457</i> (never <see langword="null" />; empty by default).
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         An error holds at most one item of a type. Read an item with <see cref="TryGet{T}" />; enumerating the collection gives every
+    ///         item, e.g., for a package that writes the members of the public ones (<see cref="IPublicErrorExtension" />) to a response.
+    ///     </para>
+    ///     <para>
+    ///         The collection is immutable. Use <see cref="With{T}" /> and <see cref="Without{T}" /> to obtain a copy of the error with other
+    ///         items, or an <see cref="ErrorBuilder" /> to change several.
+    ///     </para>
+    /// </remarks>
+    public ErrorExtensionCollection Extensions { get; }
 
     /// <summary>
     ///     Returns a new <see cref="ErrorBuilder" /> initialized with the members of the current error.
@@ -486,6 +503,81 @@ public sealed record Error
 
     #endregion
 
+    #region extension items
+
+    /// <summary>
+    ///     Determines whether <see cref="TryGet{T}" /> returns an extension item of the type <typeparamref name="T" />.
+    /// </summary>
+    /// <typeparam name="T">The type of the extension item.</typeparam>
+    /// <returns><see langword="true" /> if the error has an item of the type that can be read; otherwise, <see langword="false" />.</returns>
+    public bool Has<T>()
+        where T : class, IErrorExtension<T>
+    {
+        return Extensions.Has<T>();
+    }
+
+    /// <summary>
+    ///     Gets the extension item of the type <typeparamref name="T" />.
+    /// </summary>
+    /// <typeparam name="T">The type of the extension item.</typeparam>
+    /// <param name="item">The item, or <see langword="null" /> if the error has none or it cannot be read.</param>
+    /// <returns><see langword="true" /> if the error has an item of the type; otherwise, <see langword="false" />.</returns>
+    /// <remarks>
+    ///     <para>
+    ///         An item that was added in this process is returned as the same instance. An item of an error that was read from another process
+    ///         or from a response is read when this method is called, so keep it rather than asking for it again; see
+    ///         <see cref="ErrorExtensionCollection.TryGet{T}" />.
+    ///     </para>
+    ///     <para>A value that cannot be read gives <see langword="false" />; this method does not throw for it.</para>
+    /// </remarks>
+    public bool TryGet<T>([NotNullWhen(true)] out T? item)
+        where T : class, IErrorExtension<T>
+    {
+        return Extensions.TryGet(out item);
+    }
+
+    /// <summary>
+    ///     Returns a copy of the current error with the specified extension item, which replaces the item of its type if there is one.
+    /// </summary>
+    /// <typeparam name="T">The type of the extension item.</typeparam>
+    /// <param name="item">The item to add.</param>
+    /// <returns>A new instance of the <see cref="Error" /> object; the current instance is not modified.</returns>
+    /// <remarks>
+    ///     <para>
+    ///         The item is the last one of the copy, also when it replaces another. It is not checked against the other items: two items that
+    ///         write a member of the same name are both kept, and the package that writes the response decides what is written.
+    ///     </para>
+    ///     <para>
+    ///         To add several items, use <see cref="ToBuilder" /> and <see cref="ErrorBuilder.Set{T}" />, which does not copy the error for each one.
+    ///     </para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">If the <paramref name="item" /> is <see langword="null" />.</exception>
+    public Error With<T>(T item)
+        where T : class, IErrorExtension<T>
+    {
+        return ToBuilder()
+            .Set(item)
+            .Build();
+    }
+
+    /// <summary>
+    ///     Returns a copy of the current error without the extension item of the type <typeparamref name="T" />.
+    /// </summary>
+    /// <typeparam name="T">The type of the extension item.</typeparam>
+    /// <returns>
+    ///     A new instance of the <see cref="Error" /> object (equal to the current one if it has no item of the type); the current instance is
+    ///     not modified.
+    /// </returns>
+    public Error Without<T>()
+        where T : class, IErrorExtension<T>
+    {
+        return ToBuilder()
+            .Remove<T>()
+            .Build();
+    }
+
+    #endregion
+
     #region equality
 
     /// <summary>
@@ -511,7 +603,8 @@ public sealed record Error
                && DetailTemplated == other.DetailTemplated
                && InstanceUri == other.InstanceUri
                && ErrorDetailsCollection.SequenceEqual(other.ErrorDetailsCollection)
-               && DictionaryHelper.Equal(MetadataDictionary, other.MetadataDictionary);
+               && DictionaryHelper.Equal(MetadataDictionary, other.MetadataDictionary)
+               && Extensions.Equals(other.Extensions);
     }
 
     /// <summary>
@@ -536,6 +629,7 @@ public sealed record Error
 
         var metadataHashCode = DictionaryHelper.GetHashCode(MetadataDictionary);
         hashCode.Add(metadataHashCode);
+        hashCode.Add(Extensions);
 
         return hashCode.ToHashCode();
     }
