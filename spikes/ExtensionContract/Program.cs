@@ -112,8 +112,8 @@ using (var document = JsonDocument.Parse(body))
 
 var fromBody = ErrorExtensionCollection.Empty.WithRawMembers(raw);
 
-Check("Raw members: TryGet of the type gives false, there is no entry of the type", !fromBody.TryGet<QuotaDetails>(out _));
-Check("Raw members: the public item is typed from its member", fromBody.TryGetPublic<QuotaDetails>(out var fromRaw) && fromRaw == quota);
+Check("Raw members: an item that is not public reads nothing from them", !fromBody.TryGet<LegacyMarker>(out _));
+Check("Raw members: the public item is typed from its member", fromBody.TryGet<QuotaDetails>(out var fromRaw) && fromRaw == quota);
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 
@@ -128,7 +128,7 @@ static T? Read<T>(string? value)
 }
 
 static T? ReadMembers<T>(IReadOnlyDictionary<string, object?> members)
-    where T : class, IPublicErrorExtension<T>
+    where T : class, IErrorExtension<T>
 {
     return T.TryReadMembers(members, out var item)
         ? item

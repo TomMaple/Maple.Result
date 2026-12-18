@@ -15,7 +15,7 @@ public sealed class ExtensionRegistry
     private readonly Dictionary<string, Func<string?, IErrorExtension?>> _readers = new(StringComparer.Ordinal);
 
     public ExtensionRegistry Add<T>()
-        where T : IErrorExtension<T>
+        where T : class, IErrorExtension<T>
     {
         _readers[typeof(T).FullName!] = static value => T.TryRead(value, out var item)
             ? item
@@ -54,7 +54,7 @@ public sealed class ErrorExtensionCollection : IEquatable<ErrorExtensionCollecti
     public IReadOnlyList<UnresolvedEntry> Unresolved => _unresolved;
 
     public ErrorExtensionCollection With<T>(T item)
-        where T : IErrorExtension<T>
+        where T : class, IErrorExtension<T>
     {
         var name = typeof(T).FullName!;
         var typed = _typed.Where(entry => entry.TypeName != name).ToList();
@@ -71,7 +71,7 @@ public sealed class ErrorExtensionCollection : IEquatable<ErrorExtensionCollecti
     }
 
     public bool TryGet<T>([NotNullWhen(true)] out T? item)
-        where T : IErrorExtension<T>
+        where T : class, IErrorExtension<T>
     {
         var name = typeof(T).FullName!;
 
@@ -92,15 +92,8 @@ public sealed class ErrorExtensionCollection : IEquatable<ErrorExtensionCollecti
                 return T.TryRead(entry.Value, out item);
         }
 
-        item = default;
-        return false;
-    }
-
-    /// <summary>For a public item only: also from the raw members of a problem details body.</summary>
-    public bool TryGetPublic<T>([NotNullWhen(true)] out T? item)
-        where T : IErrorExtension<T>, IPublicErrorExtension<T>
-    {
-        return TryGet(out item) || T.TryReadMembers(_rawMembers, out item);
+        // Read from a problem details body: T reads itself from the raw members, if it is a public item.
+        return T.TryReadMembers(_rawMembers, out item);
     }
 
     #region the stand-in for a converter

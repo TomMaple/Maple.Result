@@ -18,9 +18,16 @@ public interface IErrorExtension
 
 /// <summary>Every item: membership, and the round trip between .NET processes.</summary>
 public interface IErrorExtension<TSelf> : IErrorExtension
-    where TSelf : IErrorExtension<TSelf>
+    where TSelf : class, IErrorExtension<TSelf>
 {
     static abstract bool TryRead(string? value, [NotNullWhen(true)] out TSelf? item);
+
+    /// <summary>From the raw members of a problem details body; an item that is not public reads nothing.</summary>
+    static virtual bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out TSelf? item)
+    {
+        item = default;
+        return false;
+    }
 }
 
 /// <summary>Opt-in: the item appears in the public representation (problem details).</summary>
@@ -29,15 +36,16 @@ public interface IPublicErrorExtension
     IReadOnlyDictionary<string, object?> GetMembers();
 }
 
-public interface IPublicErrorExtension<TSelf> : IPublicErrorExtension
-    where TSelf : IPublicErrorExtension<TSelf>
+public interface IPublicErrorExtension<TSelf> : IErrorExtension<TSelf>, IPublicErrorExtension
+    where TSelf : class, IPublicErrorExtension<TSelf>
 {
-    static abstract bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out TSelf? item);
+    // Reabstraction: a public item has to say how it is read from its members.
+    static abstract bool IErrorExtension<TSelf>.TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out TSelf? item);
 }
 
 /// <summary>The JSON helper: an item names its type info, and the members of the contract are derived from it.</summary>
 public interface IJsonErrorExtension<TSelf> : IErrorExtension<TSelf>
-    where TSelf : IJsonErrorExtension<TSelf>
+    where TSelf : class, IJsonErrorExtension<TSelf>
 {
     static abstract JsonTypeInfo<TSelf> JsonTypeInfo { get; }
 
@@ -69,7 +77,7 @@ public interface IJsonErrorExtension<TSelf> : IErrorExtension<TSelf>
 
 /// <summary>The JSON helper of a public item: it also names its member.</summary>
 public interface IPublicJsonErrorExtension<TSelf> : IJsonErrorExtension<TSelf>, IPublicErrorExtension<TSelf>
-    where TSelf : IPublicJsonErrorExtension<TSelf>
+    where TSelf : class, IPublicJsonErrorExtension<TSelf>
 {
     static abstract string MemberName { get; }
 
@@ -80,7 +88,7 @@ public interface IPublicJsonErrorExtension<TSelf> : IJsonErrorExtension<TSelf>, 
         return new Dictionary<string, object?> { [TSelf.MemberName] = element };
     }
 
-    static bool IPublicErrorExtension<TSelf>.TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out TSelf? item)
+    static bool IErrorExtension<TSelf>.TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out TSelf? item)
     {
         item = default;
         if (!members.TryGetValue(TSelf.MemberName, out var value) || value is not JsonElement element)
