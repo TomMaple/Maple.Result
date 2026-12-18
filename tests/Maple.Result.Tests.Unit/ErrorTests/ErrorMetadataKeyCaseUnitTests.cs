@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+#if PENDING_393 // The tests of the members that the ErrorDetails and Metadata items bring back (#393).
 using System.Collections.Generic;
 using System.Linq;
 using Sut = Maple.Results.Error;
@@ -179,3 +180,4 @@ public class ErrorMetadataKeyCaseUnitTests
 
     #endregion
 }
+#endif

@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+#if PENDING_393 // The tests of the members that the ErrorDetails and Metadata items bring back (#393).
 using System;
 using System.Collections.Generic;
 
@@ -140,3 +141,4 @@ public class ErrorBuilderMetadataParamNameUnitTests
 
     #endregion
 }
+#endif

@@ -14,6 +14,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 
 namespace Maple.Results;
 
@@ -236,6 +237,33 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
         where T : class, IErrorExtension<T>
     {
         return TryFind(EntryCollection, RawMemberDictionary, out item);
+    }
+
+    /// <summary>
+    ///     Appends the entries to the <paramref name="builder" /> as <c>[ type name = written value, … ]</c> (<c>[]</c> when there is none).
+    /// </summary>
+    internal void AppendEntries(StringBuilder builder)
+    {
+        if (EntryCollection.Count == 0)
+        {
+            builder.Append("[]");
+            return;
+        }
+
+        builder.Append("[ ");
+
+        for (var i = 0; i < EntryCollection.Count; i++)
+        {
+            if (i > 0)
+                builder.Append(", ");
+
+            var entry = EntryCollection[i];
+            builder.Append(entry.TypeName)
+                .Append(" = ")
+                .Append(entry.Value);
+        }
+
+        builder.Append(" ]");
     }
 
     /// <summary>

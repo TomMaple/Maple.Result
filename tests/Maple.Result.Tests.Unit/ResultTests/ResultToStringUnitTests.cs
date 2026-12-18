@@ -15,7 +15,7 @@ public class ResultToStringUnitTests
     #region consts
 
     private const string ExpectedError = "Error { Category = NotFound, TypeUri = about:blank, Title = Missing, Detail = , "
-        + "DetailTemplated = , InstanceUri = , ErrorDetails = [], Metadata = {} }";
+        + "DetailTemplated = , InstanceUri = , Extensions = [], RawMembers = {} }";
 
     #endregion
 

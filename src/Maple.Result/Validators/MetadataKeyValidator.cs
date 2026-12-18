@@ -16,7 +16,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Maple.Results.Validators;
 
 /// <summary>
-///     Validates the keys of the <see cref="Error.Metadata" /> entries.
+///     Validates the keys of the metadata entries of an error.
 /// </summary>
 /// <remarks>
 ///     <para>

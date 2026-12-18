@@ -69,7 +69,7 @@ public class NoDiagnosticThenElseUnitTests
     [InlineData("Result<int> r = R().Then(() => 5);")]
     [InlineData("Result r = R().Then(() => GetError());")]
     [InlineData("Result<int> r = Failed().Else(e => 0);")]
-    [InlineData("Result<int> r = Failed().Else(e => e.WithMetadata(\"k\", 1));")]
+    [InlineData("Result<int> r = Failed().Else(e => e.ToBuilder().WithDetail(\"d\").Build());")]
     [InlineData("Result r = FailedR().Else(e => Audit(e));")]
     [InlineData("Result<int> r = Failed().Else(e => Interlocked.Increment(ref Failures));")]
     [InlineData("Task<Result<int>> r = Ok().IfSuccessAsync(async x => { await SaveAsync(); });")]

@@ -9,11 +9,9 @@
  */
 
 using Maple.Results.Helpers;
-using Maple.Results.Validators;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace Maple.Results;
@@ -23,7 +21,7 @@ namespace Maple.Results;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         Use it to assemble an error step by step (e.g., adding one <see cref="ErrorDetail" /> per invalid field in a loop) and call <see cref="Build" /> to
+///         Use it to assemble an error step by step (e.g., setting several extension items) and call <see cref="Build" /> to
 ///         obtain the <see cref="Error" />. Create it with the constructor, with one of the static methods named after the categories
 ///         (e.g., <see cref="Validation" />), or from an existing error with <see cref="Error.ToBuilder" />.
 ///     </para>
@@ -39,6 +37,8 @@ namespace Maple.Results;
 /// </remarks>
 public sealed class ErrorBuilder
 {
+    #region fields
+
     private ErrorCategory _category;
     private ErrorUri _typeUri;
     private string _title;
@@ -47,14 +47,12 @@ public sealed class ErrorBuilder
     private ErrorUri? _instanceUri;
 
     // Copy-on-write: the last immutable collection (shared with an Error built from or by this builder) is reused
-    // until the first change, which copies it into the pending, mutable collection.
-    private ReadOnlyCollection<ErrorDetail> _builtErrorDetails;
-    private List<ErrorDetail>? _pendingErrorDetails;
-    private ImmutableStringDictionary _builtMetadata;
-    private Dictionary<string, object?>? _pendingMetadata;
+    // until the first change, which copies its content into the pending, mutable collections.
     private ErrorExtensionCollection _builtExtensions;
     private List<ErrorExtensionEntry>? _pendingEntries;
     private Dictionary<string, object?>? _pendingRawMembers;
+
+    #endregion
 
     #region constructors
 
@@ -77,8 +75,6 @@ public sealed class ErrorBuilder
         _category = category;
         _typeUri = typeUri;
         _title = title;
-        _builtErrorDetails = Error.EmptyErrorDetails;
-        _builtMetadata = Error.EmptyMetadata;
         _builtExtensions = ErrorExtensionCollection.Empty;
     }
 
@@ -94,9 +90,6 @@ public sealed class ErrorBuilder
         _detail = error.Detail;
         _detailTemplated = error.DetailTemplated;
         _instanceUri = error.InstanceUri;
-
-        _builtErrorDetails = error.ErrorDetailsCollection;
-        _builtMetadata = error.MetadataDictionary;
         _builtExtensions = error.Extensions;
     }
 
@@ -259,9 +252,6 @@ public sealed class ErrorBuilder
     /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
     /// <remarks>
     ///     <para>
-    ///         To add an individual error occurrence (an <see cref="ErrorDetail" />), use <see cref="AddErrorDetail(ErrorDetail)" />.
-    ///     </para>
-    ///     <para>
     ///         An empty or whitespace-only text is rejected: pass <see langword="null" /> when there is no detail. The text is not trimmed. When
     ///         the text comes from data (e.g., <c>exception.Message</c> in a mapper of <see cref="Result.Try(Action, Func{Exception, Error})" />),
     ///         pass <see langword="null" /> or a fallback text when it can be empty: inside a mapper, the exception replaces the original one.
@@ -340,205 +330,6 @@ public sealed class ErrorBuilder
         }
 
         _instanceUri = instanceUri;
-
-        return this;
-    }
-
-    #endregion
-
-    #region error details
-
-    /// <summary>
-    ///     Appends an individual error occurrence to the <see cref="Error.ErrorDetails" />.
-    /// </summary>
-    /// <param name="errorDetail">The error occurrence to append.</param>
-    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="errorDetail" /> is <see langword="null" />.</exception>
-    public ErrorBuilder AddErrorDetail(ErrorDetail errorDetail)
-    {
-        ArgumentNullException.ThrowIfNull(errorDetail);
-
-        GetPendingErrorDetails().Add(errorDetail);
-
-        return this;
-    }
-
-    /// <summary>
-    ///     Appends an individual error occurrence to the <see cref="Error.ErrorDetails" />.
-    /// </summary>
-    /// <param name="propertyPointer">The JSON Pointer which identifies the invalid value in the input data.</param>
-    /// <param name="detail">The human-readable explanation specific to this individual error occurrence.</param>
-    /// <param name="detailTemplateId">
-    ///     The identifier of the message template; when <see langword="null" />, no <see cref="ErrorDetail.DetailTemplated" /> is set.
-    /// </param>
-    /// <param name="detailParameters">
-    ///     The optional parameters (names and values) that might be required to generate a localized message;
-    ///     they require <paramref name="detailTemplateId" />.
-    /// </param>
-    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
-    /// <remarks>
-    ///     For more details about JSON Pointers, see: <see href="https://datatracker.ietf.org/doc/html/rfc6901" />.
-    /// </remarks>
-    /// <exception cref="ArgumentNullException">
-    ///     If the <paramref name="detail" /> or a parameter name in <paramref name="detailParameters" /> is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="ArgumentException">
-    ///     If the <paramref name="propertyPointer" /> is not a JSON Pointer (e.g., <c>Email</c> or <c>Items[0].Name</c>), the
-    ///     <paramref name="detail" /> is empty or whitespace-only, the <paramref name="detailTemplateId" /> is empty, whitespace-only or starts
-    ///     or ends with white space, a parameter name is empty, starts or ends with white space, is repeated, or differs only in case from
-    ///     another parameter name, or <paramref name="detailParameters" /> are passed without a <paramref name="detailTemplateId" />.
-    /// </exception>
-    public ErrorBuilder AddErrorDetail(string? propertyPointer, string detail, string? detailTemplateId = null,
-        params ReadOnlySpan<(string Key, object? Value)> detailParameters)
-    {
-        // The constructor of ErrorDetail validates them too, but it names its own parameters (PropertyPointer, Detail) in the exception.
-        JsonPointerValidator.Validate(propertyPointer, nameof(propertyPointer));
-        ErrorDetail.ValidateDetail(detail, nameof(detail));
-
-        var detailTemplated = TemplatedMessage.CreateOptional(detailTemplateId, detailParameters, nameof(detailTemplateId), nameof(detailParameters));
-        var errorDetail = new ErrorDetail(propertyPointer, detail, detailTemplated);
-
-        return AddErrorDetail(errorDetail);
-    }
-
-    /// <summary>
-    ///     Removes all individual error occurrences from the <see cref="Error.ErrorDetails" />.
-    /// </summary>
-    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
-    public ErrorBuilder WithoutErrorDetails()
-    {
-        _builtErrorDetails = Error.EmptyErrorDetails;
-        _pendingErrorDetails = null;
-
-        return this;
-    }
-
-    #endregion
-
-    #region metadata
-
-    /// <summary>
-    ///     Adds the specified entry to the <see cref="Error.Metadata" />, or replaces its value if the key already exists.
-    /// </summary>
-    /// <param name="key">The key of the metadata entry.</param>
-    /// <param name="value">The value of the metadata entry; it may be <see langword="null" />.</param>
-    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
-    /// <remarks>
-    ///     Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., <c>retryAfter</c> next to
-    ///     <c>RetryAfter</c>) replaces the entry, and the spelling of the <paramref name="key" /> is stored.
-    /// </remarks>
-    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
-    /// <exception cref="ArgumentException">
-    ///     If the <paramref name="key" /> is empty, whitespace-only, starts or ends with white space, or matches (case-insensitively) a standard
-    ///     problem details member: <c>type</c>, <c>title</c>, <c>status</c>, <c>detail</c>, <c>instance</c>, <c>errors</c> or <c>detailTemplated</c>.
-    /// </exception>
-    public ErrorBuilder WithMetadata(string key, object? value)
-    {
-        MetadataKeyValidator.Validate(key, nameof(key));
-
-        var pending = GetPendingMetadata();
-        SetMetadata(pending, key, value);
-
-        return this;
-    }
-
-    /// <summary>
-    ///     Adds the specified entries to the <see cref="Error.Metadata" />; entries with existing keys are replaced and the other existing entries are kept.
-    /// </summary>
-    /// <param name="metadata">The metadata entries to add or replace; values may be <see langword="null" />.</param>
-    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
-    /// <remarks>
-    ///     All keys are validated before any entry is applied, so the builder is unchanged when this method throws.
-    ///     Keys are compared ignoring case: a key that differs only in case from an existing key or from an earlier key of the
-    ///     same call replaces the entry, and its spelling is stored.
-    /// </remarks>
-    /// <exception cref="ArgumentNullException">
-    ///     If the <paramref name="metadata" /> or any key is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="ArgumentException">
-    ///     If any key is empty, whitespace-only, starts or ends with white space, or matches (case-insensitively) a standard problem details member:
-    ///     <c>type</c>, <c>title</c>, <c>status</c>, <c>detail</c>, <c>instance</c>, <c>errors</c> or <c>detailTemplated</c>.
-    /// </exception>
-    [OverloadResolutionPriority(1)]
-    public ErrorBuilder WithMetadata(IEnumerable<KeyValuePair<string, object?>> metadata)
-    {
-        ArgumentNullException.ThrowIfNull(metadata);
-
-        var entries = metadata.ToArray();
-        foreach (var pair in entries)
-            MetadataKeyValidator.Validate(pair.Key, nameof(metadata));
-
-        if (entries.Length == 0)
-            return this;
-
-        var pending = GetPendingMetadata();
-        foreach (var pair in entries)
-            SetMetadata(pending, pair.Key, pair.Value);
-
-        return this;
-    }
-
-    /// <summary>
-    ///     Adds the specified entries, given as key-value tuples, to the <see cref="Error.Metadata" />;
-    ///     entries with existing keys are replaced and the other existing entries are kept.
-    /// </summary>
-    /// <param name="metadata">
-    ///     The metadata entries to add or replace, e.g., <c>WithMetadata(("limit", 100), ("remaining", 0))</c>; values may be <see langword="null" />.
-    /// </param>
-    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
-    /// <remarks>
-    ///     All keys are validated before any entry is applied, so the builder is unchanged when this method throws.
-    ///     A key repeated in the same call takes the last value. Keys are compared ignoring case:
-    ///     a key that differs only in case from an existing key or from an earlier key of the same call replaces the entry, and its spelling is stored.
-    /// </remarks>
-    /// <exception cref="ArgumentNullException">If any key is <see langword="null" />.</exception>
-    /// <exception cref="ArgumentException">
-    ///     If any key is empty, whitespace-only, starts or ends with white space, or matches (case-insensitively) a standard problem details member:
-    ///     <c>type</c>, <c>title</c>, <c>status</c>, <c>detail</c>, <c>instance</c>, <c>errors</c> or <c>detailTemplated</c>.
-    /// </exception>
-    public ErrorBuilder WithMetadata(params ReadOnlySpan<(string Key, object? Value)> metadata)
-    {
-        foreach (var (key, _) in metadata)
-            MetadataKeyValidator.Validate(key, nameof(metadata));
-
-        if (metadata.IsEmpty)
-            return this;
-
-        var pending = GetPendingMetadata();
-        foreach (var (key, value) in metadata)
-            SetMetadata(pending, key, value);
-
-        return this;
-    }
-
-    /// <summary>
-    ///     Removes the entry of the specified key from the <see cref="Error.Metadata" />.
-    /// </summary>
-    /// <param name="key">
-    ///     The key of the metadata entry to remove, compared ignoring case; an absent key is not an error, and neither is a key that cannot be
-    ///     stored (e.g., an empty one).
-    /// </param>
-    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
-    public ErrorBuilder WithoutMetadata(string key)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        IReadOnlyDictionary<string, object?> current = _pendingMetadata ?? (IReadOnlyDictionary<string, object?>)_builtMetadata;
-        if (current.ContainsKey(key))
-            GetPendingMetadata().Remove(key);
-
-        return this;
-    }
-
-    /// <summary>
-    ///     Removes all entries from the <see cref="Error.Metadata" />.
-    /// </summary>
-    /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
-    public ErrorBuilder WithoutMetadata()
-    {
-        _builtMetadata = Error.EmptyMetadata;
-        _pendingMetadata = null;
 
         return this;
     }
@@ -715,24 +506,6 @@ public sealed class ErrorBuilder
     {
         // The pending collections are wrapped, not copied: the builder drops its references to them right away, so the built error is the only
         // owner and nothing can change them. A later change on the builder copies the built collection again (copy-on-write).
-        if (_pendingErrorDetails is not null)
-        {
-            _builtErrorDetails = _pendingErrorDetails.Count == 0
-                ? Error.EmptyErrorDetails
-                : new ReadOnlyCollection<ErrorDetail>(_pendingErrorDetails);
-
-            _pendingErrorDetails = null;
-        }
-
-        if (_pendingMetadata is not null)
-        {
-            _builtMetadata = _pendingMetadata.Count == 0
-                ? Error.EmptyMetadata
-                : new ImmutableStringDictionary(_pendingMetadata);
-
-            _pendingMetadata = null;
-        }
-
         if (_pendingEntries is not null || _pendingRawMembers is not null)
         {
             _builtExtensions = BuildExtensions();
@@ -740,7 +513,7 @@ public sealed class ErrorBuilder
             _pendingRawMembers = null;
         }
 
-        return new Error(_category, _typeUri, _title, _detail, _detailTemplated, _instanceUri, _builtErrorDetails, _builtMetadata, _builtExtensions);
+        return new Error(_category, _typeUri, _title, _detail, _detailTemplated, _instanceUri, _builtExtensions);
     }
 
     #region helper methods
@@ -785,23 +558,6 @@ public sealed class ErrorBuilder
         return _pendingEntries;
     }
 
-    private List<ErrorDetail> GetPendingErrorDetails()
-    {
-        if (_pendingErrorDetails is null)
-        {
-            // Room for one more detail, so that adding a single detail to an existing error fills the list exactly.
-            _pendingErrorDetails = new List<ErrorDetail>(_builtErrorDetails.Count + 1);
-            _pendingErrorDetails.AddRange(_builtErrorDetails);
-        }
-
-        return _pendingErrorDetails;
-    }
-
-    private Dictionary<string, object?> GetPendingMetadata()
-    {
-        return _pendingMetadata ??= new Dictionary<string, object?>(_builtMetadata, ImmutableStringDictionary.KeyComparer);
-    }
-
     private Dictionary<string, object?> GetPendingRawMembers()
     {
         return _pendingRawMembers ??= new Dictionary<string, object?>(_builtExtensions.RawMemberDictionary, ImmutableStringDictionary.KeyComparer);
@@ -818,18 +574,6 @@ public sealed class ErrorBuilder
             pending.RemoveAt(index);
 
         pending.Add(entry);
-    }
-
-    /// <summary>
-    ///     Stores the entry with the spelling of the <paramref name="key" />, replacing an entry whose key differs only in case (#349).
-    /// </summary>
-    /// <remarks>
-    ///     The indexer of <see cref="Dictionary{TKey, TValue}" /> would keep the spelling of the stored key, so the entry is removed first.
-    /// </remarks>
-    private static void SetMetadata(Dictionary<string, object?> metadata, string key, object? value)
-    {
-        metadata.Remove(key);
-        metadata.Add(key, value);
     }
 
     private static void ValidateCategory(ErrorCategory category)

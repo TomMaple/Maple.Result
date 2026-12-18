@@ -131,6 +131,7 @@ public class TemplatedMessageUnitTests
         sut.Parameters.ContainsKey("MIN").ShouldBeTrue();
     }
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Parameters_MetadataOfAnError_IsSharedAndIgnoresTheCase()
     {
@@ -145,6 +146,7 @@ public class TemplatedMessageUnitTests
         sut.Parameters.ShouldBeSameAs(error.Metadata);
         sut.Parameters.ContainsKey("MIN").ShouldBeTrue();
     }
+#endif
 
     #endregion
 
@@ -245,6 +247,7 @@ public class TemplatedMessageUnitTests
         sut.Parameters.ShouldBeNull();
     }
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Ctor_EmptyMetadataOfAnError_BuildsNullParameters()
     {
@@ -257,6 +260,7 @@ public class TemplatedMessageUnitTests
         // Assert
         sut.Parameters.ShouldBeNull();
     }
+#endif
 
     [Fact]
     public void Ctor_RepeatedTupleName_ThrowsArgumentException()

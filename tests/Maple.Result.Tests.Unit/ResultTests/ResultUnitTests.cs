@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 using Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
 using System;
 using Sut = Maple.Results.Result;
@@ -30,15 +31,6 @@ public class ResultUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 1;
-        const string ExpectedErrorDetail1PropertyPointer = "#/property1";
-        const string ExpectedErrorDetail1Detail = "Property 1 test detail";
-        const string ExpectedErrorDetail1DetailTemplateId = "message-property-id";
-        const int ExpectedErrorDetail1DetailParametersCount = 2;
-        const string ExpectedErrorDetail1DetailParam1Key = "pk1";
-        const string ExpectedErrorDetail1DetailParam1Value = "pv1";
-        const string ExpectedErrorDetail1DetailParam2Key = "pk2";
-        const string ExpectedErrorDetail1DetailParam2Value = "pv2";
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -50,7 +42,7 @@ public class ResultUnitTests
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("message-id", ("key1", "value1"), ("key2", "value2")));
 
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
+        error = error.With(new LegacyMarker(100, 0));
 
         // Act
         Sut result = error;
@@ -70,18 +62,8 @@ public class ResultUnitTests
         result.Error.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         result.Error.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         result.Error.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        result.Error.ErrorDetails.ShouldNotBeNull();
-        result.Error.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
-        result.Error.ErrorDetails[0].PropertyPointer.ShouldBe(ExpectedErrorDetail1PropertyPointer);
-        result.Error.ErrorDetails[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
-        result.Error.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.Error.ErrorDetails[0].DetailTemplated!.TemplateId.ShouldBe(ExpectedErrorDetail1DetailTemplateId);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters.ShouldNotBeNull();
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Count.ShouldBe(ExpectedErrorDetail1DetailParametersCount);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Keys.ShouldContain(ExpectedErrorDetail1DetailParam1Key);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam1Key].ShouldBe(ExpectedErrorDetail1DetailParam1Value);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Keys.ShouldContain(ExpectedErrorDetail1DetailParam2Key);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam2Key].ShouldBe(ExpectedErrorDetail1DetailParam2Value);
+        result.Error.TryGet<LegacyMarker>(out var marker).ShouldBeTrue();
+        marker.ShouldBe(new LegacyMarker(100, 0));
         result.Error.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         result.Error.Title.ShouldBe(ExpectedTitle);
         result.Error.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -166,15 +148,6 @@ public class ResultUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 1;
-        const string ExpectedErrorDetail1PropertyPointer = "#/property1";
-        const string ExpectedErrorDetail1Detail = "Property 1 test detail";
-        const string ExpectedErrorDetail1DetailTemplateId = "message-property-id";
-        const int ExpectedErrorDetail1DetailParametersCount = 2;
-        const string ExpectedErrorDetail1DetailParam1Key = "pk1";
-        const string ExpectedErrorDetail1DetailParam1Value = "pv1";
-        const string ExpectedErrorDetail1DetailParam2Key = "pk2";
-        const string ExpectedErrorDetail1DetailParam2Value = "pv2";
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -186,7 +159,7 @@ public class ResultUnitTests
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("message-id", ("key1", "value1"), ("key2", "value2")));
 
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
+        error = error.With(new LegacyMarker(100, 0));
 
         // Act
         var result = Sut.FromError(error);
@@ -206,18 +179,8 @@ public class ResultUnitTests
         result.Error.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         result.Error.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         result.Error.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        result.Error.ErrorDetails.ShouldNotBeNull();
-        result.Error.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
-        result.Error.ErrorDetails[0].PropertyPointer.ShouldBe(ExpectedErrorDetail1PropertyPointer);
-        result.Error.ErrorDetails[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
-        result.Error.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.Error.ErrorDetails[0].DetailTemplated!.TemplateId.ShouldBe(ExpectedErrorDetail1DetailTemplateId);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters.ShouldNotBeNull();
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Count.ShouldBe(ExpectedErrorDetail1DetailParametersCount);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Keys.ShouldContain(ExpectedErrorDetail1DetailParam1Key);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam1Key].ShouldBe(ExpectedErrorDetail1DetailParam1Value);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Keys.ShouldContain(ExpectedErrorDetail1DetailParam2Key);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam2Key].ShouldBe(ExpectedErrorDetail1DetailParam2Value);
+        result.Error.TryGet<LegacyMarker>(out var marker).ShouldBeTrue();
+        marker.ShouldBe(new LegacyMarker(100, 0));
         result.Error.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         result.Error.Title.ShouldBe(ExpectedTitle);
         result.Error.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -258,7 +221,7 @@ public class ResultUnitTests
     public void Serialize_AllPropertiesAndMicrosoftSerializer_ReturnsSerializedValueWithAllProperties()
     {
         // Arrange
-        const string ExpectedText = """{"Error":{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"ErrorDetails":[{"PropertyPointer":"#/property1","Detail":"Property 1 test detail","DetailTemplated":{"TemplateId":"message-property-id","Parameters":{"pk1":"pv1","pk2":"pv2"}}}],"Metadata":{},"Extensions":[]},"IsSuccess":false,"IsError":true}""";
+        const string ExpectedText = """{"Error":{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]},"IsSuccess":false,"IsError":true}""";
 
         var error = Error.NotFound(
             ErrorUri.Tag("tag:test.com,2024:Test"),
@@ -266,8 +229,6 @@ public class ResultUnitTests
             "Test description.",
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("messageId", ("key1", "value1"), ("key2", "value2")));
-
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
 
         var sut = Sut.FromError(error);
 
@@ -282,7 +243,7 @@ public class ResultUnitTests
     public void Serialize_AllPropertiesAndNewtonsoftSerializer_ReturnsSerializedValueWithAllProperties()
     {
         // Arrange
-        const string ExpectedText = """{"Error":{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"ErrorDetails":[{"PropertyPointer":"#/property1","Detail":"Property 1 test detail","DetailTemplated":{"TemplateId":"message-property-id","Parameters":{"pk1":"pv1","pk2":"pv2"}}}],"Metadata":{},"Extensions":[]},"IsSuccess":false,"IsError":true}""";
+        const string ExpectedText = """{"Error":{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]},"IsSuccess":false,"IsError":true}""";
 
         var error = Error.NotFound(
             ErrorUri.Tag("tag:test.com,2024:Test"),
@@ -290,8 +251,6 @@ public class ResultUnitTests
             "Test description.",
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("messageId", ("key1", "value1"), ("key2", "value2")));
-
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
 
         var sut = Sut.FromError(error);
 
@@ -675,15 +634,6 @@ public class ResultUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 1;
-        const string ExpectedErrorDetail1PropertyPointer = "#/property1";
-        const string ExpectedErrorDetail1Detail = "Property 1 test detail";
-        const string ExpectedErrorDetail1DetailTemplateId = "message-property-id";
-        const int ExpectedErrorDetail1DetailParametersCount = 2;
-        const string ExpectedErrorDetail1DetailParam1Key = "pk1";
-        const string ExpectedErrorDetail1DetailParam1Value = "pv1";
-        const string ExpectedErrorDetail1DetailParam2Key = "pk2";
-        const string ExpectedErrorDetail1DetailParam2Value = "pv2";
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -695,7 +645,7 @@ public class ResultUnitTests
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("message-id", ("key1", "value1"), ("key2", "value2")));
 
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
+        error = error.With(new LegacyMarker(100, 0));
 
         // Act
         Result<TestClass> result = error;
@@ -715,18 +665,8 @@ public class ResultUnitTests
         result.Error.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         result.Error.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         result.Error.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        result.Error.ErrorDetails.ShouldNotBeNull();
-        result.Error.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
-        result.Error.ErrorDetails[0].PropertyPointer.ShouldBe(ExpectedErrorDetail1PropertyPointer);
-        result.Error.ErrorDetails[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
-        result.Error.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.Error.ErrorDetails[0].DetailTemplated!.TemplateId.ShouldBe(ExpectedErrorDetail1DetailTemplateId);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters.ShouldNotBeNull();
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Count.ShouldBe(ExpectedErrorDetail1DetailParametersCount);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Keys.ShouldContain(ExpectedErrorDetail1DetailParam1Key);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam1Key].ShouldBe(ExpectedErrorDetail1DetailParam1Value);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Keys.ShouldContain(ExpectedErrorDetail1DetailParam2Key);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam2Key].ShouldBe(ExpectedErrorDetail1DetailParam2Value);
+        result.Error.TryGet<LegacyMarker>(out var marker).ShouldBeTrue();
+        marker.ShouldBe(new LegacyMarker(100, 0));
         result.Error.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         result.Error.Title.ShouldBe(ExpectedTitle);
         result.Error.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -811,15 +751,6 @@ public class ResultUnitTests
         const string ExpectedDetailParam1Value = "value1";
         const string ExpectedDetailParam2Key = "key2";
         const string ExpectedDetailParam2Value = "value2";
-        const int ExpectedErrorDetailsCount = 1;
-        const string ExpectedErrorDetail1PropertyPointer = "#/property1";
-        const string ExpectedErrorDetail1Detail = "Property 1 test detail";
-        const string ExpectedErrorDetail1DetailTemplateId = "message-property-id";
-        const int ExpectedErrorDetail1DetailParametersCount = 2;
-        const string ExpectedErrorDetail1DetailParam1Key = "pk1";
-        const string ExpectedErrorDetail1DetailParam1Value = "pv1";
-        const string ExpectedErrorDetail1DetailParam2Key = "pk2";
-        const string ExpectedErrorDetail1DetailParam2Value = "pv2";
         const string ExpectedInstance = "http://test.com/instance/1013";
         const string ExpectedTitle = "Test title";
         const string ExpectedTypeUri = "tag:test.com,2024:Test";
@@ -831,7 +762,7 @@ public class ResultUnitTests
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("message-id", ("key1", "value1"), ("key2", "value2")));
 
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
+        error = error.With(new LegacyMarker(100, 0));
 
         // Act
         var result = Result<TestClass>.FromError(error);
@@ -851,18 +782,8 @@ public class ResultUnitTests
         result.Error.DetailTemplated.Parameters[ExpectedDetailParam1Key].ShouldBe(ExpectedDetailParam1Value);
         result.Error.DetailTemplated.Parameters.Keys.ShouldContain(ExpectedDetailParam2Key);
         result.Error.DetailTemplated.Parameters[ExpectedDetailParam2Key].ShouldBe(ExpectedDetailParam2Value);
-        result.Error.ErrorDetails.ShouldNotBeNull();
-        result.Error.ErrorDetails.Count.ShouldBe(ExpectedErrorDetailsCount);
-        result.Error.ErrorDetails[0].PropertyPointer.ShouldBe(ExpectedErrorDetail1PropertyPointer);
-        result.Error.ErrorDetails[0].Detail.ShouldBe(ExpectedErrorDetail1Detail);
-        result.Error.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.Error.ErrorDetails[0].DetailTemplated!.TemplateId.ShouldBe(ExpectedErrorDetail1DetailTemplateId);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters.ShouldNotBeNull();
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Count.ShouldBe(ExpectedErrorDetail1DetailParametersCount);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Keys.ShouldContain(ExpectedErrorDetail1DetailParam1Key);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam1Key].ShouldBe(ExpectedErrorDetail1DetailParam1Value);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters!.Keys.ShouldContain(ExpectedErrorDetail1DetailParam2Key);
-        result.Error.ErrorDetails[0].DetailTemplated!.Parameters![ExpectedErrorDetail1DetailParam2Key].ShouldBe(ExpectedErrorDetail1DetailParam2Value);
+        result.Error.TryGet<LegacyMarker>(out var marker).ShouldBeTrue();
+        marker.ShouldBe(new LegacyMarker(100, 0));
         result.Error.InstanceUri.ShouldBe(ErrorUri.Parse(ExpectedInstance));
         result.Error.Title.ShouldBe(ExpectedTitle);
         result.Error.TypeUri.ShouldBe(ErrorUri.Parse(ExpectedTypeUri));
@@ -960,8 +881,6 @@ public class ResultUnitTests
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("messageId", ("key1", "value1"), ("key2", "value2")));
 
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
-
         var sut = Result<TestClass>.FromError(error);
 
         // Act
@@ -982,8 +901,6 @@ public class ResultUnitTests
             "Test description.",
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("messageId", ("key1", "value1"), ("key2", "value2")));
-
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
 
         var sut = Result<TestClass>.FromError(error);
 
@@ -1009,8 +926,6 @@ public class ResultUnitTests
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("messageId", ("key1", "value1"), ("key2", "value2")));
 
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
-
         var sut = Result<int>.FromError(error);
 
         // Act
@@ -1031,8 +946,6 @@ public class ResultUnitTests
             "Test description.",
             ErrorUri.Locator("http://test.com/instance/1013"),
             new TemplatedMessage("messageId", ("key1", "value1"), ("key2", "value2")));
-
-        error = error.WithErrorDetail("#/property1", "Property 1 test detail", "message-property-id", ("pk1", "pv1"), ("pk2", "pv2"));
 
         var sut = Result<int>.FromError(error);
 

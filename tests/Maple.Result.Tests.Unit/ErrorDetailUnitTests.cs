@@ -27,6 +27,7 @@ public class ErrorDetailUnitTests
 
     #region ctor
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Equals_DetailWithTemplateIdOnlyVsDetailAddedToError_AreEqual()
     {
@@ -40,6 +41,7 @@ public class ErrorDetailUnitTests
         detail.Equals(added).ShouldBeTrue();
         detail.GetHashCode().ShouldBe(added.GetHashCode());
     }
+#endif
 
     [Fact]
     public void Ctor_AllMembers_SetsThem()

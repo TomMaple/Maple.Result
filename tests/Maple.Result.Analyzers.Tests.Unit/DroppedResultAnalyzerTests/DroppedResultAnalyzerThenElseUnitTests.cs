@@ -54,7 +54,7 @@ public class DroppedResultAnalyzerThenElseUnitTests
     [InlineData("_ = Ok().IfSuccess(x => Validate(x));")]
     [InlineData("_ = Ok().IfSuccess(x => GetError());")]
     [InlineData("_ = FailedR().IfError(e => Audit(e));")]
-    [InlineData("_ = Failed().IfError(e => e.WithMetadata(\"k\", 1));")]
+    [InlineData("_ = Failed().IfError(e => e.ToBuilder().WithDetail(\"d\").Build());")]
     [InlineData("_ = Task.FromResult(Ok()).IfSuccessAsync(x => ValidateAsync(x));")]
     [InlineData("_ = Failed().IfErrorAsync(async e => await FallbackAsync());")]
     public void Analyze_ThenOrElseCall_ReportsTheRule(string statements)

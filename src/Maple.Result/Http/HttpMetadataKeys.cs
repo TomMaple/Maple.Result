@@ -11,7 +11,7 @@
 namespace Maple.Results.Http;
 
 /// <summary>
-///     The <see cref="Error.Metadata" /> keys that the packages which write and read problem details (<i>RFC 9457</i>) treat in a special way.
+///     The metadata keys that the packages which write and read problem details (<i>RFC 9457</i>) treat in a special way.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -24,7 +24,7 @@ namespace Maple.Results.Http;
 ///         replace its own value, and a reader keeps the value of the body, as the trace of the request in the other service.
 ///     </para>
 ///     <para>
-///         The keys are not reserved: <see cref="Error.WithMetadata(string, object)" /> accepts them. The rules are described in
+///         The keys are not reserved. The rules are described in
 ///         <see href="https://github.com/TomMaple/Maple.Result/blob/main/docs/problem-details.md#http-metadata-keys" />.
 ///     </para>
 /// </remarks>
@@ -45,8 +45,7 @@ public static class HttpMetadataKeys
     /// </summary>
     /// <remarks>
     ///     A writer of problem details leaves it out by default, as the status code of the response being written is the <c>status</c> member
-    ///     (<see cref="ProblemDetailsMembers.Status" />), and a reader never reads it from a body. Read it with <see cref="Error.TryGetMetadata{T}" />
-    ///     and the type <see cref="int" />.
+    ///     (<see cref="ProblemDetailsMembers.Status" />), and a reader never reads it from a body.
     /// </remarks>
     public const string HttpStatusCode = "httpStatusCode";
 

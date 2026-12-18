@@ -34,8 +34,7 @@ public class ErrorBuilderUnitTests
         result.Detail.ShouldBeNull();
         result.DetailTemplated.ShouldBeNull();
         result.InstanceUri.ShouldBeNull();
-        result.ErrorDetails.ShouldBeEmpty();
-        result.Metadata.ShouldBeEmpty();
+        result.Extensions.ShouldBeEmpty();
     }
 
     [Fact]
@@ -190,6 +189,7 @@ public class ErrorBuilderUnitTests
         sut.WithDetailTemplated("message-id").ShouldBeSameAs(sut);
         sut.WithDetailTemplated((TemplatedMessage?)null).ShouldBeSameAs(sut);
         sut.WithInstanceUri(null).ShouldBeSameAs(sut);
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
         sut.AddErrorDetail(null, "Detail").ShouldBeSameAs(sut);
         sut.AddErrorDetail(new ErrorDetail(null, "Detail")).ShouldBeSameAs(sut);
         sut.WithoutErrorDetails().ShouldBeSameAs(sut);
@@ -197,6 +197,7 @@ public class ErrorBuilderUnitTests
         sut.WithMetadata([new KeyValuePair<string, object?>("other", 2)]).ShouldBeSameAs(sut);
         sut.WithoutMetadata("limit").ShouldBeSameAs(sut);
         sut.WithoutMetadata().ShouldBeSameAs(sut);
+#endif
     }
 
     [Fact]
@@ -388,6 +389,7 @@ public class ErrorBuilderUnitTests
 
     #region AddErrorDetail
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void AddErrorDetail_TemplateIdWithoutParameters_BuildsDetailWithNullParameters()
     {
@@ -552,11 +554,13 @@ public class ErrorBuilderUnitTests
         argumentException.ParamName.ShouldBe("propertyPointer");
         sut.Build().ErrorDetails.ShouldBeEmpty();
     }
+#endif
 
     #endregion
 
     #region WithoutErrorDetails
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void WithoutErrorDetails_BuiltAndPendingDetails_RemovesAllDetails()
     {
@@ -621,11 +625,13 @@ public class ErrorBuilderUnitTests
         result.ErrorDetails.ShouldBeEmpty();
         error.ErrorDetails.Count.ShouldBe(1);
     }
+#endif
 
     #endregion
 
     #region metadata
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void WithMetadata_NewAndRepeatedKeys_AddsAndReplacesValues()
     {
@@ -892,11 +898,13 @@ public class ErrorBuilderUnitTests
         result.Metadata.Count.ShouldBe(1);
         result.Metadata["policy"].ShouldBe("monthly");
     }
+#endif
 
     #endregion
 
     #region Build
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Fact]
     public void Build_LaterChangesToBuilder_DoNotAffectBuiltError()
     {
@@ -1009,6 +1017,7 @@ public class ErrorBuilderUnitTests
         result.ShouldBe(error);
         result.GetHashCode().ShouldBe(error.GetHashCode());
     }
+#endif
 
     #endregion
 
@@ -1113,6 +1122,7 @@ public class ErrorBuilderUnitTests
         argumentException.ParamName.ShouldBe("templateId");
     }
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -1230,6 +1240,7 @@ public class ErrorBuilderUnitTests
         exception.ShouldBeOfType<ArgumentException>();
         sut.Build().Metadata.Keys.ShouldBe(["limit"]);
     }
+#endif
 
     #endregion
 }

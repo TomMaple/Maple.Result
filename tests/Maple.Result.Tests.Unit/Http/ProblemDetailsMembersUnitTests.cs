@@ -41,6 +41,7 @@ public class ProblemDetailsMembersUnitTests
 
     #region reserved metadata keys
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     // Every top-level member of the format is a reserved metadata key, so that a metadata entry never collides with it.
     [Theory]
     [InlineData(ProblemDetailsMembers.Type)]
@@ -81,6 +82,7 @@ public class ProblemDetailsMembersUnitTests
         // Assert
         result.Metadata.ShouldContainKey(member);
     }
+#endif
 
     #endregion
 }

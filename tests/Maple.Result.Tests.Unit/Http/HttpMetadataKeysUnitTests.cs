@@ -31,6 +31,7 @@ public class HttpMetadataKeysUnitTests
 
     #region not reserved
 
+#if PENDING_393 // Waits for the ErrorDetails and Metadata items (#393).
     // The keys are not reserved: the HttpClient package sets them, and the rules are about writing and reading problem details.
     [Theory]
     [InlineData(HttpMetadataKeys.HttpRequestError)]
@@ -60,6 +61,7 @@ public class HttpMetadataKeysUnitTests
         // Assert
         result.Metadata.ShouldContainKey(key);
     }
+#endif
 
     #endregion
 }
