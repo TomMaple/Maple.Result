@@ -7,6 +7,9 @@ Usage:
 Prints one line per problem (`path:line: message`) and exits with 1 when there is any. The rules are those of
 docs/conventions.md, "Documentation":
 - Every public member of a public type of the library (src/Maple.Result) has a page; a member marked `[Obsolete]` has none.
+- A member of a C# 14 extension block (`extension(Error error) { … }`) is the static extension method that consumers
+  see: its page shows `public static Error WithoutErrorDetails(this Error error);`, with `static` and the receiver as
+  the first parameter. Only extension methods of a non-generic block are supported.
 - A type page links to the file (or files) of its type, with no line; its declaration is the one in the source,
   without `partial`.
 - Every other `Source:` link opens the line of the declaration that the page documents, and is labelled with the
@@ -57,6 +60,8 @@ VALUE_TYPES = {
     "Boolean", "Byte", "SByte", "Char", "Decimal", "Double", "Single", "Int32", "UInt32", "IntPtr", "UIntPtr",
     "Int64", "UInt64", "Int16", "UInt16", "ErrorUri", "ErrorCategory",
 }
+# The line that opens an extension block, e.g. `extension(Error error)`; its body starts at the next `{`.
+EXTENSION_BLOCK = re.compile(r"^\s*extension\s*\((.+)\)\s*\{?\s*$")
 MODIFIERS = {
     "public", "static", "sealed", "partial", "override", "virtual", "abstract", "readonly", "new", "async", "const",
 }
@@ -330,7 +335,44 @@ def read_source_declaration(lines, number):
     text = " ".join(collected)
     if "(" in text.split("{")[0].split("=>")[0]:
         text = re.split(r"\s=>\s|\s\{\s*$", text, maxsplit=1)[0]
+        receiver = extension_receiver(lines, number)
+        if receiver:
+            text = as_extension_method(text, receiver)
     return " ".join(attributes) + " " + text
+
+
+def extension_receiver(lines, number):
+    """The receiver parameter (e.g., `Error error`) of the extension block that encloses the 1-based line `number`;
+    None outside of an extension block. Braces in comments and in string literals are not counted."""
+    blocks, pending = [], None
+    for line in lines[:number - 1]:
+        code = re.sub(r'"(?:\\.|[^"\\])*"', '""', line.split("//")[0])
+        block = EXTENSION_BLOCK.match(code)
+        if block:
+            pending = block.group(1).strip()
+        for char in code:
+            if char == "{":
+                blocks.append(pending)
+                pending = None
+            elif char == "}" and blocks:
+                blocks.pop()
+    return next((receiver for receiver in reversed(blocks) if receiver), None)
+
+
+def as_extension_method(text, receiver):
+    """A method declared in an extension block, as the static extension method that consumers see."""
+    text = re.sub(r"^(\s*public)\s+(?!static\b)", r"\1 static ", text, count=1)
+    depth = 0
+    for index, char in enumerate(text):
+        if char == "<":
+            depth += 1
+        elif char == ">":
+            depth -= 1
+        elif char == "(" and depth == 0:
+            rest = text[index + 1:]
+            separator = "" if rest.lstrip().startswith(")") else ", "
+            return f"{text[:index + 1]}this {receiver}{separator}{rest}"
+    return text
 
 
 # ---------------------------------------------------------------------------------------------------------------------
