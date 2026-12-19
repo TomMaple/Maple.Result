@@ -13,7 +13,7 @@ Returns a copy of an [Error](../Error/Error.md) with an individual occurrence of
 
 
 ## WithErrorDetail(Error, ErrorDetail)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorDetailsExtensions.cs#L54" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L54" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Returns a copy of the error with an error detail added to its error details.
 
@@ -50,7 +50,7 @@ var error = Error.Validation(
 
 
 ## WithErrorDetail(Error, String, String, String, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorDetailsExtensions.cs#L82" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L82" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Returns a copy of the error with an error detail, created from its parts, added to its error details.
 

@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensionCollection.cs" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs" target="_blank">ErrorExtensionCollection.cs</a>
 
 The extension items of an [Error](../Error/Error.md): at most one item of a type, in the order in which they were added.
 

@@ -13,7 +13,7 @@ Determines whether a value is equal to the current [MetadataValue](MetadataValue
 
 
 ## Equals(MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.cs#L162" target="_blank">MetadataValue.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.cs#L162" target="_blank">MetadataValue.cs</a>
 
 Determines whether the value is equal to another one: of the same kind, with the same content.
 
@@ -39,7 +39,7 @@ The value to compare with the current one.
 
 
 ## Equals(Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.cs#L180" target="_blank">MetadataValue.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.cs#L180" target="_blank">MetadataValue.cs</a>
 
 Determines whether the specified object is a [MetadataValue](MetadataValue.md) that is equal to the current one.
 

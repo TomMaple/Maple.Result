@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorDetailsExtensions.cs#L37" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L37" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Gets the error details of the error: the occurrences of the error, e.g., one for each property that failed a validation.
 

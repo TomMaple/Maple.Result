@@ -15,7 +15,7 @@ Removes the internal metadata, or one of its values, from an [Error](../Error/Er
 
 
 ## WithoutInternalMetadata(Error)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/InternalMetadataExtensions.cs#L145" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L145" target="_blank">InternalMetadataExtensions.cs</a>
 
 Returns a copy of the error without internal metadata: without its [InternalMetadata](../InternalMetadata/InternalMetadata.md) item.
 
@@ -39,7 +39,7 @@ The `error` is `null`.
 
 
 ## WithoutInternalMetadata(Error, String)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/InternalMetadataExtensions.cs#L160" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L160" target="_blank">InternalMetadataExtensions.cs</a>
 
 Returns a copy of the error without the value of a key of its internal metadata.
 
@@ -66,7 +66,7 @@ The `error` or the `key` is `null`.
 
 
 ## WithoutInternalMetadata(ErrorBuilder)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/InternalMetadataExtensions.cs#L244" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L244" target="_blank">InternalMetadataExtensions.cs</a>
 
 Removes the internal metadata: the [InternalMetadata](../InternalMetadata/InternalMetadata.md) item.
 
@@ -90,7 +90,7 @@ The `builder` is `null`.
 
 
 ## WithoutInternalMetadata(ErrorBuilder, String)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/InternalMetadataExtensions.cs#L259" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L259" target="_blank">InternalMetadataExtensions.cs</a>
 
 Removes the value of a key of the internal metadata.
 

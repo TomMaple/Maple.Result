@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValueKind.cs" target="_blank">MetadataValueKind.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValueKind.cs" target="_blank">MetadataValueKind.cs</a>
 
 Specifies what a [MetadataValue](MetadataValue/MetadataValue.md) holds.
 

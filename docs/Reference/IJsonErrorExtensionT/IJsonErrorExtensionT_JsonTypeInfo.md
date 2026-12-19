@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/IJsonErrorExtension.cs#L48" target="_blank">IJsonErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IJsonErrorExtension.cs#L48" target="_blank">IJsonErrorExtension.cs</a>
 
 Gets the JSON type information of the item.
 

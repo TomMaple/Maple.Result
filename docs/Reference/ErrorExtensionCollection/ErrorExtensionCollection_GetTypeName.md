@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensionCollection.cs#L192" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L192" target="_blank">ErrorExtensionCollection.cs</a>
 
 Returns the name that identifies the item type `T` between .NET processes: the name of the type with its namespace.
 

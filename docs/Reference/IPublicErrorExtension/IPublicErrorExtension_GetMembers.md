@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/IPublicErrorExtension.cs#L38" target="_blank">IPublicErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IPublicErrorExtension.cs#L38" target="_blank">IPublicErrorExtension.cs</a>
 
 Returns the members that are written for the item, by their names.
 

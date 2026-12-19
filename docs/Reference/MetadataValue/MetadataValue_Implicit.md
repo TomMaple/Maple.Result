@@ -31,7 +31,7 @@ Defines the implicit conversions to a [MetadataValue](MetadataValue.md): from a 
 
 
 ## Implicit(Boolean to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L24" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L24" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `Boolean` to a value.
 
@@ -50,7 +50,7 @@ A value of the kind [MetadataValueKind.Boolean](../MetadataValueKind.md).
 
 
 ## Implicit(Byte to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L34" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L34" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `Byte` to a value.
 
@@ -69,7 +69,7 @@ A value of the kind [MetadataValueKind.Number](../MetadataValueKind.md).
 
 
 ## Implicit(Char to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L44" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L44" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `Char` to a value: a text of one character.
 
@@ -88,7 +88,7 @@ A value of the kind [MetadataValueKind.String](../MetadataValueKind.md).
 
 
 ## Implicit(DateOnly to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L54" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L54" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `DateOnly` to a value: a text in the ISO 8601 format, e.g., `2026-12-18`.
 
@@ -107,7 +107,7 @@ A value of the kind [MetadataValueKind.String](../MetadataValueKind.md).
 
 
 ## Implicit(DateTime to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L68" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L68" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `DateTime` to a value: a text in the ISO 8601 format, e.g., `2026-12-18T09:30:15Z`.
 
@@ -131,7 +131,7 @@ Prefer a `DateTimeOffset`, which names its offset, for a value that another serv
 
 
 ## Implicit(DateTimeOffset to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L81" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L81" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `DateTimeOffset` to a value: a text in the ISO 8601 format, with its offset, e.g., `2026-12-18T09:30:15+01:00`.
 
@@ -153,7 +153,7 @@ The fraction of a second is written without its trailing zeros.
 
 
 ## Implicit(Decimal to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L91" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L91" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `Decimal` to a value, with its trailing zeros (e.g., `12.50`).
 
@@ -175,7 +175,7 @@ The trailing zeros are part of the value: `1.0m` and `1.00m` are different value
 
 
 ## Implicit(Double to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L107" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L107" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `Double` to a value: the shortest number that is read back as the same `Double`.
 
@@ -197,7 +197,7 @@ A number that is not finite is held as the text `NaN`, `Infinity` or `-Infinity`
 
 
 ## Implicit(Guid to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L117" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L117" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `Guid` to a value: a text of 32 digits in five groups, e.g., `d2719b0e-4b1c-4f6e-9a57-0c7f3f1f2a10`.
 
@@ -216,7 +216,7 @@ A value of the kind [MetadataValueKind.String](../MetadataValueKind.md).
 
 
 ## Implicit(Int16 to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L127" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L127" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts an `Int16` to a value.
 
@@ -235,7 +235,7 @@ A value of the kind [MetadataValueKind.Number](../MetadataValueKind.md).
 
 
 ## Implicit(Int32 to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L137" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L137" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts an `Int32` to a value.
 
@@ -254,7 +254,7 @@ A value of the kind [MetadataValueKind.Number](../MetadataValueKind.md).
 
 
 ## Implicit(Int64 to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L147" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L147" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts an `Int64` to a value.
 
@@ -276,7 +276,7 @@ A number above 2<sup>53</sup> is written with all its digits. A client that read
 
 
 ## Implicit(SByte to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L157" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L157" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts an `SByte` to a value.
 
@@ -295,7 +295,7 @@ A value of the kind [MetadataValueKind.Number](../MetadataValueKind.md).
 
 
 ## Implicit(Single to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L173" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L173" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `Single` to a value: the shortest number that is read back as the same `Single`.
 
@@ -317,7 +317,7 @@ A number that is not finite is held as the text `NaN`, `Infinity` or `-Infinity`
 
 
 ## Implicit(String to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L183" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L183" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `String` to a value.
 
@@ -336,7 +336,7 @@ A value of the kind [MetadataValueKind.String](../MetadataValueKind.md), or [Nul
 
 
 ## Implicit(TimeOnly to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L196" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L196" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `TimeOnly` to a value: a text in the ISO 8601 format, e.g., `09:30:15`.
 
@@ -358,7 +358,7 @@ The fraction of a second is written without its trailing zeros.
 
 
 ## Implicit(TimeSpan to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L206" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L206" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `TimeSpan` to a value: a text in the constant format of .NET, e.g., `00:00:30` or `1.02:03:04.5000000`.
 
@@ -377,7 +377,7 @@ A value of the kind [MetadataValueKind.String](../MetadataValueKind.md).
 
 
 ## Implicit(UInt16 to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L216" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L216" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `UInt16` to a value.
 
@@ -396,7 +396,7 @@ A value of the kind [MetadataValueKind.Number](../MetadataValueKind.md).
 
 
 ## Implicit(UInt32 to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L226" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L226" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `UInt32` to a value.
 
@@ -415,7 +415,7 @@ A value of the kind [MetadataValueKind.Number](../MetadataValueKind.md).
 
 
 ## Implicit(UInt64 to MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs#L236" target="_blank">MetadataValue.Operators.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs#L236" target="_blank">MetadataValue.Operators.cs</a>
 
 Converts a `UInt64` to a value.
 

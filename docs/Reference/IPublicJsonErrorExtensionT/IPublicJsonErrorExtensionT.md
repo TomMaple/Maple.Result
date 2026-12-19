@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/IPublicJsonErrorExtension.cs" target="_blank">IPublicJsonErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IPublicJsonErrorExtension.cs" target="_blank">IPublicJsonErrorExtension.cs</a>
 
 An extension item of an [Error](../Error/Error.md) of the type `TSelf` that a response may carry as one member, whose value is the JSON of the item: the item names its type information and its member, and the interface writes and reads it.
 

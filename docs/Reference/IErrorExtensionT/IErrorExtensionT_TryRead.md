@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/IErrorExtension.cs#L76" target="_blank">IErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IErrorExtension.cs#L76" target="_blank">IErrorExtension.cs</a>
 
 Creates an item from the text that [Write()](../IErrorExtension/IErrorExtension_Write.md) returned.
 

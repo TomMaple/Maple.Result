@@ -2,9 +2,9 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.cs" target="_blank">MetadataValue.cs</a><br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Operators.cs" target="_blank">MetadataValue.Operators.cs</a><br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.Json.cs" target="_blank">MetadataValue.Json.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.cs" target="_blank">MetadataValue.cs</a><br>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Operators.cs" target="_blank">MetadataValue.Operators.cs</a><br>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.Json.cs" target="_blank">MetadataValue.Json.cs</a>
 
 
 A value of the [Metadata](../Metadata/Metadata.md) or the [InternalMetadata](../InternalMetadata/InternalMetadata.md) of an [Error](../Error/Error.md): nothing, a boolean, a number, a text, a list of values, or an object with named values.

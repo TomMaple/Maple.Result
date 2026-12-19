@@ -13,7 +13,7 @@ Adds an individual occurrence of the error to the error details of the error tha
 
 
 ## AddErrorDetail(ErrorBuilder, ErrorDetail)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorDetailsExtensions.cs#L120" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L120" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Adds an error detail to the error details.
 
@@ -40,7 +40,7 @@ The `builder` or the `errorDetail` is `null`.
 
 
 ## AddErrorDetail(ErrorBuilder, String, String, String, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorDetailsExtensions.cs#L150" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L150" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Adds an error detail, created from its parts, to the error details.
 

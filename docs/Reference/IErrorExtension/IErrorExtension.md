@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/IErrorExtension.cs" target="_blank">IErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IErrorExtension.cs" target="_blank">IErrorExtension.cs</a>
 
 An extension item of an [Error](../Error/Error.md): data of a type of its own that the error carries besides its category and the members of RFC 9457.
 

@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensionEntry.cs" target="_blank">ErrorExtensionEntry.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionEntry.cs" target="_blank">ErrorExtensionEntry.cs</a>
 
 An entry of an [ErrorExtensionCollection](../ErrorExtensionCollection/ErrorExtensionCollection.md): an extension item with the name of its type and its written value, or an unresolved entry, which has only the name and the value that were read.
 

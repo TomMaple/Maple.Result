@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorDetails.cs" target="_blank">ErrorDetails.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetails.cs" target="_blank">ErrorDetails.cs</a>
 
 
 The error details of an [Error](../Error/Error.md): the occurrences of the error, e.g., one for each property that failed a validation.

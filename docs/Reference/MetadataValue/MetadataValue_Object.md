@@ -13,7 +13,7 @@ Creates a [MetadataValue](MetadataValue.md) that holds an object: values by the 
 
 
 ## Object(IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.cs#L261" target="_blank">MetadataValue.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.cs#L261" target="_blank">MetadataValue.cs</a>
 
 Creates an object of the named values of a sequence.
 
@@ -41,7 +41,7 @@ The name of a member is `null`.
 
 
 ## Object(ReadOnlySpan&lt;(String, MetadataValue)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.cs#L236" target="_blank">MetadataValue.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.cs#L236" target="_blank">MetadataValue.cs</a>
 
 Creates an object of named values.
 

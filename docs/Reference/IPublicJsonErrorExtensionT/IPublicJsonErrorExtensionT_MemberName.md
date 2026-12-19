@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/IPublicJsonErrorExtension.cs#L51" target="_blank">IPublicJsonErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IPublicJsonErrorExtension.cs#L51" target="_blank">IPublicJsonErrorExtension.cs</a>
 
 Gets the name of the member that is written for the item, e.g., `quota`.
 

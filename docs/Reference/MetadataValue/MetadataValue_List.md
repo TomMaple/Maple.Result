@@ -13,7 +13,7 @@ Creates a [MetadataValue](MetadataValue.md) that holds a list of values.
 
 
 ## List(IEnumerable&lt;MetadataValue&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.cs#L218" target="_blank">MetadataValue.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.cs#L218" target="_blank">MetadataValue.cs</a>
 
 Creates a list of the values of a sequence.
 
@@ -43,7 +43,7 @@ var supported = MetadataValue.List(currencies.Select(currency => (MetadataValue)
 
 
 ## List(ReadOnlySpan&lt;MetadataValue&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/MetadataValue.cs#L205" target="_blank">MetadataValue.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataValue.cs#L205" target="_blank">MetadataValue.cs</a>
 
 Creates a list of values.
 
