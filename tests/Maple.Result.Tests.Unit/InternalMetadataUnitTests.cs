@@ -213,6 +213,7 @@ public class InternalMetadataUnitTests
     [Theory]
     [InlineData(null)]
     [InlineData("")]
+    [InlineData(" \t\r\n")]
     [InlineData("{")]
     [InlineData("[1]")]
     [InlineData("\"text\"")]

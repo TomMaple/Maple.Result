@@ -42,7 +42,8 @@ internal static class JsonExtensionHelper
     internal static T? Read<T>(string? json, JsonTypeInfo<T> typeInfo)
         where T : class
     {
-        if (json is null)
+        // A text of white space only is never JSON: it is answered here, so that no exception is thrown and caught for it.
+        if (string.IsNullOrWhiteSpace(json))
             return null;
 
         try

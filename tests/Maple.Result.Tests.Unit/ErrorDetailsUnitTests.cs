@@ -168,6 +168,7 @@ public class ErrorDetailsUnitTests
     [Theory]
     [InlineData(null)]
     [InlineData("")]
+    [InlineData(" \t\r\n")]
     [InlineData("{}")]
     [InlineData("[")]
     [InlineData("[1]")]

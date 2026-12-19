@@ -50,6 +50,7 @@ public class IJsonErrorExtensionUnitTests
     [Theory]
     [InlineData(null)]
     [InlineData("")]
+    [InlineData(" \t\r\n")]
     [InlineData("null")]
     [InlineData("{\"Text\":")]
     [InlineData("[1,2]")]
