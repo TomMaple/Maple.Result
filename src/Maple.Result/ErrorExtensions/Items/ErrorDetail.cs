@@ -8,13 +8,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Helpers;
 using Maple.Results.Validators;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using System.Text;
 
 namespace Maple.Results;
 
@@ -120,40 +118,7 @@ public sealed record ErrorDetail(string? PropertyPointer, string Detail, Templat
     /// </exception>
     public static string Pointer(params ReadOnlySpan<object> segments)
     {
-        var builder = new StringBuilder();
-
-        foreach (var segment in segments)
-        {
-            builder.Append('/');
-
-            switch (segment)
-            {
-                case null:
-                    throw new ArgumentNullException(nameof(segments), "A segment of a JSON Pointer must not be null.");
-                case string name:
-                    var escapedName = name
-                        .Replace("~", "~0", StringComparison.Ordinal)
-                        .Replace("/", "~1", StringComparison.Ordinal);
-                    builder.Append(escapedName);
-                    break;
-                case sbyte or byte or short or ushort or int or uint or long or ulong or nint or nuint:
-                    var index = FormatIndex(segment, nameof(segments));
-                    builder.Append(index);
-                    break;
-                default:
-                    // A collection passed as one segment, e.g., a List<int> of indexes, which no overload takes.
-                    var spreadHint = segment is IEnumerable
-                        ? " To pass the elements of a collection as segments, spread it into a collection expression, e.g., [.. segments] or "
-                          + "[\"items\", .. segments]."
-                        : "";
-
-                    throw new ArgumentException(
-                        $"A segment of a JSON Pointer must be a string or an integer (e.g., an int or a long), not ‘{segment.GetType()}’.{spreadHint}",
-                        nameof(segments));
-            }
-        }
-
-        return builder.ToString();
+        return JsonPointerBuilder.Build(segments, nameof(segments));
     }
 
     /// <summary>
@@ -182,7 +147,7 @@ public sealed record ErrorDetail(string? PropertyPointer, string Detail, Templat
 
         ReadOnlySpan<object> copy = [.. segments];
 
-        return Pointer(copy);
+        return JsonPointerBuilder.Build(copy, nameof(segments));
     }
 
     internal static string ValidateDetail(string detail, string parameterName)
@@ -194,30 +159,4 @@ public sealed record ErrorDetail(string? PropertyPointer, string Detail, Templat
 
         return detail;
     }
-
-    #region helper methods
-
-    /// <summary>
-    ///     Writes an index of a built-in integer type in decimal, with the invariant culture.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">If the index is negative.</exception>
-    private static string FormatIndex(object index, string parameterName)
-    {
-        var isNegative = index switch
-        {
-            sbyte value => value < 0,
-            short value => value < 0,
-            int value => value < 0,
-            long value => value < 0,
-            nint value => value < 0,
-            _ => false
-        };
-
-        if (isNegative)
-            throw new ArgumentOutOfRangeException(parameterName, index, "The index in a JSON Pointer must not be negative.");
-
-        return ((IFormattable)index).ToString(null, CultureInfo.InvariantCulture);
-    }
-
-    #endregion
 }
