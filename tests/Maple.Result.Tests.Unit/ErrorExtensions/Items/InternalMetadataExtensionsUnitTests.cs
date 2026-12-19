@@ -12,7 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Maple.Results.Tests.Unit;
+namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 
 public class InternalMetadataExtensionsUnitTests
 {

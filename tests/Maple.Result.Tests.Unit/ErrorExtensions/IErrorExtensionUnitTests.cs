@@ -11,7 +11,7 @@
 using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 using System.Collections.Generic;
 
-namespace Maple.Results.Tests.Unit;
+namespace Maple.Results.Tests.Unit.ErrorExtensions;
 
 public class IErrorExtensionUnitTests
 {

@@ -11,11 +11,11 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using Sut = Maple.Results.Metadata;
+using Sut = Maple.Results.InternalMetadata;
 
-namespace Maple.Results.Tests.Unit;
+namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 
-public class MetadataUnitTests
+public class InternalMetadataUnitTests
 {
     #region Empty
 
@@ -240,92 +240,32 @@ public class MetadataUnitTests
 
     #endregion
 
-    #region GetMembers
+    #region visibility
 
     [Fact]
-    public void GetMembers_Values_ReturnsThemAsPlainValues()
-    {
-        // Arrange
-        var sut = Sut.Empty.With("limit", 100).With("unit", "reports").With("tags", MetadataValue.List("a", "b"));
-
-        // Act
-        var result = sut.GetMembers();
-
-        // Assert
-        result.Count.ShouldBe(3);
-        result["limit"].ShouldBe(100L);
-        result["UNIT"].ShouldBe("reports");
-        result["tags"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!.ShouldBe(["a", "b"]);
-    }
-
-    [Fact]
-    public void GetMembers_Always_IsWrittenByAnyResponseWriter()
+    public void Item_Always_IsNotWrittenByAResponseWriter()
     {
         // Act
         IErrorExtension sut = Sut.Empty;
 
         // Assert
-        sut.ShouldBeAssignableTo<IPublicErrorExtension>();
-    }
-
-    #endregion
-
-    #region TryReadMembers
-
-    [Fact]
-    public void TryReadMembers_PlainValuesAndJsonElements_ReadsThem()
-    {
-        // Arrange
-        using var document = JsonDocument.Parse("""{"n":[1,2]}""");
-        var members = new Dictionary<string, object?> { ["limit"] = 100L, ["unit"] = "reports", ["json"] = document.RootElement, ["none"] = null };
-
-        // Act
-        var result = Sut.TryReadMembers(members, out var sut);
-
-        // Assert
-        result.ShouldBeTrue();
-        sut!.Values.Count.ShouldBe(4);
-        sut.Values["limit"].ShouldBe((MetadataValue)100);
-        sut.Values["json"].ShouldBe(MetadataValue.Object(("n", MetadataValue.List(1, 2))));
-        sut.Values["none"].ShouldBe(MetadataValue.Null);
+        sut.ShouldNotBeAssignableTo<IPublicErrorExtension>();
     }
 
     [Fact]
-    public void TryReadMembers_MemberOfATypeThatAValueCannotHold_LeavesItOut()
+    public void TryGet_ErrorWithRawMembersOnly_DoesNotReadThemAsInternalMetadata()
     {
         // Arrange
-        var members = new Dictionary<string, object?> { ["limit"] = 100, ["version"] = new Version(1, 0) };
+        var error = ErrorBuilder.NotFound(ErrorUri.None, "Missing")
+            .SetRawMember("limit", 100)
+            .Build();
 
         // Act
-        var result = Sut.TryReadMembers(members, out var sut);
-
-        // Assert
-        result.ShouldBeTrue();
-        sut!.Values.ShouldHaveSingleItem().Key.ShouldBe("limit");
-    }
-
-    [Fact]
-    public void TryReadMembers_NoMemberThatAValueCanHold_ReturnsFalse()
-    {
-        // Arrange
-        var members = new Dictionary<string, object?> { ["version"] = new Version(1, 0) };
-
-        // Act
-        var result = Sut.TryReadMembers(members, out var sut);
+        var result = error.TryGet<Sut>(out var sut);
 
         // Assert
         result.ShouldBeFalse();
         sut.ShouldBeNull();
-    }
-
-    [Fact]
-    public void TryReadMembers_Null_ThrowsArgumentNullException()
-    {
-        // Act
-        var exception = Record.Exception(() => Sut.TryReadMembers(null!, out _));
-
-        // Assert
-        exception.ShouldBeOfType<ArgumentNullException>().ParamName.ShouldBe("members");
     }
 
     #endregion

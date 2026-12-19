@@ -13,7 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace Maple.Results.Tests.Unit;
+namespace Maple.Results.Tests.Unit.ErrorExtensions;
 
 public class IPublicJsonErrorExtensionUnitTests
 {

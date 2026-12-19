@@ -13,7 +13,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using Sut = Maple.Results.ErrorDetails;
 
-namespace Maple.Results.Tests.Unit;
+namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 
 public class ErrorDetailsUnitTests
 {

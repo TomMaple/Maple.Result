@@ -16,7 +16,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json;
 
-namespace Maple.Results.Tests.Unit;
+namespace Maple.Results.Tests.Unit.ErrorExtensions;
 
 public class ErrorExtensionCollectionUnitTests
 {
@@ -335,7 +335,7 @@ public class ErrorExtensionCollectionUnitTests
         var result = ErrorExtensionCollection.GetTypeName<NestedMarker>();
 
         // Assert
-        result.ShouldBe("Maple.Results.Tests.Unit.ErrorExtensionCollectionUnitTests+NestedMarker");
+        result.ShouldBe("Maple.Results.Tests.Unit.ErrorExtensions.ErrorExtensionCollectionUnitTests+NestedMarker");
     }
 
     [Fact]
