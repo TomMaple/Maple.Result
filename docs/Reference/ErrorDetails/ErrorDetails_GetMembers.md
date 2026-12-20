@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetails.cs#L73" target="_blank">ErrorDetails.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetails.cs#L81" target="_blank">ErrorDetails.cs</a>
 
 Returns the error details as the member `errors` of a response ([ProblemDetailsMembers.Errors](../Http/ProblemDetailsMembers.md)).
 
