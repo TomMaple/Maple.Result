@@ -74,12 +74,19 @@ See more: [ErrorCategory](../Reference/ErrorCategory.md)
 | `Detail` | `string` | The human-readable explanation specific to this occurrence of the problem. | No | Special character `/` is not allowed in the email address. |
 | `DetailTemplated` | `TemplatedMessage` | A structure to generate a localized detail message. | No | `{ "templateId": "errors.signup.email.specialcharacters", "params": { "invalidCharacter": "/" }}` |
 | `InstanceUri` | `ErrorUri?` | A *URI* that identifies the specific occurrence of the problem. | No | `https://api.example.com/errors/8783927589734857/details` |
-| `GetErrorDetails()` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details. | No | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
-| `GetMetadata()` | `IReadOnlyDictionary<string, object?>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*). | No | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
-
-The error details and the metadata are *extension items* of the error ([Extensions](../Reference/Error/Error_Extensions.md)), read with a method: an error holds any number of such items, each of a type of its own, and a package or an application can add its own types.
 
 See more: [Error](../Reference/Error/Error.md)
+
+### Extension items
+The error details and the metadata are not properties: they are *extension items* of the error ([Extensions](../Reference/Error/Error_Extensions.md)), and each is read with a method. An error holds any number of such items, each of a type of its own, and a package or an application can add its own types.
+
+| Method | Returns | Description | Example |
+| ------ | ------- | ----------- | ------- |
+| `GetErrorDetails()` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details; empty if the error has none. | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
+| `GetMetadata()` | `IReadOnlyDictionary<string, object?>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*); empty if the error has none. | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
+| `GetInternalMetadata()` | `IReadOnlyDictionary<string, object?>` | Values that stay inside the service: no response carries them. Empty if the error has none. | `{ "upstreamStatus": 502 }` |
+
+See more: [Error details](#error-details-validation-errors), [Metadata](#metadata)
 
 ## Type URI
 It is the URI that identifies the type of the problem. Every error of this library has one: each factory method takes it. RFC 9457 (section 3.1.1) does not require the `type` member, and reads a missing one as `about:blank`. It can be:
