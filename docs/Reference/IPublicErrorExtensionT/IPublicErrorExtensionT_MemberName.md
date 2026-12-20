@@ -7,7 +7,7 @@ Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Re
 Gets the name that the items of the type suggest for their value, e.g., `quota`.
 
 ```csharp
-public new static abstract string MemberName { get; }
+public static new abstract string MemberName { get; }
 ```
 
 ### Property Value
