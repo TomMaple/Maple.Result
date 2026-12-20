@@ -261,7 +261,8 @@ internal readonly partial struct MetadataValue
         var source = isWrapper
             ? wrapped
             : element;
-        var members = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var count = source.GetPropertyCount();
+        var members = new Dictionary<string, object?>(count, StringComparer.Ordinal);
 
         foreach (var property in source.EnumerateObject())
         {

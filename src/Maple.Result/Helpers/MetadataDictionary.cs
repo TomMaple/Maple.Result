@@ -190,7 +190,8 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
         if (value is not JsonElement { ValueKind: JsonValueKind.Object } element)
             return false;
 
-        var properties = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var count = element.GetPropertyCount();
+        var properties = new Dictionary<string, object?>(count, StringComparer.Ordinal);
 
         foreach (var property in element.EnumerateObject())
             properties[property.Name] = property.Value;

@@ -1019,6 +1019,34 @@ public class MetadataValueUnitTests
     }
 
     [Fact]
+    public void TryFromObject_MembersOfACollectionWithACount_ConvertsEveryMember()
+    {
+        // Arrange
+        var members = new MemberList { new("a", 1), new("b", 2), new("c", 3), new("d", 4), new("e", 5) };
+
+        // Act
+        var result = Sut.TryFromObject(members, out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut.ToJson().ShouldBe("""{"a":1,"b":2,"c":3,"d":4,"e":5}""");
+    }
+
+    [Fact]
+    public void TryFromObject_MembersOfASequenceWithoutACount_ConvertsEveryMember()
+    {
+        // Arrange
+        var members = EnumerateMembers("a", "b", "c", "d", "e");
+
+        // Act
+        var result = Sut.TryFromObject(members, out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut.ToJson().ShouldBe("""{"a":1,"b":2,"c":3,"d":4,"e":5}""");
+    }
+
+    [Fact]
     public void TryFromObject_DictionaryWithAKeyThatIsNotAText_ReturnsFalse()
     {
         // Arrange
@@ -1419,6 +1447,13 @@ public class MetadataValueUnitTests
     #endregion
 
     #region helper methods
+
+    // Members as a sequence that exposes no count: each name with its position, from 1.
+    private static IEnumerable<KeyValuePair<string, object?>> EnumerateMembers(params string[] names)
+    {
+        for (var index = 0; index < names.Length; index++)
+            yield return new KeyValuePair<string, object?>(names[index], index + 1);
+    }
 
     private static Sut List(params Sut[] items)
     {

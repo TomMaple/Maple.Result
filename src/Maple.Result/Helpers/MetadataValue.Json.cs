@@ -245,7 +245,8 @@ internal readonly partial struct MetadataValue
         if (depth > MaxDepth)
             return null;
 
-        var members = new Dictionary<string, MetadataValue>(StringComparer.Ordinal);
+        var count = element.GetPropertyCount();
+        var members = new Dictionary<string, MetadataValue>(count, StringComparer.Ordinal);
 
         foreach (var property in element.EnumerateObject())
         {
@@ -287,7 +288,11 @@ internal readonly partial struct MetadataValue
         if (depth > MaxDepth)
             return null;
 
-        var converted = new Dictionary<string, MetadataValue>(StringComparer.Ordinal);
+        // A source that exposes its count gives the capacity; for any other one (e.g., a lazy sequence), the dictionary grows.
+        var count = members is IReadOnlyCollection<KeyValuePair<string, object?>> collection
+            ? collection.Count
+            : 0;
+        var converted = new Dictionary<string, MetadataValue>(count, StringComparer.Ordinal);
 
         foreach (var (name, member) in members)
         {
@@ -334,9 +339,10 @@ internal readonly partial struct MetadataValue
 
     private ReadOnlyDictionary<string, object?> ToPlainMembers()
     {
-        var plain = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var members = Members;
+        var plain = new Dictionary<string, object?>(members.Count, StringComparer.Ordinal);
 
-        foreach (var (name, value) in Members)
+        foreach (var (name, value) in members)
             plain[name] = value.ToPlainValue();
 
         return new ReadOnlyDictionary<string, object?>(plain);
