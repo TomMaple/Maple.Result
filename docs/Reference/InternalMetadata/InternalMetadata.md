@@ -42,6 +42,8 @@ A value is stored as it is given, whatever its type: the item neither copies nor
 
 These types are written, to the text of the item ([Write()](InternalMetadata_Write.md)): `null`, a `String`, a `Boolean`, a `Char`, the numeric types, `DateTimeOffset`, `DateTime`, `DateOnly`, `TimeOnly`, `TimeSpan`, `Guid`, a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement), and a list or a dictionary with text keys of such values (any `IEnumerable` or `IDictionary`, e.g., an array or a `Dictionary<String, Int32>`, which is enumerated when the item is written). A value of another type (e.g., an enum, or an object of a type of the application) stays in the process: it is left out when the item is written, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels. Nothing throws.
 
+The text of the item has the type of each value, so another .NET process reads a value as the type that it had (an `Int32` as an `Int32`), a list as a read-only list and a dictionary as a read-only dictionary; see [Write()](InternalMetadata_Write.md).
+
 ### Equality
 Two items are equal when they have equal values under the same keys, in the same spelling and in any order. Values are compared with `Object.Equals`, so the `Int32` `100` is not equal to the `Int64` `100`. Collections are compared by their content: lists (any `ICollection`, e.g., an array or a `List<T>`) by their count and then element by element in their order, and dictionaries (any `IDictionary`) by their count and then by the value of each key. A sequence that cannot tell its count is not enumerated: it is compared with `Object.Equals`.
 

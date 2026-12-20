@@ -37,7 +37,7 @@ The `error` or the `key` is `null`.
 ## Remarks
 A value that is a `T` is returned as it is: an object of a type of the application as that type, and any value as an `Object` or as an interface that it implements.
 
-A value of another type is read as it would be after the error was written and read by another process, so the code that reads a value does not depend on where the error came from:
+A value of another type is converted, so the code that reads a value does not depend on where the error came from:
 
 * a number as any numeric type that holds it without a loss, e.g., the `Int32` `100` as an `Int64` or a `Decimal`, but `2.5` not as an `Int32`;
 * a text as the type whose invariant format it has: a `Char`, a `DateTimeOffset`, a `DateTime`, a `DateOnly`, a `TimeOnly`, a `TimeSpan` or a `Guid`; and a value of one of these types as its text (a `String`);

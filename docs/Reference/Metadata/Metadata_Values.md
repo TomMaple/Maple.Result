@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L80" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L85" target="_blank">Metadata.cs</a>
 
 Gets the values by their keys, as they were given.
 
@@ -18,7 +18,7 @@ The values of the item, each as the object that was added. A key is found whatev
 ## Remarks
 `error.GetMetadata()` ([MetadataExtensions.GetMetadata](../MetadataExtensions/MetadataExtensions_GetMetadata.md)) returns this dictionary for the item of an error, and an empty one for an error without the item.
 
-The values of an item that was read from a text or from a response are plain values, see [TryRead(String, Metadata)](Metadata_TryRead.md). To read a value as a type, whatever the item was created from, use [TryGetMetadata](../MetadataExtensions/MetadataExtensions_TryGetMetadata.md).
+The values of an item that was read from its text have the types that they were written with, see [TryRead(String, Metadata)](Metadata_TryRead.md); those of an item that was read from a response are plain values, see [TryReadMembers](Metadata_TryReadMembers.md). To read a value as a type, whatever the item was created from, use [TryGetMetadata](../MetadataExtensions/MetadataExtensions_TryGetMetadata.md).
 
 ## See Also
 * [Metadata](Metadata.md)
