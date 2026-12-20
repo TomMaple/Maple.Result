@@ -132,25 +132,20 @@ internal static class MetadataValueComparer
 
         var rightElements = right.GetEnumerator();
 
-        try
-        {
-            foreach (var leftElement in left)
-            {
-                // The collections have the same count, so the other one has an element too, unless it was changed meanwhile.
-                var isSame = rightElements.MoveNext()
-                    && Equal(leftElement, rightElements.Current, depth);
+        // An enumerator of a collection that is not generic may or may not have something to dispose.
+        using var disposable = rightElements as IDisposable;
 
-                if (!isSame)
-                    return false;
-            }
-
-            return true;
-        }
-        finally
+        foreach (var leftElement in left)
         {
-            var disposable = rightElements as IDisposable;
-            disposable?.Dispose();
+            // The collections have the same count, so the other one has an element too, unless it was changed meanwhile.
+            var isSame = rightElements.MoveNext()
+                && Equal(leftElement, rightElements.Current, depth);
+
+            if (!isSame)
+                return false;
         }
+
+        return true;
     }
 
     private static bool HaveSameEntries(IDictionary left, IDictionary right, int depth)
