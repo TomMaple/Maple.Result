@@ -8,12 +8,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-namespace Maple.Results;
+namespace Maple.Results.Helpers;
 
 /// <summary>
 ///     What a <see cref="MetadataValue" /> holds.
 /// </summary>
-public enum MetadataValueKind
+internal enum MetadataValueKind
 {
     /// <summary>
     ///     No value: the value of JSON <c>null</c>, and the default of a <see cref="MetadataValue" />.

@@ -13,14 +13,20 @@ namespace Maple.Results.Helpers;
 /// <summary>
 ///     An extension item that holds metadata: values by their keys (<see cref="Metadata" /> and <see cref="InternalMetadata" />).
 /// </summary>
-internal interface IMetadataItem<TSelf>
-    where TSelf : IMetadataItem<TSelf>
+internal interface IMetadataItem
 {
     /// <summary>
     ///     The values of the item.
     /// </summary>
     MetadataDictionary Dictionary { get; }
+}
 
+/// <summary>
+///     A metadata item that the shared code of the two items creates (<see cref="MetadataItemHelper" />).
+/// </summary>
+internal interface IMetadataItem<TSelf> : IMetadataItem
+    where TSelf : IMetadataItem<TSelf>
+{
     /// <summary>
     ///     Creates an item that holds the <paramref name="values" />, which it does not copy.
     /// </summary>

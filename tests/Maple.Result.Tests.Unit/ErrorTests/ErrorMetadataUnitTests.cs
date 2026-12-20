@@ -34,7 +34,7 @@ public class ErrorMetadataUnitTests
     public void Metadata_SequenceSourceChangedLater_IsNotAffected()
     {
         // Arrange
-        var source = new Dictionary<string, MetadataValue> { ["limit"] = 100 };
+        var source = new Dictionary<string, object?> { ["limit"] = 100 };
 
         // Act
         var sut = CreateError().WithMetadata(source);
@@ -81,8 +81,8 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata("limit", 100);
 
         // Act & Assert
-        sut.GetMetadata().ShouldNotBeAssignableTo<Dictionary<string, MetadataValue>>();
-        var dictionary = sut.GetMetadata().ShouldBeAssignableTo<IDictionary<string, MetadataValue>>();
+        sut.GetMetadata().ShouldNotBeAssignableTo<Dictionary<string, object?>>();
+        var dictionary = sut.GetMetadata().ShouldBeAssignableTo<IDictionary<string, object?>>();
         dictionary.ShouldNotBeNull();
         dictionary.IsReadOnly.ShouldBeTrue();
         Should.Throw<NotSupportedException>(() => dictionary["limit"] = 200);
@@ -90,7 +90,7 @@ public class ErrorMetadataUnitTests
     }
 
     // An extension item is written by the converter packages (Maple.Result.Serialization.SystemTextJson and NewtonsoftJson). A serializer
-    // without them sees an item only through its interface or its properties, so it does not write the values.
+    // without them sees an item only through its interface (no values) or its properties (the values as they are stored).
     [Fact]
     public void Metadata_SerializedWithMicrosoftSerializerWithoutAConverter_WritesNoValues()
     {
@@ -105,7 +105,7 @@ public class ErrorMetadataUnitTests
     }
 
     [Fact]
-    public void Metadata_SerializedWithNewtonsoftSerializerWithoutAConverter_WritesTheKeysWithoutTheirValues()
+    public void Metadata_SerializedWithNewtonsoftSerializerWithoutAConverter_WritesTheValuesProperty()
     {
         // Arrange
         var sut = CreateError().WithMetadata("zeta", 1).WithMetadata("alpha", 2);
@@ -114,7 +114,7 @@ public class ErrorMetadataUnitTests
         var result = SerializationHelper.SerializeWithNewtonsoft(sut);
 
         // Assert
-        result.ShouldEndWith("\"Extensions\":[{\"Values\":{\"zeta\":{\"Kind\":2},\"alpha\":{\"Kind\":2}}}]}");
+        result.ShouldEndWith("\"Extensions\":[{\"Values\":{\"zeta\":1,\"alpha\":2}}]}");
     }
 
     #endregion
@@ -161,7 +161,7 @@ public class ErrorMetadataUnitTests
         // Assert
         sut.GetMetadata().Count.ShouldBe(1);
         sut.GetMetadata().ShouldContainKey("traceId");
-        sut.GetMetadata()["traceId"].ShouldBe(MetadataValue.Null);
+        sut.GetMetadata()["traceId"].ShouldBeNull();
     }
 
     [Fact]
@@ -171,7 +171,7 @@ public class ErrorMetadataUnitTests
         var original = CreateError().WithMetadata("limit", 100).WithMetadata("remaining", 5);
 
         // Act
-        var sut = original.WithMetadata(new Dictionary<string, MetadataValue> { ["remaining"] = 0, ["resetAt"] = "tomorrow" });
+        var sut = original.WithMetadata(new Dictionary<string, object?> { ["remaining"] = 0, ["resetAt"] = "tomorrow" });
 
         // Assert
         sut.GetMetadata().Count.ShouldBe(3);
@@ -213,11 +213,11 @@ public class ErrorMetadataUnitTests
     public void WithMetadata_SequenceWithNullValue_AddsEntryWithNullValue()
     {
         // Act
-        var sut = CreateError().WithMetadata([new KeyValuePair<string, MetadataValue>("limit", null)]);
+        var sut = CreateError().WithMetadata([new KeyValuePair<string, object?>("limit", null)]);
 
         // Assert
         sut.GetMetadata().ShouldContainKey("limit");
-        sut.GetMetadata()["limit"].ShouldBe(MetadataValue.Null);
+        sut.GetMetadata()["limit"].ShouldBeNull();
     }
 
     // No key is rejected: adding a value never throws while a failure is handled, and a package that writes a response leaves out a member
@@ -231,7 +231,7 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata(key, 1);
 
         // Assert
-        sut.GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, MetadataValue>(key, 1));
+        sut.GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>(key, 1));
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata(key, 1);
 
         // Assert
-        sut.GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, MetadataValue>(key, 1));
+        sut.GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>(key, 1));
     }
 
     [Theory]
@@ -284,7 +284,7 @@ public class ErrorMetadataUnitTests
     {
         // Act
         var sut = CreateError()
-            .WithMetadata([new KeyValuePair<string, MetadataValue>("limit", 1), new KeyValuePair<string, MetadataValue>("Type", 2)]);
+            .WithMetadata([new KeyValuePair<string, object?>("limit", 1), new KeyValuePair<string, object?>("Type", 2)]);
 
         // Assert
         sut.GetMetadata().Count.ShouldBe(2);
@@ -298,14 +298,14 @@ public class ErrorMetadataUnitTests
         var sut = CreateError();
 
         // Act & Assert
-        Should.Throw<ArgumentNullException>(() => sut.WithMetadata((IEnumerable<KeyValuePair<string, MetadataValue>>)null!));
+        Should.Throw<ArgumentNullException>(() => sut.WithMetadata((IEnumerable<KeyValuePair<string, object?>>)null!));
     }
 
     [Fact]
     public void WithMetadata_SequenceWithWhitespaceKey_AddsEntry()
     {
         // Act
-        var sut = CreateError().WithMetadata([new KeyValuePair<string, MetadataValue>(" ", 1)]);
+        var sut = CreateError().WithMetadata([new KeyValuePair<string, object?>(" ", 1)]);
 
         // Assert
         sut.GetMetadata().ShouldHaveSingleItem().Key.ShouldBe(" ");
@@ -439,9 +439,8 @@ public class ErrorMetadataUnitTests
         value.ShouldBe(100);
     }
 
-    // A value is read as one of the types that it converts from, never as a base type or an interface of one (#393).
     [Fact]
-    public void TryGetMetadata_BaseTypeOrInterface_ReturnsFalse()
+    public void TryGetMetadata_BaseTypeOrInterfaceOfTheValue_ReturnsTheValue()
     {
         // Arrange
         var sut = CreateError().WithMetadata("policy", "monthly");
@@ -451,10 +450,147 @@ public class ErrorMetadataUnitTests
         var interfaceFound = sut.TryGetMetadata<IComparable>("policy", out var asComparable);
 
         // Assert
-        objectFound.ShouldBeFalse();
-        asObject.ShouldBeNull();
-        interfaceFound.ShouldBeFalse();
-        asComparable.ShouldBeNull();
+        objectFound.ShouldBeTrue();
+        asObject.ShouldBe("monthly");
+        interfaceFound.ShouldBeTrue();
+        asComparable.ShouldBe("monthly");
+    }
+
+    [Fact]
+    public void TryGetMetadata_ValueOfATypeThatIsNotBuiltIn_ReturnsTheSameInstance()
+    {
+        // Arrange
+        var version = new Version(1, 2);
+        var sut = CreateError().WithMetadata("version", version);
+
+        // Act
+        var found = sut.TryGetMetadata<Version>("version", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBeSameAs(version);
+        sut.GetMetadata()["version"].ShouldBeSameAs(version);
+    }
+
+    [Fact]
+    public void TryGetMetadata_ValueOfATypeThatIsNotBuiltInReadAsAnotherType_ReturnsFalse()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("version", new Version(1, 2));
+
+        // Act
+        var found = sut.TryGetMetadata<string>("version", out var value);
+
+        // Assert
+        found.ShouldBeFalse();
+        value.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryGetMetadata_EnumValue_ReturnsItAsTheEnumOnly()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("level", TestLevel.High);
+
+        // Act
+        var enumFound = sut.TryGetMetadata<TestLevel>("level", out var level);
+        var numberFound = sut.TryGetMetadata<int>("level", out _);
+
+        // Assert
+        enumFound.ShouldBeTrue();
+        level.ShouldBe(TestLevel.High);
+        numberFound.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void TryGetMetadata_TextReadAsAGuidOrADate_ReturnsValue()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("id", "6f9619ff-8b86-d011-b42d-00c04fc964ff").WithMetadata("when", "2026-12-18");
+
+        // Act
+        var guidFound = sut.TryGetMetadata<Guid>("id", out var id);
+        var dateFound = sut.TryGetMetadata<DateOnly>("when", out var when);
+
+        // Assert
+        guidFound.ShouldBeTrue();
+        id.ShouldBe(Guid.Parse("6f9619ff-8b86-d011-b42d-00c04fc964ff"));
+        dateFound.ShouldBeTrue();
+        when.ShouldBe(new DateOnly(2026, 12, 18));
+    }
+
+    [Fact]
+    public void TryGetMetadata_DateReadAsText_ReturnsItsText()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("when", new DateOnly(2026, 12, 18));
+
+        // Act
+        var found = sut.TryGetMetadata<string>("when", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBe("2026-12-18");
+    }
+
+    [Fact]
+    public void TryGetMetadata_ArrayOfNumbersReadAsAList_ReturnsPlainValues()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("ids", new[] { 1, 2 });
+
+        // Act
+        var found = sut.TryGetMetadata<IReadOnlyList<object?>>("ids", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBe([1L, 2L]);
+    }
+
+    [Fact]
+    public void TryGetMetadata_ListOfObjectsReadAsAList_ReturnsTheSameInstance()
+    {
+        // Arrange
+        var list = new List<object?> { 1, "a" };
+        var sut = CreateError().WithMetadata("values", list);
+
+        // Act
+        var found = sut.TryGetMetadata<IReadOnlyList<object?>>("values", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBeSameAs(list);
+    }
+
+    [Fact]
+    public void TryGetMetadata_DictionaryOfNumbersReadAsADictionary_ReturnsPlainValues()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("counts", new Dictionary<string, int> { ["a"] = 1 });
+
+        // Act
+        var found = sut.TryGetMetadata<IReadOnlyDictionary<string, object?>>("counts", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>("a", 1L));
+    }
+
+    [Fact]
+    public void TryGetMetadata_NumberReadAsAList_ReturnsFalse()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("limit", 100);
+
+        // Act
+        var listFound = sut.TryGetMetadata<IReadOnlyList<object?>>("limit", out var list);
+        var dictionaryFound = sut.TryGetMetadata<IReadOnlyDictionary<string, object?>>("limit", out var dictionary);
+
+        // Assert
+        listFound.ShouldBeFalse();
+        list.ShouldBeNull();
+        dictionaryFound.ShouldBeFalse();
+        dictionary.ShouldBeNull();
     }
 
     // A number is read as any numeric type that holds it, as it is the same number after the error was written and read (#393).
@@ -514,7 +650,7 @@ public class ErrorMetadataUnitTests
         value.ShouldBe(0);
     }
 
-    // An enum does not convert to a value: the caller stores its number or its name, and reads that.
+    // A number or a text is not read as an enum: an enum is read only when the value is one.
     [Fact]
     public void TryGetMetadata_NumberOfAnEnumReadAsInteger_ReturnsValue()
     {
@@ -610,7 +746,7 @@ public class ErrorMetadataUnitTests
     public void TryGetMetadata_ListReadAsInteger_ReturnsFalse()
     {
         // Arrange
-        var sut = CreateError().WithMetadata("limit", MetadataValue.List(100));
+        var sut = CreateError().WithMetadata("limit", new[] { 100 });
 
         // Act
         var found = sut.TryGetMetadata<int>("limit", out _);
@@ -657,7 +793,7 @@ public class ErrorMetadataUnitTests
     {
         // Act
         var sut = CreateError()
-            .WithMetadata([new KeyValuePair<string, MetadataValue>("limit", 1), new KeyValuePair<string, MetadataValue>("type ", 1)]);
+            .WithMetadata([new KeyValuePair<string, object?>("limit", 1), new KeyValuePair<string, object?>("type ", 1)]);
 
         // Assert
         sut.GetMetadata().Keys.ShouldBe(["limit", "type "]);

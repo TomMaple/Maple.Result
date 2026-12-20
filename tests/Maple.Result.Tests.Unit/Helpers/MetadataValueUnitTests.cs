@@ -8,12 +8,14 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
-using Sut = Maple.Results.MetadataValue;
+using Sut = Maple.Results.Helpers.MetadataValue;
 
-namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
+namespace Maple.Results.Tests.Unit.Helpers;
 
 public class MetadataValueUnitTests
 {
@@ -342,13 +344,13 @@ public class MetadataValueUnitTests
 
     #endregion
 
-    #region List
+    #region FromItems
 
     [Fact]
-    public void List_Items_HoldsThemInTheirOrder()
+    public void FromItems_Items_HoldsThemInTheirOrder()
     {
         // Act
-        var sut = Sut.List(1, "two", true, Sut.Null);
+        var sut = Sut.FromItems([1, "two", true, Sut.Null]);
 
         // Assert
         sut.Kind.ShouldBe(MetadataValueKind.List);
@@ -357,34 +359,10 @@ public class MetadataValueUnitTests
     }
 
     [Fact]
-    public void List_Sequence_HoldsACopy()
+    public void FromItems_ItemsCastToMutableList_CannotBeChanged()
     {
         // Arrange
-        var source = new List<Sut> { 1, 2 };
-
-        // Act
-        var sut = Sut.List(source);
-        source.Add(3);
-
-        // Assert
-        sut.ShouldBe(Sut.List(1, 2));
-    }
-
-    [Fact]
-    public void List_NullSequence_ThrowsArgumentNullException()
-    {
-        // Act
-        var exception = Record.Exception(() => Sut.List((IEnumerable<Sut>)null!));
-
-        // Assert
-        exception.ShouldBeOfType<ArgumentNullException>().ParamName.ShouldBe("items");
-    }
-
-    [Fact]
-    public void List_ItemsCastToMutableList_CannotBeChanged()
-    {
-        // Arrange
-        var sut = Sut.List(1, 2);
+        var sut = Sut.FromItems([1, 2]);
         sut.TryGet<IReadOnlyList<Sut>>(out var items);
 
         // Act
@@ -396,13 +374,13 @@ public class MetadataValueUnitTests
 
     #endregion
 
-    #region Object
+    #region FromMembers
 
     [Fact]
-    public void Object_Members_HoldsThemByName()
+    public void FromMembers_Members_HoldsThemByName()
     {
         // Act
-        var sut = Sut.Object(("limit", 100), ("unit", "reports"));
+        var sut = Sut.FromMembers(new Dictionary<string, Sut> { ["limit"] = 100, ["unit"] = "reports" });
 
         // Assert
         sut.Kind.ShouldBe(MetadataValueKind.Object);
@@ -413,78 +391,10 @@ public class MetadataValueUnitTests
     }
 
     [Fact]
-    public void Object_RepeatedName_KeepsTheLastValue()
-    {
-        // Act
-        var sut = Sut.Object(("limit", 100), ("limit", 200));
-
-        // Assert
-        sut.ShouldBe(Sut.Object(("limit", 200)));
-    }
-
-    [Fact]
-    public void Object_NamesThatDifferInCase_AreTwoMembers()
-    {
-        // Act
-        var sut = Sut.Object(("limit", 100), ("Limit", 200));
-
-        // Assert
-        sut.TryGet<IReadOnlyDictionary<string, Sut>>(out var members).ShouldBeTrue();
-        members.Count.ShouldBe(2);
-    }
-
-    [Fact]
-    public void Object_Sequence_HoldsACopy()
+    public void FromMembers_MembersCastToMutableDictionary_CannotBeChanged()
     {
         // Arrange
-        var source = new Dictionary<string, Sut> { ["limit"] = 100 };
-
-        // Act
-        var sut = Sut.Object(source);
-        source["unit"] = "reports";
-
-        // Assert
-        sut.ShouldBe(Sut.Object(("limit", 100)));
-    }
-
-    [Fact]
-    public void Object_NullSequence_ThrowsArgumentNullException()
-    {
-        // Act
-        var exception = Record.Exception(() => Sut.Object((IEnumerable<KeyValuePair<string, Sut>>)null!));
-
-        // Assert
-        exception.ShouldBeOfType<ArgumentNullException>().ParamName.ShouldBe("members");
-    }
-
-    [Fact]
-    public void Object_NullName_ThrowsArgumentException()
-    {
-        // Act
-        var exception = Record.Exception(() => Sut.Object((null!, 1)));
-
-        // Assert
-        exception.ShouldBeOfType<ArgumentException>().ParamName.ShouldBe("members");
-    }
-
-    [Fact]
-    public void Object_SequenceWithNullName_ThrowsArgumentException()
-    {
-        // Arrange
-        var members = new List<KeyValuePair<string, Sut>> { new("limit", 1), new(null!, 2) };
-
-        // Act
-        var exception = Record.Exception(() => Sut.Object(members));
-
-        // Assert
-        exception.ShouldBeOfType<ArgumentException>().ParamName.ShouldBe("members");
-    }
-
-    [Fact]
-    public void Object_MembersCastToMutableDictionary_CannotBeChanged()
-    {
-        // Arrange
-        var sut = Sut.Object(("limit", 100));
+        var sut = Sut.FromMembers(new Dictionary<string, Sut> { ["limit"] = 100 });
         sut.TryGet<IReadOnlyDictionary<string, Sut>>(out var members);
 
         // Act
@@ -544,7 +454,7 @@ public class MetadataValueUnitTests
     {
         // Arrange
         using var document = JsonDocument.Parse(json);
-        var sut = Sut.FromElement(document.RootElement);
+        Sut.TryFromObject(document.RootElement, out var sut);
 
         // Act
         var result = sut.TryGet<int>(out var value);
@@ -559,7 +469,7 @@ public class MetadataValueUnitTests
     {
         // Arrange
         using var document = JsonDocument.Parse("1E+400");
-        var sut = Sut.FromElement(document.RootElement);
+        Sut.TryFromObject(document.RootElement, out var sut);
 
         // Act & Assert
         sut.TryGet<double>(out _).ShouldBeFalse();
@@ -776,25 +686,57 @@ public class MetadataValueUnitTests
     }
 
     [Fact]
-    public void TryGet_MetadataValue_ReturnsTheValueItself()
+    public void TryGet_ListAsAListOfObjects_ReturnsPlainValues()
     {
         // Arrange
-        var sut = Sut.List(1, 2);
+        var sut = List(1, "two", List(true));
 
         // Act
-        var result = sut.TryGet<Sut>(out var value);
+        var result = sut.TryGet<IReadOnlyList<object?>>(out var value);
 
         // Assert
         result.ShouldBeTrue();
-        value.ShouldBe(sut);
+        value!.Count.ShouldBe(3);
+        value[0].ShouldBe(1L);
+        value[1].ShouldBe("two");
+        value[2].ShouldBeAssignableTo<IReadOnlyList<object?>>().ShouldBe([true]);
+    }
+
+    [Fact]
+    public void TryGet_ObjectAsADictionaryOfObjects_ReturnsPlainValues()
+    {
+        // Arrange
+        var sut = Object(("limit", 100), ("unit", "reports"));
+
+        // Act
+        var result = sut.TryGet<IReadOnlyDictionary<string, object?>>(out var value);
+
+        // Assert
+        result.ShouldBeTrue();
+        value!.Count.ShouldBe(2);
+        value["limit"].ShouldBe(100L);
+        value["unit"].ShouldBe("reports");
+    }
+
+    [Fact]
+    public void TryGet_ValueThatIsNotAListOrAnObjectAsOneOfObjects_ReturnsFalse()
+    {
+        // Arrange
+        Sut sut = "reports";
+
+        // Act & Assert
+        sut.TryGet<IReadOnlyList<object?>>(out _).ShouldBeFalse();
+        sut.TryGet<IReadOnlyDictionary<string, object?>>(out _).ShouldBeFalse();
+        List(1).TryGet<IReadOnlyDictionary<string, object?>>(out _).ShouldBeFalse();
+        Object(("limit", 1)).TryGet<IReadOnlyList<object?>>(out _).ShouldBeFalse();
     }
 
     [Fact]
     public void TryGet_ListAsObjectAndObjectAsList_ReturnFalse()
     {
         // Act & Assert
-        Sut.List(1).TryGet<IReadOnlyDictionary<string, Sut>>(out _).ShouldBeFalse();
-        Sut.Object(("limit", 1)).TryGet<IReadOnlyList<Sut>>(out _).ShouldBeFalse();
+        List(1).TryGet<IReadOnlyDictionary<string, Sut>>(out _).ShouldBeFalse();
+        Object(("limit", 1)).TryGet<IReadOnlyList<Sut>>(out _).ShouldBeFalse();
     }
 
     #endregion
@@ -865,17 +807,17 @@ public class MetadataValueUnitTests
     public void Equals_ListsWithTheSameItemsInAnotherOrder_AreNotEqual()
     {
         // Act & Assert
-        Sut.List(1, 2).Equals(Sut.List(2, 1)).ShouldBeFalse();
-        Sut.List(1, 2).Equals(Sut.List(1, 2)).ShouldBeTrue();
-        Sut.List(1, 2).GetHashCode().ShouldBe(Sut.List(1, 2).GetHashCode());
+        List(1, 2).Equals(List(2, 1)).ShouldBeFalse();
+        List(1, 2).Equals(List(1, 2)).ShouldBeTrue();
+        List(1, 2).GetHashCode().ShouldBe(List(1, 2).GetHashCode());
     }
 
     [Fact]
     public void Equals_ObjectsWithTheSameMembersInAnotherOrder_AreEqual()
     {
         // Arrange
-        var left = Sut.Object(("limit", 100), ("unit", "reports"));
-        var right = Sut.Object(("unit", "reports"), ("limit", 100));
+        var left = Object(("limit", 100), ("unit", "reports"));
+        var right = Object(("unit", "reports"), ("limit", 100));
 
         // Act & Assert
         left.Equals(right).ShouldBeTrue();
@@ -886,12 +828,12 @@ public class MetadataValueUnitTests
     public void Equals_ObjectsWithAnotherMemberOrValue_AreNotEqual()
     {
         // Arrange
-        var sut = Sut.Object(("limit", 100));
+        var sut = Object(("limit", 100));
 
         // Act & Assert
-        sut.Equals(Sut.Object(("limit", 200))).ShouldBeFalse();
-        sut.Equals(Sut.Object(("Limit", 100))).ShouldBeFalse();
-        sut.Equals(Sut.Object(("limit", 100), ("unit", "reports"))).ShouldBeFalse();
+        sut.Equals(Object(("limit", 200))).ShouldBeFalse();
+        sut.Equals(Object(("Limit", 100))).ShouldBeFalse();
+        sut.Equals(Object(("limit", 100), ("unit", "reports"))).ShouldBeFalse();
     }
 
     [Fact]
@@ -899,7 +841,7 @@ public class MetadataValueUnitTests
     {
         // Act & Assert
         Sut.Null.Equals(false).ShouldBeFalse();
-        Sut.List().Equals(Sut.Object()).ShouldBeFalse();
+        List().Equals(Object()).ShouldBeFalse();
         ((Sut)true).Equals(false).ShouldBeFalse();
         ((Sut)true).GetHashCode().ShouldNotBe(((Sut)false).GetHashCode());
         Sut.Null.GetHashCode().ShouldBe(default(Sut).GetHashCode());
@@ -909,7 +851,7 @@ public class MetadataValueUnitTests
     public void Equals_ListsOfAnotherLength_AreNotEqual()
     {
         // Act & Assert
-        Sut.List(1, 2).Equals(Sut.List(1)).ShouldBeFalse();
+        List(1, 2).Equals(List(1)).ShouldBeFalse();
     }
 
     [Fact]
@@ -945,7 +887,7 @@ public class MetadataValueUnitTests
     public void ToString_ListAndObject_ReturnsTheirJson()
     {
         // Arrange
-        var sut = Sut.Object(("unit", "reports"), ("limits", Sut.List(100, 2.5, true, Sut.Null)));
+        var sut = Object(("unit", "reports"), ("limits", List(100, 2.5, true, Sut.Null)));
 
         // Act
         var result = sut.ToString();
@@ -967,13 +909,13 @@ public class MetadataValueUnitTests
     [InlineData("\"zażółć ' <b>\"")]
     [InlineData("""[1,"two",[3],{"four":4}]""")]
     [InlineData("""{"a":{"b":[null]},"c":"d"}""")]
-    public void FromElement_Json_WritesTheSameJson(string json)
+    public void TryFromObject_JsonElement_WritesTheSameJson(string json)
     {
         // Arrange
         using var document = JsonDocument.Parse(json);
 
         // Act
-        var sut = Sut.FromElement(document.RootElement);
+        Sut.TryFromObject(document.RootElement, out var sut);
         var result = sut.ToJson();
 
         // Assert
@@ -984,7 +926,7 @@ public class MetadataValueUnitTests
     public void ToJson_ObjectMembers_AreWrittenInTheOrderOfTheirNames()
     {
         // Arrange
-        var sut = Sut.Object(("b", 2), ("a", 1), ("B", 3));
+        var sut = Object(("b", 2), ("a", 1), ("B", 3));
 
         // Act
         var result = sut.ToJson();
@@ -1007,7 +949,7 @@ public class MetadataValueUnitTests
             ["nothing"] = null,
             ["list"] = new List<object?> { 1L, "two" },
             ["json"] = document.RootElement,
-            ["value"] = (Sut)'c',
+            ["value"] = 'c',
             ["members"] = new Dictionary<string, object?> { ["a"] = 1 }
         };
 
@@ -1016,8 +958,8 @@ public class MetadataValueUnitTests
 
         // Assert
         result.ShouldBeTrue();
-        sut.ShouldBe(Sut.Object(("text", "a"), ("flag", true), ("count", 3), ("price", 1.5m), ("nothing", Sut.Null), ("list", Sut.List(1, "two")),
-            ("json", Sut.Object(("n", 1))), ("value", "c"), ("members", Sut.Object(("a", 1)))));
+        sut.ShouldBe(Object(("text", "a"), ("flag", true), ("count", 3), ("price", 1.5m), ("nothing", Sut.Null), ("list", List(1, "two")),
+            ("json", Object(("n", 1))), ("value", "c"), ("members", Object(("a", 1)))));
     }
 
     [Fact]
@@ -1036,7 +978,7 @@ public class MetadataValueUnitTests
 
         // Assert
         result.ShouldBeTrue();
-        sut.ShouldBe(Sut.List('c', (sbyte)-1, (byte)1, (short)-2, (ushort)2, 3u, -4L, 4ul, 0.5f, 0.25, moment, moment.UtcDateTime,
+        sut.ShouldBe(List('c', (sbyte)-1, (byte)1, (short)-2, (ushort)2, 3u, -4L, 4ul, 0.5f, 0.25, moment, moment.UtcDateTime,
             new DateOnly(2026, 12, 18), new TimeOnly(9, 30), Guid.Empty, TimeSpan.FromSeconds(30)));
     }
 
@@ -1055,6 +997,157 @@ public class MetadataValueUnitTests
     }
 
     [Fact]
+    public void TryFromObject_ListsAndDictionariesOfAnyElementType_ConvertsThem()
+    {
+        // Arrange
+        var plain = new object?[]
+        {
+            new[] { 1, 2 },
+            new List<string> { "a" },
+            new Dictionary<string, int> { ["n"] = 1 },
+            new SortedList<string, bool> { ["flag"] = true },
+            Enumerable.Range(1, 2).Select(static number => number * 2)
+        };
+
+        // Act
+        var result = Sut.TryFromObject(plain, out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut.ToJson().ShouldBe("""[[1,2],["a"],{"n":1},{"flag":true},[2,4]]""");
+    }
+
+    [Fact]
+    public void TryFromObject_DictionaryWithAKeyThatIsNotAText_ReturnsFalse()
+    {
+        // Arrange
+        var numbers = new Dictionary<int, string> { [1] = "a" };
+        var mixed = new System.Collections.Hashtable { ["a"] = 1, [2] = "b" };
+
+        // Act & Assert
+        Sut.TryFromObject(numbers, out _).ShouldBeFalse();
+        Sut.TryFromObject(mixed, out _).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void TryFromObject_DictionaryWithAValueOfAnotherType_ReturnsFalse()
+    {
+        // Arrange
+        var versions = new Dictionary<string, Version> { ["version"] = new(1, 0) };
+
+        // Act
+        var result = Sut.TryFromObject(versions, out _);
+
+        // Assert
+        result.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(64, true)]
+    [InlineData(65, false)]
+    public void TryFromObject_NestedLists_ConvertsThemUpToTheDeepestNesting(int depth, bool expected)
+    {
+        // Arrange
+        var value = Nest("leaf", depth, static inner => new[] { inner });
+
+        // Act
+        var result = Sut.TryFromObject(value, out _);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(64, true)]
+    [InlineData(65, false)]
+    public void TryFromObject_NestedDictionaries_ConvertsThemUpToTheDeepestNesting(int depth, bool expected)
+    {
+        // Arrange
+        var value = Nest("leaf", depth, static inner => new Dictionary<string, object?> { ["inner"] = inner });
+
+        // Act
+        var result = Sut.TryFromObject(value, out _);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(64, true)]
+    [InlineData(65, false)]
+    public void TryFromObject_NestedMembersOfAReadOnlyDictionary_ConvertsThemUpToTheDeepestNesting(int depth, bool expected)
+    {
+        // Arrange
+        var value = Nest("leaf", depth, static inner => new MemberList { new("inner", inner) });
+
+        // Act
+        var result = Sut.TryFromObject(value, out _);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("[", "]", 64, true)]
+    [InlineData("[", "]", 65, false)]
+    [InlineData("{\"a\":", "}", 64, true)]
+    [InlineData("{\"a\":", "}", 65, false)]
+    public void TryFromObject_NestedJsonElement_ConvertsItUpToTheDeepestNesting(string open, string close, int depth, bool expected)
+    {
+        // Arrange
+        var json = string.Concat(Enumerable.Repeat(open, depth)) + "1" + string.Concat(Enumerable.Repeat(close, depth));
+        using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 100 });
+
+        // Act
+        var result = Sut.TryFromObject(document.RootElement, out _);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void TryFromObject_ListThatHoldsItself_ReturnsFalse()
+    {
+        // Arrange
+        var list = new List<object?>();
+        list.Add(list);
+
+        // Act
+        var result = Sut.TryFromObject(list, out _);
+
+        // Assert
+        result.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(65, true)]
+    [InlineData(66, false)]
+    public void TryParse_NestedJson_ReadsItUpToTheDeepestNesting(int depth, bool expected)
+    {
+        // Arrange
+        var json = new string('[', depth) + new string(']', depth);
+
+        // Act
+        var result = Sut.TryParse(json, out _);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void TryParse_JsonNestedDeeperThanTheParserReads_ReturnsFalse()
+    {
+        // Arrange
+        var json = new string('[', 1001) + new string(']', 1001);
+
+        // Act
+        var result = Sut.TryParse(json, out _);
+
+        // Assert
+        result.ShouldBeFalse();
+    }
+
+    [Fact]
     public void TryParse_Json_ReadsTheValue()
     {
         // Act
@@ -1062,7 +1155,7 @@ public class MetadataValueUnitTests
 
         // Assert
         result.ShouldBeTrue();
-        sut.ShouldBe(Sut.Object(("limit", 100)));
+        sut.ShouldBe(Object(("limit", 100)));
     }
 
     [Theory]
@@ -1085,7 +1178,7 @@ public class MetadataValueUnitTests
     {
         // Arrange
         using var document = JsonDocument.Parse("[18446744073709551615,79228162514264337593543950335,1E+400]");
-        var sut = Sut.FromElement(document.RootElement);
+        Sut.TryFromObject(document.RootElement, out var sut);
 
         // Act
         var result = sut.ToPlainValue();
@@ -1109,7 +1202,7 @@ public class MetadataValueUnitTests
     public void ToPlainValue_EachKind_ReturnsAPlainValue()
     {
         // Arrange
-        var sut = Sut.Object(("text", "a"), ("flag", true), ("count", 3), ("price", 1.50m), ("big", 1e300), ("nothing", Sut.Null), ("list", Sut.List(1)));
+        var sut = Object(("text", "a"), ("flag", true), ("count", 3), ("price", 1.50m), ("big", 1e300), ("nothing", Sut.Null), ("list", List(1)));
 
         // Act
         var result = sut.ToPlainValue();
@@ -1124,6 +1217,39 @@ public class MetadataValueUnitTests
         members["nothing"].ShouldBeNull();
         members["list"].ShouldBeAssignableTo<IReadOnlyList<object?>>().ShouldBe([1L]);
     }
+
+    #endregion
+
+    #region helper methods
+
+    private static Sut List(params Sut[] items)
+    {
+        return Sut.FromItems(items);
+    }
+
+    private static object? Nest(object? leaf, int depth, Func<object?, object?> wrap)
+    {
+        var value = leaf;
+
+        for (var level = 0; level < depth; level++)
+            value = wrap(value);
+
+        return value;
+    }
+
+    private static Sut Object(params (string Name, Sut Value)[] members)
+    {
+        var dictionary = members.ToDictionary(static member => member.Name, static member => member.Value, StringComparer.Ordinal);
+
+        return Sut.FromMembers(dictionary);
+    }
+
+    #endregion
+
+    #region nested types
+
+    // Members that are a sequence of pairs, but not a dictionary.
+    private sealed class MemberList : List<KeyValuePair<string, object?>>;
 
     #endregion
 }

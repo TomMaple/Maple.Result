@@ -55,8 +55,6 @@ public class NamespaceUnitTests
     [InlineData(typeof(MetadataExtensions))]
     [InlineData(typeof(InternalMetadata))]
     [InlineData(typeof(InternalMetadataExtensions))]
-    [InlineData(typeof(MetadataValue))]
-    [InlineData(typeof(MetadataValueKind))]
     public void Namespace_TypeOfAGroupingFolder_IsMapleResults(Type type)
     {
         // Act

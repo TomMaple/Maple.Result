@@ -10,9 +10,9 @@
 
 using System;
 
-namespace Maple.Results;
+namespace Maple.Results.Helpers;
 
-public readonly partial struct MetadataValue
+internal readonly partial struct MetadataValue
 {
     #region implicit operators
 

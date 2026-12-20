@@ -137,13 +137,13 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
 
     #endregion
 
-    #region WithMetadata(IEnumerable<KeyValuePair<string, MetadataValue>>)
+    #region WithMetadata(IEnumerable<KeyValuePair<string, object?>>)
 
     [Fact]
     public void WithMetadataEnumerable_KeyDifferingOnlyInCaseFromExistingKey_ReplacesTheEntryAndItsSpelling()
     {
         // Arrange
-        var metadata = new Dictionary<string, MetadataValue> { ["limit"] = 100, ["retryAfter"] = 60 };
+        var metadata = new Dictionary<string, object?> { ["limit"] = 100, ["retryAfter"] = 60 };
         var sut = CreateSut();
 
         // Act
@@ -158,7 +158,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
     public void WithMetadataEnumerable_KeysDifferingOnlyInCaseInOneCall_KeepsTheLastEntry()
     {
         // Arrange
-        var metadata = new List<KeyValuePair<string, MetadataValue>>
+        var metadata = new List<KeyValuePair<string, object?>>
         {
             new("Limit", 100),
             new("limit", 200)
@@ -178,7 +178,7 @@ public class ErrorBuilderMetadataKeyCaseUnitTests
     public void WithMetadataEnumerable_SameKeyRepeatedInOneCall_TakesTheLastValue()
     {
         // Arrange
-        var metadata = new List<KeyValuePair<string, MetadataValue>>
+        var metadata = new List<KeyValuePair<string, object?>>
         {
             new("RetryAfter", 60),
             new("RetryAfter", 90)

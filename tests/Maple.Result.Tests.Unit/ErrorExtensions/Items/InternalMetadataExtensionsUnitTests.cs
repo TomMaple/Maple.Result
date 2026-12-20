@@ -187,7 +187,7 @@ public class InternalMetadataExtensionsUnitTests
     {
         // Arrange
         var original = CreateError().WithInternalMetadata("upstreamStatus", 500);
-        var metadata = new Dictionary<string, MetadataValue> { ["UpstreamStatus"] = 502, ["attempt"] = 3 };
+        var metadata = new Dictionary<string, object?> { ["UpstreamStatus"] = 502, ["attempt"] = 3 };
 
         // Act
         var sut = original.WithInternalMetadata(metadata);
@@ -206,7 +206,7 @@ public class InternalMetadataExtensionsUnitTests
         var sut = CreateError();
 
         // Act
-        var exception = Record.Exception(() => sut.WithInternalMetadata((IEnumerable<KeyValuePair<string, MetadataValue>>)null!));
+        var exception = Record.Exception(() => sut.WithInternalMetadata((IEnumerable<KeyValuePair<string, object?>>)null!));
 
         // Assert
         exception.ShouldBeOfType<ArgumentNullException>().ParamName.ShouldBe("metadata");
@@ -325,7 +325,7 @@ public class InternalMetadataExtensionsUnitTests
         var result = sut
             .WithInternalMetadata("upstreamStatus", 500)
             .WithInternalMetadata("UPSTREAMSTATUS", 502)
-            .WithInternalMetadata(new Dictionary<string, MetadataValue> { ["attempt"] = 3 })
+            .WithInternalMetadata(new Dictionary<string, object?> { ["attempt"] = 3 })
             .WithInternalMetadata(("host", "api-2"));
 
         // Assert
@@ -357,7 +357,7 @@ public class InternalMetadataExtensionsUnitTests
         var sut = CreateBuilder();
 
         // Act
-        sut.WithInternalMetadata(new Dictionary<string, MetadataValue>())
+        sut.WithInternalMetadata(new Dictionary<string, object?>())
             .WithInternalMetadata();
 
         // Assert
@@ -369,7 +369,7 @@ public class InternalMetadataExtensionsUnitTests
     {
         // Arrange
         var sut = CreateBuilder();
-        var metadata = new List<KeyValuePair<string, MetadataValue>> { new("attempt", 3), new(null!, 1) };
+        var metadata = new List<KeyValuePair<string, object?>> { new("attempt", 3), new(null!, 1) };
 
         // Act
         var exception = Record.Exception(() => sut.WithInternalMetadata(metadata));
@@ -387,7 +387,7 @@ public class InternalMetadataExtensionsUnitTests
 
         // Act
         var keyException = Record.Exception(() => sut.WithInternalMetadata(null!, 1));
-        var sequenceException = Record.Exception(() => sut.WithInternalMetadata((IEnumerable<KeyValuePair<string, MetadataValue>>)null!));
+        var sequenceException = Record.Exception(() => sut.WithInternalMetadata((IEnumerable<KeyValuePair<string, object?>>)null!));
 
         // Assert
         keyException.ShouldBeOfType<ArgumentNullException>().ParamName.ShouldBe("key");

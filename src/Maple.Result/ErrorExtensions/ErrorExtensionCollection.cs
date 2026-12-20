@@ -110,6 +110,12 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
     ///         in white space are not equal. The order of the entries does not matter.
     ///     </para>
     ///     <para>
+    ///         Two <see cref="Metadata" /> items, and two <see cref="InternalMetadata" /> items, are compared by their values instead, as
+    ///         they hold them as they were given: a value of a type that is not written counts too, and equal values that are written
+    ///         differently are equal (e.g., the <see cref="decimal" /> values <c>1.0</c> and <c>1.00</c>). Such an item and an unresolved
+    ///         entry are compared by their written values, as any other item.
+    ///     </para>
+    ///     <para>
     ///         The raw members are compared by the spelling of their names and with the <see cref="object.Equals(object)" /> of their values.
     ///         An item is not equal to the raw members that it would read itself from.
     ///     </para>
@@ -131,9 +137,7 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
                 return false;
 
             var otherEntry = other.EntryCollection[otherIndex];
-            var isSameEntry = ReferenceEquals(entry, otherEntry)
-                || string.Equals(entry.Value, otherEntry.Value, StringComparison.Ordinal);
-            if (!isSameEntry)
+            if (!AreEqual(entry, otherEntry))
                 return false;
         }
 
@@ -162,7 +166,8 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
 
     /// <summary>
     ///     Returns a hash code that is consistent with <see cref="Equals(ErrorExtensionCollection)" />: it is built from the type names and the
-    ///     written values of the entries and from the raw members, independent of their order.
+    ///     written values of the entries and from the raw members, independent of their order. Of an entry of <see cref="Metadata" /> or
+    ///     <see cref="InternalMetadata" />, only the type name counts.
     /// </summary>
     /// <returns>A hash code for the current collection.</returns>
     public override int GetHashCode()
@@ -171,7 +176,7 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
         for (var i = 0; i < EntryCollection.Count; i++)
         {
             var entry = EntryCollection[i];
-            hashCode ^= HashCode.Combine(entry.TypeName, entry.Value);
+            hashCode ^= GetHashCode(entry);
         }
 
         return hashCode;
@@ -317,6 +322,36 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
     {
         return GetEnumerator();
     }
+
+    #region helper methods
+
+    private static bool AreEqual(ErrorExtensionEntry entry, ErrorExtensionEntry other)
+    {
+        if (ReferenceEquals(entry, other))
+            return true;
+
+        // Two metadata items hold their values as they were given, so the values are compared: the written values leave out a value of a
+        // type that is not written. Any other pair is compared by the written values, also a metadata item and an unresolved entry.
+        return (entry.Item, other.Item) switch
+        {
+            (IMetadataItem item, IMetadataItem otherItem) => item.Dictionary.HasSameValues(otherItem.Dictionary),
+            _ => string.Equals(entry.Value, other.Value, StringComparison.Ordinal)
+        };
+    }
+
+    private static int GetHashCode(ErrorExtensionEntry entry)
+    {
+        // An entry of metadata is equal to another one by its values or by its written value (see AreEqual), and equal values may be written
+        // differently (e.g., 1.0 and 1.00). No hash code of the content agrees with both, so only the type name is hashed.
+        var isMetadata = string.Equals(entry.TypeName, TypeNameOf<Metadata>.Value, StringComparison.Ordinal)
+            || string.Equals(entry.TypeName, TypeNameOf<InternalMetadata>.Value, StringComparison.Ordinal);
+
+        return isMetadata
+            ? entry.TypeName.GetHashCode()
+            : HashCode.Combine(entry.TypeName, entry.Value);
+    }
+
+    #endregion
 
     #region nested types
 

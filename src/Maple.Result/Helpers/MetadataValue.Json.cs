@@ -10,6 +10,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -17,38 +18,29 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
-namespace Maple.Results;
+namespace Maple.Results.Helpers;
 
-public readonly partial struct MetadataValue
+internal readonly partial struct MetadataValue
 {
     #region consts
 
-    // The deepest nesting of lists and objects that is written and read.
-    private const int MaxDepth = 1000;
+    // The deepest nesting of lists and objects that a value is created with, the value itself being at the depth of zero. A list or an
+    // object that is deeper is not converted, which also stops at a list that holds itself. It is the default limit of System.Text.Json.
+    private const int MaxDepth = 64;
 
-    private static readonly JsonDocumentOptions ReaderOptions = new() { MaxDepth = MaxDepth };
+    // The deepest nesting that System.Text.Json allows. The text is parsed and written with it, so that only MaxDepth decides.
+    private const int MaxJsonDepth = 1000;
+
+    private static readonly JsonDocumentOptions ReaderOptions = new() { MaxDepth = MaxJsonDepth };
 
     // The relaxed encoder escapes only what JSON requires. The written text is a value of its own, which is never put into HTML as it is.
-    private static readonly JsonWriterOptions WriterOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, MaxDepth = MaxDepth };
+    private static readonly JsonWriterOptions WriterOptions = new()
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        MaxDepth = MaxJsonDepth
+    };
 
     #endregion
-
-    /// <summary>
-    ///     Creates a value from a JSON element. An object keeps the last value of a name that is repeated.
-    /// </summary>
-    internal static MetadataValue FromElement(JsonElement element)
-    {
-        return element.ValueKind switch
-        {
-            JsonValueKind.True => FromBoolean(true),
-            JsonValueKind.False => FromBoolean(false),
-            JsonValueKind.Number => FromNumberElement(element),
-            JsonValueKind.String => FromStringElement(element),
-            JsonValueKind.Array => FromArrayElement(element),
-            JsonValueKind.Object => FromObjectElement(element),
-            _ => Null
-        };
-    }
 
     /// <summary>
     ///     Writes the value as JSON. The members of an object are written in the ordinal order of their names, so that equal values have
@@ -99,16 +91,125 @@ public readonly partial struct MetadataValue
     }
 
     /// <summary>
-    ///     Creates a value from an object of a type that a value is converted from, a <see cref="MetadataValue" />, a
-    ///     <see cref="JsonElement" />, or a sequence or a dictionary of such objects.
+    ///     Creates a value from an object of a type that a value is converted from, a <see cref="JsonElement" />, or a list or a dictionary
+    ///     with text keys of such objects (any <see cref="IEnumerable" /> or <see cref="IDictionary" />, which is enumerated).
     /// </summary>
-    /// <returns><see langword="false" /> if the object, or an object in it, is of another type.</returns>
+    /// <returns>
+    ///     <see langword="false" /> if the object, or an object in it, is of another type, or if its lists and dictionaries are nested
+    ///     deeper than a value is created with.
+    /// </returns>
     internal static bool TryFromObject(object? value, out MetadataValue result)
     {
-        MetadataValue? converted = value switch
+        // The object is a value of an extension item, so it is one level deep in what the item writes.
+        var converted = FromObject(value, 1);
+        result = converted.GetValueOrDefault();
+
+        return converted.HasValue;
+    }
+
+    /// <summary>
+    ///     Reads a value from its JSON.
+    /// </summary>
+    /// <returns>
+    ///     <see langword="false" /> if the text is <see langword="null" />, is not JSON, or is nested deeper than a value is created with.
+    /// </returns>
+    internal static bool TryParse(string? json, out MetadataValue value)
+    {
+        value = default;
+
+        // A text of white space only is never JSON: it is answered here, so that no exception is thrown and caught for it.
+        if (string.IsNullOrWhiteSpace(json))
+            return false;
+
+        try
+        {
+            using var document = JsonDocument.Parse(json, ReaderOptions);
+            var parsed = FromElement(document.RootElement, 0);
+            value = parsed.GetValueOrDefault();
+
+            return parsed.HasValue;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    #region helper methods
+
+    private static MetadataValue? FromArrayElement(JsonElement element, int depth)
+    {
+        if (depth > MaxDepth)
+            return null;
+
+        var length = element.GetArrayLength();
+        var items = new MetadataValue[length];
+        var index = 0;
+
+        foreach (var item in element.EnumerateArray())
+        {
+            var value = FromElement(item, depth + 1);
+
+            if (value is null)
+                return null;
+
+            items[index] = value.GetValueOrDefault();
+            index++;
+        }
+
+        return FromItems(items);
+    }
+
+    private static MetadataValue? FromDictionary(IDictionary dictionary, int depth)
+    {
+        if (depth > MaxDepth)
+            return null;
+
+        var converted = new Dictionary<string, MetadataValue>(dictionary.Count, StringComparer.Ordinal);
+
+        foreach (DictionaryEntry entry in dictionary)
+        {
+            if (entry.Key is not string name)
+                return null;
+
+            var value = FromObject(entry.Value, depth + 1);
+
+            if (value is null)
+                return null;
+
+            converted[name] = value.GetValueOrDefault();
+        }
+
+        return FromMembers(converted);
+    }
+
+    // An object keeps the last value of a name that is repeated.
+    private static MetadataValue? FromElement(JsonElement element, int depth)
+    {
+        return element.ValueKind switch
+        {
+            JsonValueKind.True => FromBoolean(true),
+            JsonValueKind.False => FromBoolean(false),
+            JsonValueKind.Number => FromNumberElement(element),
+            JsonValueKind.String => FromStringElement(element),
+            JsonValueKind.Array => FromArrayElement(element, depth),
+            JsonValueKind.Object => FromObjectElement(element, depth),
+            _ => Null
+        };
+    }
+
+    private static MetadataValue FromNumberElement(JsonElement element)
+    {
+        var text = element.GetRawText();
+
+        return new MetadataValue(MetadataValueKind.Number, text);
+    }
+
+    private static MetadataValue? FromObject(object? value, int depth)
+    {
+        return value switch
         {
             null => Null,
-            MetadataValue metadataValue => metadataValue,
             string text => text,
             bool boolean => boolean,
             char character => character,
@@ -129,89 +230,49 @@ public readonly partial struct MetadataValue
             TimeOnly time => time,
             TimeSpan duration => duration,
             Guid identifier => identifier,
-            JsonElement element => FromElement(element),
-            IEnumerable<KeyValuePair<string, object?>> members => FromPlainMembers(members),
-            IEnumerable<object?> items => FromPlainItems(items),
+            JsonElement element => FromElement(element, depth),
+            IDictionary dictionary => FromDictionary(dictionary, depth),
+            IEnumerable<KeyValuePair<string, object?>> members => FromPlainMembers(members, depth),
+            IEnumerable items => FromPlainItems(items, depth),
             _ => null
         };
-
-        result = converted.GetValueOrDefault();
-
-        return converted.HasValue;
     }
 
-    /// <summary>
-    ///     Reads a value from its JSON.
-    /// </summary>
-    /// <returns><see langword="false" /> if the text is <see langword="null" /> or is not JSON.</returns>
-    internal static bool TryParse(string? json, out MetadataValue value)
+    private static MetadataValue? FromObjectElement(JsonElement element, int depth)
     {
-        value = default;
+        if (depth > MaxDepth)
+            return null;
 
-        // A text of white space only is never JSON: it is answered here, so that no exception is thrown and caught for it.
-        if (string.IsNullOrWhiteSpace(json))
-            return false;
-
-        try
-        {
-            using var document = JsonDocument.Parse(json, ReaderOptions);
-            value = FromElement(document.RootElement);
-
-            return true;
-        }
-        catch (JsonException)
-        {
-            return false;
-        }
-    }
-
-    #region helper methods
-
-    private static MetadataValue FromArrayElement(JsonElement element)
-    {
-        var length = element.GetArrayLength();
-        var items = new MetadataValue[length];
-        var index = 0;
-
-        foreach (var item in element.EnumerateArray())
-        {
-            items[index] = FromElement(item);
-            index++;
-        }
-
-        return FromItems(items);
-    }
-
-    private static MetadataValue FromNumberElement(JsonElement element)
-    {
-        var text = element.GetRawText();
-
-        return new MetadataValue(MetadataValueKind.Number, text);
-    }
-
-    private static MetadataValue FromObjectElement(JsonElement element)
-    {
         var members = new Dictionary<string, MetadataValue>(StringComparer.Ordinal);
 
         foreach (var property in element.EnumerateObject())
         {
-            var value = FromElement(property.Value);
-            members[property.Name] = value;
+            var value = FromElement(property.Value, depth + 1);
+
+            if (value is null)
+                return null;
+
+            members[property.Name] = value.GetValueOrDefault();
         }
 
         return FromMembers(members);
     }
 
-    private static MetadataValue? FromPlainItems(IEnumerable<object?> items)
+    private static MetadataValue? FromPlainItems(IEnumerable items, int depth)
     {
+        if (depth > MaxDepth)
+            return null;
+
         var converted = new List<MetadataValue>();
 
         foreach (var item in items)
         {
-            if (!TryFromObject(item, out var value))
+            var value = FromObject(item, depth + 1);
+
+            if (value is null)
                 return null;
 
-            converted.Add(value);
+            converted.Add(value.GetValueOrDefault());
         }
 
         var array = converted.ToArray();
@@ -219,8 +280,11 @@ public readonly partial struct MetadataValue
         return FromItems(array);
     }
 
-    private static MetadataValue? FromPlainMembers(IEnumerable<KeyValuePair<string, object?>> members)
+    private static MetadataValue? FromPlainMembers(IEnumerable<KeyValuePair<string, object?>> members, int depth)
     {
+        if (depth > MaxDepth)
+            return null;
+
         var converted = new Dictionary<string, MetadataValue>(StringComparer.Ordinal);
 
         foreach (var (name, member) in members)
@@ -228,10 +292,12 @@ public readonly partial struct MetadataValue
             if (name is null)
                 return null;
 
-            if (!TryFromObject(member, out var value))
+            var value = FromObject(member, depth + 1);
+
+            if (value is null)
                 return null;
 
-            converted[name] = value;
+            converted[name] = value.GetValueOrDefault();
         }
 
         return FromMembers(converted);

@@ -15,7 +15,7 @@ namespace Maple.Results;
 // The members that the shared code of the two metadata items uses (MetadataItemHelper).
 public sealed partial class InternalMetadata : IMetadataItem<InternalMetadata>
 {
-    MetadataDictionary IMetadataItem<InternalMetadata>.Dictionary => _values;
+    MetadataDictionary IMetadataItem.Dictionary => _values;
 
     static InternalMetadata IMetadataItem<InternalMetadata>.Create(MetadataDictionary values)
     {

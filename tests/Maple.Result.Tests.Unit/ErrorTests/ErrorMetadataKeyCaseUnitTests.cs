@@ -64,7 +64,7 @@ public class ErrorMetadataKeyCaseUnitTests
     public void WithMetadataEnumerable_KeyDifferingOnlyInCaseFromExistingKey_ReplacesTheEntryAndItsSpelling()
     {
         // Arrange
-        var metadata = new Dictionary<string, MetadataValue> { ["retryAfter"] = 60 };
+        var metadata = new Dictionary<string, object?> { ["retryAfter"] = 60 };
         var sut = CreateSut();
 
         // Act

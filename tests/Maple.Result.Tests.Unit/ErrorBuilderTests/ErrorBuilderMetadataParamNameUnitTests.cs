@@ -21,7 +21,7 @@ public class ErrorBuilderMetadataParamNameUnitTests
     public void WithMetadataEnumerable_NullKey_ThrowsArgumentNullExceptionThatReportsMetadata()
     {
         // Arrange
-        var metadata = new List<KeyValuePair<string, MetadataValue>> { new("remaining", 0), new(null!, 1) };
+        var metadata = new List<KeyValuePair<string, object?>> { new("remaining", 0), new(null!, 1) };
         var sut = CreateSut();
 
         // Act

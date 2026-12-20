@@ -35,9 +35,11 @@ public static class MetadataExtensions
         /// <summary>
         ///     Gets the metadata of the error: the values of its <see cref="Metadata" /> item by their keys.
         /// </summary>
-        /// <returns>The values, in which a key is found whatever its case; an empty dictionary if the error has none.</returns>
+        /// <returns>
+        ///     The values as they were given, in which a key is found whatever its case; an empty dictionary if the error has none.
+        /// </returns>
         /// <exception cref="ArgumentNullException">If the <paramref name="error" /> is <see langword="null" />.</exception>
-        public IReadOnlyDictionary<string, MetadataValue> GetMetadata()
+        public IReadOnlyDictionary<string, object?> GetMetadata()
         {
             ArgumentNullException.ThrowIfNull(error);
 
@@ -48,9 +50,23 @@ public static class MetadataExtensions
         ///     Reads the value of a key of the metadata as a <typeparamref name="T" />.
         /// </summary>
         /// <remarks>
-        ///     The value is read as <see cref="MetadataValue.TryGet{T}" /> reads it: a number as any numeric type that holds it, a text
-        ///     also as the type whose invariant format it has (e.g., a <see cref="DateTimeOffset" /> or a <see cref="Guid" />). This is the
-        ///     same before and after the error was written and read by another process.
+        ///     <para>
+        ///         A value that is a <typeparamref name="T" /> is returned as it is, e.g., an object of a type of the application, or any
+        ///         value as an <see cref="object" />.
+        ///     </para>
+        ///     <para>
+        ///         A value of another type is read as it would be after the error was written and read by another process: a number as any
+        ///         numeric type that holds it without a loss (e.g., an <see cref="int" /> as a <see cref="long" />), a text also as the
+        ///         type whose invariant format it has (a <see cref="char" />, a <see cref="DateTimeOffset" />, a <see cref="DateTime" />,
+        ///         a <see cref="DateOnly" />, a <see cref="TimeOnly" />, a <see cref="TimeSpan" /> or a <see cref="Guid" />) and such a
+        ///         value as its text, a list as an <see cref="IReadOnlyList{T}" /> of <see cref="object" />, and a dictionary with text
+        ///         keys as an <see cref="IReadOnlyDictionary{TKey, TValue}" /> of <see cref="string" /> and <see cref="object" />, both
+        ///         with plain values. A value type is also read as its nullable form.
+        ///     </para>
+        ///     <para>
+        ///         A number is never read as a text, a text of digits never as a number, and neither of them as an enum. A
+        ///         <see langword="null" /> is not read.
+        ///     </para>
         /// </remarks>
         /// <typeparam name="T">The type to read the value as.</typeparam>
         /// <param name="key">The key, which is found whatever its case.</param>
@@ -80,18 +96,17 @@ public static class MetadataExtensions
         ///         <c>type</c>).
         ///     </para>
         ///     <para>
-        ///         A value converts implicitly from a <see cref="string" />, a <see cref="bool" />, a number, a date, a time, a
-        ///         <see cref="TimeSpan" /> and a <see cref="Guid" />; <see cref="MetadataValue.List(ReadOnlySpan{MetadataValue})" /> and
-        ///         <see cref="MetadataValue.Object(ReadOnlySpan{ValueTuple{string, MetadataValue}})" /> create a list and an object.
+        ///         A value of any type is stored, as it is. Which types are written, and how values are compared, is described with the
+        ///         item: <see cref="Metadata" />.
         ///     </para>
         /// </remarks>
         /// <param name="key">The key. A key that differs only in case from a stored one replaces it, with its spelling.</param>
-        /// <param name="value">The value.</param>
+        /// <param name="value">The value, of any type.</param>
         /// <returns>A new error with the value.</returns>
         /// <exception cref="ArgumentNullException">
         ///     If the <paramref name="error" /> or the <paramref name="key" /> is <see langword="null" />.
         /// </exception>
-        public Error WithMetadata(string key, MetadataValue value)
+        public Error WithMetadata(string key, object? value)
         {
             ArgumentNullException.ThrowIfNull(error);
 
@@ -111,7 +126,7 @@ public static class MetadataExtensions
         ///     If the <paramref name="error" />, <paramref name="metadata" /> or one of the keys is <see langword="null" />.
         /// </exception>
         [OverloadResolutionPriority(1)]
-        public Error WithMetadata(IEnumerable<KeyValuePair<string, MetadataValue>> metadata)
+        public Error WithMetadata(IEnumerable<KeyValuePair<string, object?>> metadata)
         {
             ArgumentNullException.ThrowIfNull(error);
 
@@ -131,7 +146,7 @@ public static class MetadataExtensions
         /// <exception cref="ArgumentNullException">
         ///     If the <paramref name="error" /> or one of the keys is <see langword="null" />.
         /// </exception>
-        public Error WithMetadata(params ReadOnlySpan<(string Key, MetadataValue Value)> metadata)
+        public Error WithMetadata(params ReadOnlySpan<(string Key, object? Value)> metadata)
         {
             ArgumentNullException.ThrowIfNull(error);
 
@@ -185,12 +200,12 @@ public static class MetadataExtensions
         ///     <c>type</c>).
         /// </remarks>
         /// <param name="key">The key. A key that differs only in case from a stored one replaces it, with its spelling.</param>
-        /// <param name="value">The value.</param>
+        /// <param name="value">The value, of any type. It is stored as it is.</param>
         /// <returns>The same builder.</returns>
         /// <exception cref="ArgumentNullException">
         ///     If the <paramref name="builder" /> or the <paramref name="key" /> is <see langword="null" />.
         /// </exception>
-        public ErrorBuilder WithMetadata(string key, MetadataValue value)
+        public ErrorBuilder WithMetadata(string key, object? value)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(key);
@@ -212,7 +227,7 @@ public static class MetadataExtensions
         ///     is set then.
         /// </exception>
         [OverloadResolutionPriority(1)]
-        public ErrorBuilder WithMetadata(IEnumerable<KeyValuePair<string, MetadataValue>> metadata)
+        public ErrorBuilder WithMetadata(IEnumerable<KeyValuePair<string, object?>> metadata)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(metadata);
@@ -232,7 +247,7 @@ public static class MetadataExtensions
         /// <exception cref="ArgumentNullException">
         ///     If the <paramref name="builder" /> or one of the keys is <see langword="null" />; no value is set then.
         /// </exception>
-        public ErrorBuilder WithMetadata(params ReadOnlySpan<(string Key, MetadataValue Value)> metadata)
+        public ErrorBuilder WithMetadata(params ReadOnlySpan<(string Key, object? Value)> metadata)
         {
             ArgumentNullException.ThrowIfNull(builder);
 

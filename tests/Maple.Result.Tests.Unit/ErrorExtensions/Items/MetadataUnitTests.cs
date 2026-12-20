@@ -42,7 +42,7 @@ public class MetadataUnitTests
 
         // Act & Assert
         sut.Values.ContainsKey("LIMIT").ShouldBeTrue();
-        sut.Values["Limit"].ShouldBe((MetadataValue)100);
+        sut.Values["Limit"].ShouldBe(100);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class MetadataUnitTests
         var sut = Sut.Empty.With("limit", 100);
 
         // Act
-        var exception = Record.Exception(() => ((IDictionary<string, MetadataValue>)sut.Values).Add("unit", "reports"));
+        var exception = Record.Exception(() => ((IDictionary<string, object?>)sut.Values).Add("unit", "reports"));
 
         // Assert
         exception.ShouldBeOfType<NotSupportedException>();
@@ -74,7 +74,7 @@ public class MetadataUnitTests
         // Assert
         result.ShouldNotBeSameAs(sut);
         result.Values.Count.ShouldBe(2);
-        result.Values["unit"].ShouldBe((MetadataValue)"reports");
+        result.Values["unit"].ShouldBe("reports");
         sut.Values.Count.ShouldBe(1);
         Sut.Empty.Values.ShouldBeEmpty();
     }
@@ -89,7 +89,7 @@ public class MetadataUnitTests
         var result = sut.With("LIMIT", 200);
 
         // Assert
-        result.Values.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, MetadataValue>("LIMIT", 200));
+        result.Values.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>("LIMIT", 200));
     }
 
     [Theory]
@@ -105,7 +105,30 @@ public class MetadataUnitTests
         var sut = Sut.Empty.With(key, 1);
 
         // Assert
-        sut.Values[key].ShouldBe((MetadataValue)1);
+        sut.Values[key].ShouldBe(1);
+    }
+
+    [Fact]
+    public void With_ValueOfAnyType_KeepsTheInstance()
+    {
+        // Arrange
+        var value = new Version(1, 2);
+
+        // Act
+        var sut = Sut.Empty.With("version", value);
+
+        // Assert
+        sut.Values["version"].ShouldBeSameAs(value);
+    }
+
+    [Fact]
+    public void With_NullValue_KeepsTheKey()
+    {
+        // Act
+        var sut = Sut.Empty.With("traceId", null);
+
+        // Assert
+        sut.Values.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>("traceId", null));
     }
 
     [Fact]
@@ -161,19 +184,265 @@ public class MetadataUnitTests
 
     #endregion
 
+    #region Equals
+
+    [Fact]
+    public void Equals_SameValuesAddedInAnotherOrder_ReturnsTrue()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100).With("unit", "reports");
+        var other = Sut.Empty.With("unit", "reports").With("limit", 100);
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeTrue();
+        sut.Equals((object)other).ShouldBeTrue();
+        sut.GetHashCode().ShouldBe(other.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_SameItem_ReturnsTrue()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100);
+
+        // Act & Assert
+        sut.Equals(sut).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Equals_EqualValuesOfATypeThatIsNotBuiltIn_ReturnsTrue()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("version", new Version(1, 2));
+        var other = Sut.Empty.With("version", new Version(1, 2));
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeTrue();
+        sut.GetHashCode().ShouldBe(other.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_AnotherValueOfATypeThatIsNotBuiltIn_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("version", new Version(1, 2));
+        var other = Sut.Empty.With("version", new Version(1, 3));
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_SameNumberOfAnotherType_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100);
+        var other = Sut.Empty.With("limit", 100L);
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_ListsWithEqualElementsInTheSameOrder_ReturnsTrue()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("ids", new[] { 1, 2 });
+        var other = Sut.Empty.With("ids", new List<int> { 1, 2 });
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeTrue();
+        sut.GetHashCode().ShouldBe(other.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ListsWithTheElementsInAnotherOrder_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("ids", new[] { 1, 2 });
+        var other = Sut.Empty.With("ids", new[] { 2, 1 });
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_KeyThatDiffersOnlyInCase_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100);
+        var other = Sut.Empty.With("LIMIT", 100);
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_AnotherKey_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100);
+        var other = Sut.Empty.With("unit", 100);
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_AnotherNumberOfValues_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100);
+        var other = sut.With("unit", "reports");
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_NullValueAndAnotherValue_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("traceId", null);
+        var other = Sut.Empty.With("traceId", "abc");
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+        other.Equals(sut).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_NullOrAnotherType_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100);
+
+        // Act & Assert
+        sut.Equals(null).ShouldBeFalse();
+        sut.Equals((object?)null).ShouldBeFalse();
+        sut.Equals("limit").ShouldBeFalse();
+    }
+
+    #endregion
+
     #region Write
 
     [Fact]
     public void Write_Values_WritesAJsonObjectInTheOrderOfTheKeys()
     {
         // Arrange
-        var sut = Sut.Empty.With("unit", "reports").With("limit", 100).With("flags", MetadataValue.List(true, MetadataValue.Null));
+        var sut = Sut.Empty.With("unit", "reports").With("limit", 100).With("flags", new object?[] { true, null });
 
         // Act
         var result = sut.Write();
 
         // Assert
         result.ShouldBe("""{"flags":[true,null],"limit":100,"unit":"reports"}""");
+    }
+
+    [Fact]
+    public void Write_ListsAndDictionariesOfBuiltInValues_WritesThem()
+    {
+        // Arrange
+        var counts = new Dictionary<string, int> { ["b"] = 2, ["a"] = 1 };
+        var sut = Sut.Empty.With("ids", new[] { 1, 2 }).With("names", new List<string> { "a" }).With("counts", counts);
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("""{"counts":{"a":1,"b":2},"ids":[1,2],"names":["a"]}""");
+    }
+
+    [Fact]
+    public void Write_ValueOfATypeThatIsNotBuiltIn_LeavesItOut()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100).With("version", new Version(1, 2)).With("day", DayOfWeek.Friday);
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("""{"limit":100}""");
+    }
+
+    [Fact]
+    public void Write_ListWithAValueOfATypeThatIsNotBuiltIn_LeavesTheListOut()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100).With("versions", new object?[] { 1, new Version(1, 2) });
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("""{"limit":100}""");
+    }
+
+    [Fact]
+    public void Write_DictionaryWithAKeyThatIsNotAText_LeavesTheDictionaryOut()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100).With("names", new Dictionary<int, string> { [1] = "a" });
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("""{"limit":100}""");
+    }
+
+    [Fact]
+    public void Write_ListThatHoldsItself_LeavesTheListOut()
+    {
+        // Arrange
+        var list = new List<object?>();
+        list.Add(list);
+        var sut = Sut.Empty.With("limit", 100).With("cycle", list);
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("""{"limit":100}""");
+    }
+
+    [Fact]
+    public void Write_ListNestedAsDeepAsAnItemWrites_IsReadBack()
+    {
+        // Arrange
+        object? nested = "leaf";
+
+        for (var depth = 0; depth < 64; depth++)
+            nested = new[] { nested };
+
+        var sut = Sut.Empty.With("deep", nested);
+
+        // Act
+        var result = Sut.TryRead(sut.Write(), out var read);
+
+        // Assert
+        result.ShouldBeTrue();
+        read!.Values.ShouldHaveSingleItem().Key.ShouldBe("deep");
+    }
+
+    [Fact]
+    public void Write_ListNestedDeeperThanAnItemWrites_LeavesItOut()
+    {
+        // Arrange
+        object? nested = "leaf";
+
+        for (var depth = 0; depth < 65; depth++)
+            nested = new[] { nested };
+
+        var sut = Sut.Empty.With("deep", nested);
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("{}");
     }
 
     [Fact]
@@ -192,22 +461,37 @@ public class MetadataUnitTests
     #region TryRead
 
     [Fact]
-    public void TryRead_WrittenText_ReadsTheSameValues()
+    public void TryRead_WrittenText_ReadsThePlainValues()
     {
         // Arrange
-        var written = Sut.Empty.With("limit", 100).With("when", new DateOnly(2026, 12, 18)).With("nested", MetadataValue.Object(("a", 1.5m)));
+        var nested = new Dictionary<string, decimal> { ["a"] = 1.5m };
+        var written = Sut.Empty.With("limit", 100).With("when", new DateOnly(2026, 12, 18)).With("nested", nested).With("none", null);
 
         // Act
         var result = Sut.TryRead(written.Write(), out var sut);
 
         // Assert
         result.ShouldBeTrue();
-        sut!.Values.Count.ShouldBe(3);
-        sut.Values["limit"].TryGet<int>(out var limit).ShouldBeTrue();
-        limit.ShouldBe(100);
-        sut.Values["WHEN"].TryGet<DateOnly>(out var when).ShouldBeTrue();
-        when.ShouldBe(new DateOnly(2026, 12, 18));
+        sut!.Values.Count.ShouldBe(4);
+        sut.Values["limit"].ShouldBe(100L);
+        sut.Values["WHEN"].ShouldBe("2026-12-18");
+        sut.Values["nested"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!["a"].ShouldBe(1.5m);
+        sut.Values["none"].ShouldBeNull();
         sut.Write().ShouldBe(written.Write());
+    }
+
+    [Fact]
+    public void TryRead_ValueNestedDeeperThanAnItemWrites_ReturnsFalse()
+    {
+        // Arrange
+        var value = "{\"deep\":" + new string('[', 65) + new string(']', 65) + "}";
+
+        // Act
+        var result = Sut.TryRead(value, out var sut);
+
+        // Assert
+        result.ShouldBeFalse();
+        sut.ShouldBeNull();
     }
 
     [Theory]
@@ -235,7 +519,7 @@ public class MetadataUnitTests
 
         // Assert
         result.ShouldBeTrue();
-        sut!.Values.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, MetadataValue>("LIMIT", 2));
+        sut!.Values.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>("LIMIT", 2L));
     }
 
     #endregion
@@ -246,16 +530,30 @@ public class MetadataUnitTests
     public void GetMembers_Values_ReturnsThemAsPlainValues()
     {
         // Arrange
-        var sut = Sut.Empty.With("limit", 100).With("unit", "reports").With("tags", MetadataValue.List("a", "b"));
+        var sut = Sut.Empty.With("limit", 100).With("unit", "reports").With("tags", new[] { "a", "b" }).With("when", new DateOnly(2026, 12, 18));
 
         // Act
         var result = sut.GetMembers();
 
         // Assert
-        result.Count.ShouldBe(3);
+        result.Count.ShouldBe(4);
         result["limit"].ShouldBe(100L);
         result["UNIT"].ShouldBe("reports");
         result["tags"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!.ShouldBe(["a", "b"]);
+        result["when"].ShouldBe("2026-12-18");
+    }
+
+    [Fact]
+    public void GetMembers_ValueOfATypeThatIsNotBuiltIn_LeavesItOut()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 100).With("version", new Version(1, 2));
+
+        // Act
+        var result = sut.GetMembers();
+
+        // Assert
+        result.ShouldHaveSingleItem().Key.ShouldBe("limit");
     }
 
     [Fact]
@@ -285,13 +583,15 @@ public class MetadataUnitTests
         // Assert
         result.ShouldBeTrue();
         sut!.Values.Count.ShouldBe(4);
-        sut.Values["limit"].ShouldBe((MetadataValue)100);
-        sut.Values["json"].ShouldBe(MetadataValue.Object(("n", MetadataValue.List(1, 2))));
-        sut.Values["none"].ShouldBe(MetadataValue.Null);
+        sut.Values["limit"].ShouldBe(100L);
+        sut.Values["unit"].ShouldBe("reports");
+        var json = sut.Values["json"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
+        json["n"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!.ShouldBe([1L, 2L]);
+        sut.Values["none"].ShouldBeNull();
     }
 
     [Fact]
-    public void TryReadMembers_MemberOfATypeThatAValueCannotHold_LeavesItOut()
+    public void TryReadMembers_MemberOfATypeThatIsNotBuiltIn_LeavesItOut()
     {
         // Arrange
         var members = new Dictionary<string, object?> { ["limit"] = 100, ["version"] = new Version(1, 0) };
@@ -305,7 +605,7 @@ public class MetadataUnitTests
     }
 
     [Fact]
-    public void TryReadMembers_NoMemberThatAValueCanHold_ReturnsFalse()
+    public void TryReadMembers_NoMemberOfABuiltInType_ReturnsFalse()
     {
         // Arrange
         var members = new Dictionary<string, object?> { ["version"] = new Version(1, 0) };

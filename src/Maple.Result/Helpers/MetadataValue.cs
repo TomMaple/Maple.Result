@@ -16,19 +16,18 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 
-namespace Maple.Results;
+namespace Maple.Results.Helpers;
 
 /// <summary>
-///     A value of the <see cref="Metadata" /> or the <see cref="InternalMetadata" /> of an <see cref="Error" />: nothing, a boolean, a number,
-///     a text, a list of values, or an object with named values.
+///     A value as JSON holds it: nothing, a boolean, a number, a text, a list of values, or an object with named values. The code that
+///     writes and reads the values of an extension item converts them to this form and back.
 /// </summary>
 /// <remarks>
 ///     <para>
 ///         A value is created by an implicit conversion from a <see cref="string" />, a <see cref="bool" />, a <see cref="char" />, a
 ///         numeric type, a <see cref="DateTimeOffset" />, a <see cref="DateTime" />, a <see cref="DateOnly" />, a <see cref="TimeOnly" />, a
-///         <see cref="TimeSpan" /> or a <see cref="Guid" />, and by <see cref="List(ReadOnlySpan{MetadataValue})" /> and
-///         <see cref="Object(ReadOnlySpan{ValueTuple{string, MetadataValue}})" />. A value of any other type does not compile, so that no
-///         value is rejected while an error is built.
+///         <see cref="TimeSpan" /> or a <see cref="Guid" />, and by <see cref="TryFromObject(object?, out MetadataValue)" /> from an object
+///         of one of these types, or from a list or a dictionary of them.
 ///     </para>
 ///     <para>
 ///         A value holds what JSON can hold, so it is the same before and after it is written and read: a number is kept as its digits,
@@ -43,7 +42,7 @@ namespace Maple.Results;
 ///     </para>
 ///     <para>A value is immutable.</para>
 /// </remarks>
-public readonly partial struct MetadataValue : IEquatable<MetadataValue>
+internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
 {
     #region consts
 
@@ -63,7 +62,6 @@ public readonly partial struct MetadataValue : IEquatable<MetadataValue>
     // The types that TryGet reads, each with the method that reads it.
     private static readonly Dictionary<Type, Delegate> Readers = new()
     {
-        [typeof(MetadataValue)] = (Reader<MetadataValue>)TryReadValue,
         [typeof(string)] = (Reader<string>)TryReadString,
         [typeof(bool)] = (Reader<bool>)TryReadBoolean,
         [typeof(char)] = (Reader<char>)TryReadChar,
@@ -104,7 +102,9 @@ public readonly partial struct MetadataValue : IEquatable<MetadataValue>
         [typeof(TimeSpan?)] = (Reader<TimeSpan?>)TryReadNullable<TimeSpan>,
         [typeof(Guid?)] = (Reader<Guid?>)TryReadNullable<Guid>,
         [typeof(IReadOnlyList<MetadataValue>)] = (Reader<IReadOnlyList<MetadataValue>>)TryReadList,
-        [typeof(IReadOnlyDictionary<string, MetadataValue>)] = (Reader<IReadOnlyDictionary<string, MetadataValue>>)TryReadObject
+        [typeof(IReadOnlyDictionary<string, MetadataValue>)] = (Reader<IReadOnlyDictionary<string, MetadataValue>>)TryReadObject,
+        [typeof(IReadOnlyList<object?>)] = (Reader<IReadOnlyList<object?>>)TryReadPlainList,
+        [typeof(IReadOnlyDictionary<string, object?>)] = (Reader<IReadOnlyDictionary<string, object?>>)TryReadPlainObject
     };
 
     #endregion
@@ -198,84 +198,6 @@ public readonly partial struct MetadataValue : IEquatable<MetadataValue>
     }
 
     /// <summary>
-    ///     Creates a list of values.
-    /// </summary>
-    /// <param name="items">The values, in the order of the list.</param>
-    /// <returns>A value of the kind <see cref="MetadataValueKind.List" />.</returns>
-    public static MetadataValue List(params ReadOnlySpan<MetadataValue> items)
-    {
-        var copy = items.ToArray();
-
-        return FromItems(copy);
-    }
-
-    /// <summary>
-    ///     Creates a list of the values of a sequence.
-    /// </summary>
-    /// <param name="items">The values, in the order of the list. They are copied.</param>
-    /// <returns>A value of the kind <see cref="MetadataValueKind.List" />.</returns>
-    /// <exception cref="ArgumentNullException">If <paramref name="items" /> is <see langword="null" />.</exception>
-    public static MetadataValue List(IEnumerable<MetadataValue> items)
-    {
-        ArgumentNullException.ThrowIfNull(items);
-
-        var copy = items.ToArray();
-
-        return FromItems(copy);
-    }
-
-    /// <summary>
-    ///     Creates an object of named values.
-    /// </summary>
-    /// <param name="members">
-    ///     The members of the object: their names and values. A name is compared with its case, and a name that is repeated keeps its last
-    ///     value.
-    /// </param>
-    /// <returns>A value of the kind <see cref="MetadataValueKind.Object" />.</returns>
-    /// <exception cref="ArgumentException">If the name of a member is <see langword="null" />.</exception>
-    public static MetadataValue Object(params ReadOnlySpan<(string Name, MetadataValue Value)> members)
-    {
-        var copy = new Dictionary<string, MetadataValue>(members.Length, StringComparer.Ordinal);
-
-        foreach (var (name, value) in members)
-        {
-            if (name is null)
-                throw new ArgumentException("The name of a member is null.", nameof(members));
-
-            copy[name] = value;
-        }
-
-        return FromMembers(copy);
-    }
-
-    /// <summary>
-    ///     Creates an object of the named values of a sequence.
-    /// </summary>
-    /// <param name="members">
-    ///     The members of the object: their names and values, which are copied. A name is compared with its case, and a name that is
-    ///     repeated keeps its last value.
-    /// </param>
-    /// <returns>A value of the kind <see cref="MetadataValueKind.Object" />.</returns>
-    /// <exception cref="ArgumentNullException">If <paramref name="members" /> is <see langword="null" />.</exception>
-    /// <exception cref="ArgumentException">If the name of a member is <see langword="null" />.</exception>
-    public static MetadataValue Object(IEnumerable<KeyValuePair<string, MetadataValue>> members)
-    {
-        ArgumentNullException.ThrowIfNull(members);
-
-        var copy = new Dictionary<string, MetadataValue>(StringComparer.Ordinal);
-
-        foreach (var (name, value) in members)
-        {
-            if (name is null)
-                throw new ArgumentException("The name of a member is null.", nameof(members));
-
-            copy[name] = value;
-        }
-
-        return FromMembers(copy);
-    }
-
-    /// <summary>
     ///     Returns the value as a text: the text itself, the digits of a number, <c>true</c> or <c>false</c>, the JSON of a list or an
     ///     object, and an empty text for no value.
     /// </summary>
@@ -310,14 +232,12 @@ public readonly partial struct MetadataValue : IEquatable<MetadataValue>
     ///             <c>NaN</c>, <c>Infinity</c> and <c>-Infinity</c> are read as a <see cref="float" /> or a <see cref="double" />;
     ///         </item>
     ///         <item>
-    ///             a list as an <see cref="IReadOnlyList{T}" /> of <see cref="MetadataValue" />;
+    ///             a list as an <see cref="IReadOnlyList{T}" /> of <see cref="MetadataValue" />, or of <see cref="object" /> with plain
+    ///             values (see <see cref="ToPlainValue" />);
     ///         </item>
     ///         <item>
     ///             an object as an <see cref="IReadOnlyDictionary{TKey, TValue}" /> of <see cref="string" /> and
-    ///             <see cref="MetadataValue" />;
-    ///         </item>
-    ///         <item>
-    ///             any value, also one that holds nothing, as a <see cref="MetadataValue" />.
+    ///             <see cref="MetadataValue" />, or of <see cref="string" /> and <see cref="object" /> with plain values.
     ///         </item>
     ///     </list>
     ///     <para>
@@ -325,8 +245,8 @@ public readonly partial struct MetadataValue : IEquatable<MetadataValue>
     ///         any other type, e.g., an <see cref="object" />, an interface or an enum.
     ///     </para>
     ///     <para>
-    ///         A number is never read as a text, and a text of digits never as a number; a value that holds nothing is read only as a
-    ///         <see cref="MetadataValue" />. This method never throws.
+    ///         A number is never read as a text, and a text of digits never as a number; a value that holds nothing is not read. This
+    ///         method never throws.
     ///     </para>
     /// </remarks>
     /// <typeparam name="T">The type to read the value as.</typeparam>
@@ -587,6 +507,24 @@ public readonly partial struct MetadataValue : IEquatable<MetadataValue>
         return result is not null;
     }
 
+    private static bool TryReadPlainList(MetadataValue value, [MaybeNullWhen(false)] out IReadOnlyList<object?> result)
+    {
+        result = value.Kind == MetadataValueKind.List
+            ? value.ToPlainList()
+            : null;
+
+        return result is not null;
+    }
+
+    private static bool TryReadPlainObject(MetadataValue value, [MaybeNullWhen(false)] out IReadOnlyDictionary<string, object?> result)
+    {
+        result = value.Kind == MetadataValueKind.Object
+            ? value.ToPlainMembers()
+            : null;
+
+        return result is not null;
+    }
+
     private static bool TryReadString(MetadataValue value, [MaybeNullWhen(false)] out string result)
     {
         result = value.StringText;
@@ -601,12 +539,6 @@ public readonly partial struct MetadataValue : IEquatable<MetadataValue>
     private static bool TryReadTimeSpan(MetadataValue value, out TimeSpan result)
     {
         return TimeSpan.TryParseExact(value.StringText, TimeSpanFormat, CultureInfo.InvariantCulture, out result);
-    }
-
-    private static bool TryReadValue(MetadataValue value, out MetadataValue result)
-    {
-        result = value;
-        return true;
     }
 
     #endregion

@@ -16,10 +16,11 @@ using System.Diagnostics.CodeAnalysis;
 namespace Maple.Results.Helpers;
 
 /// <summary>
-///     The values of a metadata item by their keys, which are compared ignoring case. It is read-only for everything that gets it as a
-///     dictionary; the item that owns it changes <see cref="Items" /> only while a builder is its only owner.
+///     The values of a metadata item by their keys, which are compared ignoring case. The values are stored as they were given. The
+///     dictionary is read-only for everything that gets it as a dictionary; the item that owns it changes <see cref="Items" /> only while
+///     a builder is its only owner.
 /// </summary>
-internal sealed class MetadataDictionary : ReadOnlyDictionary<string, MetadataValue>
+internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
 {
     #region consts
 
@@ -32,11 +33,11 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, MetadataVa
     #region constructors
 
     internal MetadataDictionary()
-        : this(new Dictionary<string, MetadataValue>(KeyComparer))
+        : this(new Dictionary<string, object?>(KeyComparer))
     {
     }
 
-    private MetadataDictionary(Dictionary<string, MetadataValue> items)
+    private MetadataDictionary(Dictionary<string, object?> items)
         : base(items)
     {
         Items = items;
@@ -44,22 +45,68 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, MetadataVa
 
     #endregion
 
-    internal Dictionary<string, MetadataValue> Items { get; }
+    internal Dictionary<string, object?> Items { get; }
 
     /// <summary>
-    ///     Creates a copy that shares nothing with this dictionary.
+    ///     Creates a copy that shares nothing with this dictionary, but the values themselves.
     /// </summary>
     internal MetadataDictionary Copy()
     {
-        var items = new Dictionary<string, MetadataValue>(Items, KeyComparer);
+        var items = new Dictionary<string, object?>(Items, KeyComparer);
 
         return new MetadataDictionary(items);
     }
 
     /// <summary>
+    ///     Returns a hash code of the keys and the values, which is the same for dictionaries with the same values
+    ///     (<see cref="HasSameValues" />).
+    /// </summary>
+    internal int GetValuesHashCode()
+    {
+        // The entries are combined with an operation whose result does not depend on their order.
+        var hashCode = 0;
+
+        foreach (var (key, value) in Items)
+        {
+            var valueHashCode = MetadataValueComparer.GetHashCode(value);
+            hashCode ^= HashCode.Combine(key, valueHashCode);
+        }
+
+        return hashCode;
+    }
+
+    /// <summary>
+    ///     Determines whether the <paramref name="other" /> dictionary has equal values (see <see cref="MetadataValueComparer" />) under
+    ///     the same keys, whatever their order. The keys are compared with their spelling, though they are looked up ignoring case, as the
+    ///     spelling is written.
+    /// </summary>
+    internal bool HasSameValues(MetadataDictionary other)
+    {
+        if (ReferenceEquals(this, other))
+            return true;
+
+        if (Count != other.Count)
+            return false;
+
+        var otherLookup = other.Items.GetAlternateLookup<ReadOnlySpan<char>>();
+
+        foreach (var (key, value) in Items)
+        {
+            var isSame = otherLookup.TryGetValue(key, out var otherKey, out var otherValue)
+                && string.Equals(key, otherKey, StringComparison.Ordinal)
+                && MetadataValueComparer.Equal(value, otherValue);
+
+            if (!isSame)
+                return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
     ///     Sets the value of a key. A key that differs only in case from a stored one replaces it, with its spelling.
     /// </summary>
-    internal void Set(string key, MetadataValue value)
+    internal void Set(string key, object? value)
     {
         // The indexer would keep the spelling of the stored key, so the entry is removed first.
         Items.Remove(key);
@@ -67,20 +114,24 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, MetadataVa
     }
 
     /// <summary>
-    ///     Returns the values as plain values (see <see cref="MetadataValue.ToPlainValue" />).
+    ///     Returns the values that are written as plain values (see <see cref="MetadataValue.ToPlainValue" />). A value of a type that is
+    ///     not written is left out.
     /// </summary>
     internal ImmutableStringDictionary ToPlainMembers()
     {
         var members = new Dictionary<string, object?>(Items.Count, ImmutableStringDictionary.KeyComparer);
 
         foreach (var (key, value) in Items)
-            members[key] = value.ToPlainValue();
+        {
+            if (MetadataValue.TryFromObject(value, out var written))
+                members[key] = written.ToPlainValue();
+        }
 
         return new ImmutableStringDictionary(members);
     }
 
     /// <summary>
-    ///     Reads the values from a JSON object, as <see cref="Write" /> writes them.
+    ///     Reads the values from a JSON object, as <see cref="Write" /> writes them. The values are plain values.
     /// </summary>
     internal static bool TryRead(string? json, [NotNullWhen(true)] out MetadataDictionary? dictionary)
     {
@@ -96,13 +147,17 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, MetadataVa
         dictionary = new MetadataDictionary();
 
         foreach (var (key, member) in members!)
-            dictionary.Set(key, member);
+        {
+            var plainValue = member.ToPlainValue();
+            dictionary.Set(key, plainValue);
+        }
 
         return true;
     }
 
     /// <summary>
-    ///     Reads the values from members with plain values. A member whose value a <see cref="MetadataValue" /> cannot hold is left out.
+    ///     Reads the values from members with plain values or JSON elements, as plain values. A member whose value is of a type that is
+    ///     not written is left out.
     /// </summary>
     /// <returns><see langword="false" /> if no member was read.</returns>
     internal static bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out MetadataDictionary? dictionary)
@@ -111,8 +166,11 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, MetadataVa
 
         foreach (var (key, member) in members)
         {
-            if (MetadataValue.TryFromObject(member, out var value))
-                read.Set(key, value);
+            if (!MetadataValue.TryFromObject(member, out var value))
+                continue;
+
+            var plainValue = value.ToPlainValue();
+            read.Set(key, plainValue);
         }
 
         dictionary = read.Count > 0
@@ -124,10 +182,18 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, MetadataVa
 
     /// <summary>
     ///     Writes the values as a JSON object, in the ordinal order of their keys, so that the same values have the same text whatever the
-    ///     order in which they were added.
+    ///     order in which they were added. A value of a type that is not written is left out.
     /// </summary>
     internal string Write()
     {
-        return MetadataValue.ToJson(this);
+        var members = new Dictionary<string, MetadataValue>(Items.Count, StringComparer.Ordinal);
+
+        foreach (var (key, value) in Items)
+        {
+            if (MetadataValue.TryFromObject(value, out var written))
+                members[key] = written;
+        }
+
+        return MetadataValue.ToJson(members);
     }
 }

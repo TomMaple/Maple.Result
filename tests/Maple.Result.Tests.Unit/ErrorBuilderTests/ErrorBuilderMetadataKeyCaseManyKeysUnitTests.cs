@@ -156,7 +156,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
     {
         // Arrange
         var metadata = CreatePairs(ManyKeys);
-        metadata.Add(new KeyValuePair<string, MetadataValue>("KEY50", -1));
+        metadata.Add(new KeyValuePair<string, object?>("KEY50", -1));
 
         var sut = ErrorBuilder.NotFound(ErrorUri.None, "Missing");
 
@@ -223,10 +223,10 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
 
     #region helper methods
 
-    private static List<KeyValuePair<string, MetadataValue>> CreatePairs(int keyCount)
+    private static List<KeyValuePair<string, object?>> CreatePairs(int keyCount)
     {
         return Enumerable.Range(0, keyCount)
-            .Select(i => new KeyValuePair<string, MetadataValue>($"key{i}", i))
+            .Select(i => new KeyValuePair<string, object?>($"key{i}", i))
             .ToList();
     }
 
@@ -244,10 +244,10 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
         return string.Equals(key, "key50", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static (string Key, MetadataValue Value)[] CreateTuples(int keyCount)
+    private static (string Key, object? Value)[] CreateTuples(int keyCount)
     {
         return Enumerable.Range(0, keyCount)
-            .Select(i => ($"key{i}", (MetadataValue)i))
+            .Select(i => ($"key{i}", (object?)i))
             .ToArray();
     }
 

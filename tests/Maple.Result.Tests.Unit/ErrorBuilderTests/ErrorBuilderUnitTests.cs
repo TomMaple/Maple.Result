@@ -193,7 +193,7 @@ public class ErrorBuilderUnitTests
         sut.AddErrorDetail(new ErrorDetail(null, "Detail")).ShouldBeSameAs(sut);
         sut.WithoutErrorDetails().ShouldBeSameAs(sut);
         sut.WithMetadata("limit", 1).ShouldBeSameAs(sut);
-        sut.WithMetadata([new KeyValuePair<string, MetadataValue>("other", 2)]).ShouldBeSameAs(sut);
+        sut.WithMetadata([new KeyValuePair<string, object?>("other", 2)]).ShouldBeSameAs(sut);
         sut.WithoutMetadata("limit").ShouldBeSameAs(sut);
         sut.WithoutMetadata().ShouldBeSameAs(sut);
     }
@@ -640,7 +640,7 @@ public class ErrorBuilderUnitTests
         result.GetMetadata().Count.ShouldBe(3);
         result.GetMetadata()["limit"].ShouldBe(100);
         result.GetMetadata()["remaining"].ShouldBe(0);
-        result.GetMetadata()["traceId"].ShouldBe(MetadataValue.Null);
+        result.GetMetadata()["traceId"].ShouldBeNull();
     }
 
     [Fact]
@@ -649,7 +649,7 @@ public class ErrorBuilderUnitTests
         // Act
         var result = Sut.LimitExceeded(ErrorUri.None, "Test title")
             .WithMetadata("limit", 100)
-            .WithMetadata(new Dictionary<string, MetadataValue> { ["limit"] = 200, ["policy"] = "monthly" })
+            .WithMetadata(new Dictionary<string, object?> { ["limit"] = 200, ["policy"] = "monthly" })
             .Build();
 
         // Assert
@@ -674,7 +674,7 @@ public class ErrorBuilderUnitTests
         sut.WithMetadata(key, 1);
 
         // Assert
-        sut.Build().GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, MetadataValue>(key, 1));
+        sut.Build().GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>(key, 1));
     }
 
     [Fact]
@@ -698,7 +698,7 @@ public class ErrorBuilderUnitTests
         var sut = Sut.LimitExceeded(ErrorUri.None, "Test title");
 
         // Act
-        var exception = Record.Exception(() => sut.WithMetadata((IEnumerable<KeyValuePair<string, MetadataValue>>)null!));
+        var exception = Record.Exception(() => sut.WithMetadata((IEnumerable<KeyValuePair<string, object?>>)null!));
 
         // Assert
         exception.ShouldNotBeNull();
@@ -713,9 +713,9 @@ public class ErrorBuilderUnitTests
 
         // Act
         var exception = Record.Exception(() => sut.WithMetadata([
-            new KeyValuePair<string, MetadataValue>("limit", 200),
-            new KeyValuePair<string, MetadataValue>("policy", "monthly"),
-            new KeyValuePair<string, MetadataValue>(null!, 429)
+            new KeyValuePair<string, object?>("limit", 200),
+            new KeyValuePair<string, object?>("policy", "monthly"),
+            new KeyValuePair<string, object?>(null!, 429)
         ]));
 
         // Assert
@@ -738,7 +738,7 @@ public class ErrorBuilderUnitTests
         result.GetMetadata().Count.ShouldBe(3);
         result.GetMetadata()["limit"].ShouldBe(200);
         result.GetMetadata()["remaining"].ShouldBe(0);
-        result.GetMetadata()["traceId"].ShouldBe(MetadataValue.Null);
+        result.GetMetadata()["traceId"].ShouldBeNull();
     }
 
     [Fact]
@@ -1201,7 +1201,7 @@ public class ErrorBuilderUnitTests
         var sut = Sut.LimitExceeded(ErrorUri.None, "Test title").WithMetadata("limit", 100);
 
         // Act
-        sut.WithMetadata([new KeyValuePair<string, MetadataValue>("remaining", 0), new KeyValuePair<string, MetadataValue>("type ", 1)]);
+        sut.WithMetadata([new KeyValuePair<string, object?>("remaining", 0), new KeyValuePair<string, object?>("type ", 1)]);
 
         // Assert
         sut.Build().GetMetadata().Keys.ShouldBe(["limit", "remaining", "type "]);

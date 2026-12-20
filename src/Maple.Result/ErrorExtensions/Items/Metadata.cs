@@ -34,9 +34,25 @@ namespace Maple.Results;
 ///         is rejected, so that adding a value never throws while a failure is handled: a package that writes a response leaves out a
 ///         member that the response cannot have (e.g., a blank key, or the name of a standard member such as <c>type</c>).
 ///     </para>
-///     <para>The item is immutable.</para>
+///     <para>
+///         A value is stored as it is given, whatever its type, and it is the caller who keeps it unchanged: the item does not copy
+///         it. These types are written, to a response and to the text of the item: <see langword="null" />, a <see cref="string" />, a
+///         <see cref="bool" />, a <see cref="char" />, the numeric types, <see cref="DateTimeOffset" />, <see cref="DateTime" />,
+///         <see cref="DateOnly" />, <see cref="TimeOnly" />, <see cref="TimeSpan" />, <see cref="Guid" />, a
+///         <see cref="System.Text.Json.JsonElement" />, and a list or a dictionary with text keys of such values (any
+///         <see cref="System.Collections.IEnumerable" /> or <see cref="System.Collections.IDictionary" />, which is enumerated when
+///         the item is written). A value of another type stays in the process: it is left out when the item is written, and so is a
+///         list or a dictionary that holds one, or that is nested deeper than 64 levels.
+///     </para>
+///     <para>
+///         Two items are equal when they have equal values under the same keys, in the same spelling and in any order. Values are
+///         compared with <see cref="object.Equals(object)" />, so the <see cref="int" /> <c>100</c> is not equal to the
+///         <see cref="long" /> <c>100</c>. Lists (any <see cref="System.Collections.ICollection" />) are compared by their count and
+///         then element by element in their order, and dictionaries by their count and then by the value of each key.
+///     </para>
+///     <para>The item is immutable: a change returns a new item.</para>
 /// </remarks>
-public sealed partial class Metadata : IPublicErrorExtension<Metadata>
+public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatable<Metadata>
 {
     #region fields
 
@@ -59,17 +75,49 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>
     public static Metadata Empty { get; } = new(MetadataDictionary.NoValues);
 
     /// <summary>
-    ///     The values by their keys. A key is found whatever its case.
+    ///     The values by their keys, as they were given. A key is found whatever its case.
     /// </summary>
-    public IReadOnlyDictionary<string, MetadataValue> Values => _values;
+    public IReadOnlyDictionary<string, object?> Values => _values;
 
     /// <summary>
-    ///     Returns the values as the members of a response: each value under its key, as a plain value.
+    ///     Determines whether the <paramref name="other" /> item has equal values under the same keys.
+    /// </summary>
+    /// <param name="other">The item to compare with.</param>
+    /// <returns><see langword="true" /> if the items are equal; otherwise, <see langword="false" />.</returns>
+    public bool Equals([NotNullWhen(true)] Metadata? other)
+    {
+        return other is not null
+            && _values.HasSameValues(other._values);
+    }
+
+    /// <summary>
+    ///     Determines whether the <paramref name="obj" /> is an item with equal values under the same keys.
+    /// </summary>
+    /// <param name="obj">The object to compare with.</param>
+    /// <returns><see langword="true" /> if the <paramref name="obj" /> is an equal item; otherwise, <see langword="false" />.</returns>
+    public override bool Equals([NotNullWhen(true)] object? obj)
+    {
+        return Equals(obj as Metadata);
+    }
+
+    /// <summary>
+    ///     Returns the hash code of the item, which is the same for equal items.
+    /// </summary>
+    /// <returns>The hash code.</returns>
+    public override int GetHashCode()
+    {
+        return _values.GetValuesHashCode();
+    }
+
+    /// <summary>
+    ///     Returns the values as the members of a response: each value under its key, as a plain value. A value of a type that is not
+    ///     written is left out.
     /// </summary>
     /// <returns>
     ///     The members. A value is <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (a
     ///     <see cref="long" />, or the first of <see cref="ulong" />, <see cref="decimal" /> and <see cref="double" /> that holds it), a
-    ///     read-only list or a read-only dictionary of such values.
+    ///     read-only list or a read-only dictionary of such values. A character, a date, a time, a duration and an identifier are a
+    ///     <see cref="string" /> in one invariant format.
     /// </returns>
     public IReadOnlyDictionary<string, object?> GetMembers()
     {
@@ -78,8 +126,17 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>
     /// <summary>
     ///     Reads an item from the text that <see cref="Write" /> returned.
     /// </summary>
+    /// <remarks>
+    ///     The values of the item are plain values: <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (a
+    ///     <see cref="long" />, or the first of <see cref="ulong" />, <see cref="decimal" /> and <see cref="double" /> that holds it), a
+    ///     read-only list or a read-only dictionary of such values. The extension members read them as the type that the caller asks for,
+    ///     e.g., a text as a <see cref="DateOnly" />.
+    /// </remarks>
     /// <param name="value">The written text: a JSON object.</param>
-    /// <param name="item">The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object.</param>
+    /// <param name="item">
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, or is nested deeper than an item
+    ///     writes.
+    /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
     public static bool TryRead(string? value, [NotNullWhen(true)] out Metadata? item)
     {
@@ -91,13 +148,14 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>
     }
 
     /// <summary>
-    ///     Reads an item from the members of a response that no other code has read: each member becomes a value.
+    ///     Reads an item from the members of a response that no other code has read: each member becomes a plain value (see
+    ///     <see cref="TryRead" />).
     /// </summary>
     /// <param name="members">The members, with plain values or JSON elements.</param>
     /// <param name="item">The item, or <see langword="null" /> if no member was read.</param>
     /// <returns>
-    ///     <see langword="true" /> if at least one member was read; otherwise, <see langword="false" />. A member whose value a
-    ///     <see cref="MetadataValue" /> cannot hold is left out.
+    ///     <see langword="true" /> if at least one member was read; otherwise, <see langword="false" />. A member whose value is of a
+    ///     type that is not written is left out.
     /// </returns>
     /// <exception cref="ArgumentNullException">If <paramref name="members" /> is <see langword="null" />.</exception>
     public static bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out Metadata? item)
@@ -117,10 +175,10 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>
     ///     The key. A key that differs only in case from a stored one replaces it, with its spelling. Any key is stored, also one that a
     ///     response cannot have.
     /// </param>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The value, of any type. It is stored as it is.</param>
     /// <returns>A new item with the value.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
-    public Metadata With(string key, MetadataValue value)
+    public Metadata With(string key, object? value)
     {
         ArgumentNullException.ThrowIfNull(key);
 
@@ -153,10 +211,10 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>
     ///     Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
     /// </summary>
     /// <remarks>
-    ///     Items with the same keys (in the same spelling) and values write the same text, whatever the order in which the values were
-    ///     added, so they are equal as extension items of an <see cref="Error" />.
+    ///     A number is written with its digits, and a character, a date, a time, a duration and an identifier as a text in one invariant
+    ///     format (e.g., <c>2026-12-18</c>). A value of a type that is not written is left out.
     /// </remarks>
-    /// <returns>The text, which <see cref="TryRead" /> reads back.</returns>
+    /// <returns>The text, which <see cref="TryRead" /> reads back as plain values.</returns>
     public string Write()
     {
         return _values.Write();

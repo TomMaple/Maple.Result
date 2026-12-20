@@ -9,6 +9,7 @@
  */
 
 using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
+using System;
 using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
@@ -243,7 +244,92 @@ public class ErrorEqualityUnitTests
         // Act & Assert
         first.Equals(second).ShouldBeFalse();
         (first == second).ShouldBeFalse();
-        first.GetHashCode().ShouldNotBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithEqualMetadataValuesOfATypeThatIsNotWritten_AreEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("version", new Version(1, 2));
+        var second = CreateError().WithMetadata("version", new Version(1, 2));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithDifferentMetadataValuesOfATypeThatIsNotWritten_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("version", new Version(1, 2));
+        var second = CreateError().WithMetadata("version", new Version(1, 3));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithDifferentInternalMetadataValuesOfATypeThatIsNotWritten_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithInternalMetadata("version", new Version(1, 2));
+        var second = CreateError().WithInternalMetadata("version", new Version(1, 3));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+    }
+
+    // Equal values may be written differently (1.0 and 1.00), so the hash code of an error does not cover the text of its metadata.
+    [Fact]
+    public void Equals_ErrorsWithEqualMetadataValuesThatAreWrittenDifferently_AreEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("price", 1.0m);
+        var second = CreateError().WithMetadata("price", 1.00m);
+
+        // Act & Assert
+        first.Equals(second).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithTheSameMetadataNumberOfAnotherType_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("limit", 100);
+        var second = CreateError().WithMetadata("limit", 100L);
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+    }
+
+    // An error that was read in another process holds the text of the item, which is compared with the text of the values.
+    [Fact]
+    public void Equals_ErrorWithMetadataAndErrorWithTheTextOfTheItem_AreEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("limit", 100).WithMetadata("when", new DateOnly(2026, 12, 18));
+        var typeName = ErrorExtensionCollection.GetTypeName<Metadata>();
+        var second = CreateError().ToBuilder().SetUnresolved(typeName, """{"limit":100,"when":"2026-12-18"}""").Build();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeTrue();
+        second.Equals(first).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorWithMetadataAndErrorWithAnotherTextOfTheItem_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("limit", 100);
+        var typeName = ErrorExtensionCollection.GetTypeName<Metadata>();
+        var second = CreateError().ToBuilder().SetUnresolved(typeName, """{"limit":200}""").Build();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+        second.Equals(first).ShouldBeFalse();
     }
 
     [Fact]

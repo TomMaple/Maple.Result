@@ -24,7 +24,7 @@ internal static class MetadataItemHelper
     /// <summary>
     ///     Gets the values of the item of an error; an empty dictionary if the error has no such item.
     /// </summary>
-    internal static IReadOnlyDictionary<string, MetadataValue> GetValues<TItem>(Error error)
+    internal static IReadOnlyDictionary<string, object?> GetValues<TItem>(Error error)
         where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
     {
         return error.TryGet<TItem>(out var item)
@@ -54,7 +54,7 @@ internal static class MetadataItemHelper
     /// <summary>
     ///     Sets the value of a key.
     /// </summary>
-    internal static void Set<TItem>(ErrorBuilder builder, string key, MetadataValue value)
+    internal static void Set<TItem>(ErrorBuilder builder, string key, object? value)
         where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
     {
         var values = GetOwnedValues<TItem>(builder);
@@ -64,7 +64,7 @@ internal static class MetadataItemHelper
     /// <summary>
     ///     Sets the values of the keys of a sequence, all of them or, when a key is <see langword="null" />, none.
     /// </summary>
-    internal static void SetAll<TItem>(ErrorBuilder builder, IEnumerable<KeyValuePair<string, MetadataValue>> metadata, string parameterName)
+    internal static void SetAll<TItem>(ErrorBuilder builder, IEnumerable<KeyValuePair<string, object?>> metadata, string parameterName)
         where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
     {
         var entries = metadata.ToArray();
@@ -81,8 +81,8 @@ internal static class MetadataItemHelper
             values.Set(key, value);
     }
 
-    /// <inheritdoc cref="SetAll{TItem}(ErrorBuilder, IEnumerable{KeyValuePair{string, MetadataValue}}, string)" />
-    internal static void SetAll<TItem>(ErrorBuilder builder, ReadOnlySpan<(string Key, MetadataValue Value)> metadata, string parameterName)
+    /// <inheritdoc cref="SetAll{TItem}(ErrorBuilder, IEnumerable{KeyValuePair{string, object}}, string)" />
+    internal static void SetAll<TItem>(ErrorBuilder builder, ReadOnlySpan<(string Key, object? Value)> metadata, string parameterName)
         where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
     {
         foreach (var (key, _) in metadata)
@@ -98,15 +98,25 @@ internal static class MetadataItemHelper
     }
 
     /// <summary>
-    ///     Reads the value of a key of the item of an error as a <typeparamref name="T" />.
+    ///     Reads the value of a key of the item of an error as a <typeparamref name="T" />: the value itself if it is one, and otherwise
+    ///     what the value converts to (see <see cref="MetadataValue.TryGet{T}" />).
     /// </summary>
     internal static bool TryGet<TItem, T>(Error error, string key, [MaybeNullWhen(false)] out T value)
         where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
     {
         var values = GetValues<TItem>(error);
+        values.TryGetValue(key, out var stored);
 
-        if (values.TryGetValue(key, out var stored))
-            return stored.TryGet(out value);
+        if (stored is T typed)
+        {
+            value = typed;
+            return true;
+        }
+
+        // A value of another type is read as it would be after the error was written and read. Nothing is read from a missing value or
+        // from a null, which converts to a value that holds nothing.
+        if (MetadataValue.TryFromObject(stored, out var written))
+            return written.TryGet(out value);
 
         value = default;
 
