@@ -30,11 +30,9 @@ Provides records and interfaces with the types to use as a returned value of an 
 | ---- | ----------- |
 | [IErrorExtension](IErrorExtension/IErrorExtension.md) | An extension item of an [Error](Error/Error.md): data of a type of its own that the error carries. |
 | [IErrorExtension&lt;TSelf&gt;](IErrorExtensionT/IErrorExtensionT.md) | An extension item of the type `TSelf`, which can be read back from its written value. |
-| [IJsonErrorExtension&lt;TSelf&gt;](IJsonErrorExtensionT/IJsonErrorExtensionT.md) | An extension item of the type `TSelf` whose written value is its JSON. |
 | [IOperationResult](IOperationResult/IOperationResult.md) | Represents the result of an operation (with or without a value) that can either be successful or failed. |
 | [IPublicErrorExtension](IPublicErrorExtension/IPublicErrorExtension.md) | An extension item that the output of a service may carry: it gives a suggested name and a value. |
 | [IPublicErrorExtension&lt;TSelf&gt;](IPublicErrorExtensionT/IPublicErrorExtensionT.md) | An extension item of the type `TSelf` that the output of a service may carry, which can be read back from its value. |
-| [IPublicJsonErrorExtension&lt;TSelf&gt;](IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md) | An extension item of the type `TSelf` that the output of a service may carry, whose value is its JSON. |
 
 ## Enums
 | Name | Description |

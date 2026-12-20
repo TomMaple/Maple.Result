@@ -50,7 +50,7 @@ foreach (var item in error.Extensions)
 }
 ```
 
-`QuotaDetails` is declared in the example of [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md#examples).
+`QuotaDetails` is declared in the example of [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md#examples).
 
 ## See Also
 * [ErrorExtensionCollection](../ErrorExtensionCollection/ErrorExtensionCollection.md)

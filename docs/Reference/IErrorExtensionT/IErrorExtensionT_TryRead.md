@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IErrorExtension.cs#L76" target="_blank">IErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IErrorExtension.cs#L75" target="_blank">IErrorExtension.cs</a>
 
 Creates an item from the text that [Write()](../IErrorExtension/IErrorExtension_Write.md) returned.
 
@@ -26,8 +26,6 @@ When this method returns, the item if the `value` was read; otherwise, `null`. I
 [Error.TryGet&lt;T&gt;(T)](../Error/Error_TryGet.md) calls it for an item that was read from another .NET process, when the code asks for the item.
 
 **This method does not throw:** the value comes from outside the process, and reading an error must not fail because of one item. A value that cannot be read gives `false`, and the error keeps the entry as it is.
-
-An item that is written as JSON gets this method from [IJsonErrorExtension&lt;TSelf&gt;](../IJsonErrorExtensionT/IJsonErrorExtensionT.md).
 
 ## Examples
 See [IErrorExtension.Write()](../IErrorExtension/IErrorExtension_Write.md#examples).

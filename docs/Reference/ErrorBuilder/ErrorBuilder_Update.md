@@ -40,9 +40,10 @@ Unlike [Set&lt;T&gt;(T)](ErrorBuilder_Set.md), it keeps the position of an item 
 
 ## Examples
 ```csharp
-public sealed record Warnings(ImmutableArray<string> Messages) : IJsonErrorExtension<Warnings>
+// An item of the application that holds a list.
+public sealed record Warnings(ImmutableArray<string> Messages) : IErrorExtension<Warnings>
 {
-    public static JsonTypeInfo<Warnings> JsonTypeInfo => AppJsonContext.Default.Warnings;
+    // Write() and TryRead(), see IErrorExtension<TSelf>.
 }
 
 var result = error.ToBuilder()

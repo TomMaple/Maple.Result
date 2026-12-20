@@ -14,12 +14,87 @@ public interface IPublicErrorExtension<TSelf> : IPublicErrorExtension, IErrorExt
 #### `TSelf`
 The type that implements the interface: a class that implements `IPublicErrorExtension<TSelf>` (`where TSelf : class, IPublicErrorExtension<TSelf>`).
 
-Derived [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md)
-
 Implements [IPublicErrorExtension](../IPublicErrorExtension/IPublicErrorExtension.md), [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md), [IErrorExtension](../IErrorExtension/IErrorExtension.md)
 
 ## Examples
-An item with a value and a format of its own is shown in [IPublicErrorExtension.GetValue()](../IPublicErrorExtension/IPublicErrorExtension_GetValue.md#examples). An item whose value is its JSON implements [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md) instead, which needs no code.
+An item whose text and value are its JSON. The type information comes from a source-generated context, so the item works in a trimmed and in a Native AOT application:
+
+```csharp
+public sealed record QuotaDetails(int Limit, int Remaining) : IPublicErrorExtension<QuotaDetails>
+{
+    public static string MemberName => "quota";
+
+    public object? GetValue()
+    {
+        return JsonSerializer.SerializeToElement(this, AppJsonContext.Default.QuotaDetails);
+    }
+
+    public static bool TryRead(string? value, [NotNullWhen(true)] out QuotaDetails? item)
+    {
+        item = null;
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        try
+        {
+            item = JsonSerializer.Deserialize(value, AppJsonContext.Default.QuotaDetails);
+        }
+        catch (JsonException)
+        {
+            // Not the JSON of the item: reading does not throw.
+        }
+
+        return item is not null;
+    }
+
+    public static bool TryReadValue(object? value, [NotNullWhen(true)] out QuotaDetails? item)
+    {
+        item = null;
+        if (value is not JsonElement element)
+            return false;
+
+        try
+        {
+            item = element.Deserialize(AppJsonContext.Default.QuotaDetails);
+        }
+        catch (JsonException)
+        {
+            // Not the JSON of the item: reading does not throw.
+        }
+
+        return item is not null;
+    }
+
+    public string Write()
+    {
+        return JsonSerializer.Serialize(this, AppJsonContext.Default.QuotaDetails);
+    }
+}
+
+[JsonSerializable(typeof(QuotaDetails))]
+internal sealed partial class AppJsonContext : JsonSerializerContext;
+```
+
+```csharp
+var error = Error.LimitExceeded(
+        ErrorUri.Tag("tag:example.com,2026:errors:api/reports/limit-exceeded"),
+        "Cannot generate the report.")
+    .With(new QuotaDetails(Limit: 100, Remaining: 0));
+```
+
+A package that writes problem details then writes the member `quota`:
+
+```json
+{
+  "type": "tag:example.com,2026:errors:api/reports/limit-exceeded",
+  "title": "Cannot generate the report.",
+  "quota": { "Limit": 100, "Remaining": 0 }
+}
+```
+
+The names inside the value are those of the type information of the item, not of the options of the host: `Limit` and `Remaining`, unless the context sets a naming policy (e.g., `[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]`).
+
+An item whose value is a number, with a text of its own, is shown in [IPublicErrorExtension.GetValue()](../IPublicErrorExtension/IPublicErrorExtension_GetValue.md#examples).
 
 ## Remarks
 The item has two representations, each with its way back:
@@ -46,5 +121,4 @@ The item has two representations, each with its way back:
 
 ## See Also
 * [IPublicErrorExtension](../IPublicErrorExtension/IPublicErrorExtension.md)
-* [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md)
 * [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md)

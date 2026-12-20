@@ -14,12 +14,12 @@ public interface IErrorExtension<TSelf> : IErrorExtension
 #### `TSelf`
 The type that implements the interface: a class that implements `IErrorExtension<TSelf>` (`where TSelf : class, IErrorExtension<TSelf>`).
 
-Derived [IJsonErrorExtension&lt;TSelf&gt;](../IJsonErrorExtensionT/IJsonErrorExtensionT.md), [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md)
+Derived [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md)
 
 Implements [IErrorExtension](../IErrorExtension/IErrorExtension.md)
 
 ## Examples
-An item with a format of its own is shown in [IErrorExtension.Write()](../IErrorExtension/IErrorExtension_Write.md#examples). Most items are written as JSON and implement [IJsonErrorExtension&lt;TSelf&gt;](../IJsonErrorExtensionT/IJsonErrorExtensionT.md) or [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md) instead, which need no code.
+An item with a format of its own is shown in [IErrorExtension.Write()](../IErrorExtension/IErrorExtension_Write.md#examples). An item that is written as JSON is shown in [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md#examples).
 
 ## Remarks
 An error holds **at most one item of a type**. Add an item with [Error.With&lt;T&gt;(T)](../Error/Error_With.md) or [ErrorBuilder.Set&lt;T&gt;(T)](../ErrorBuilder/ErrorBuilder_Set.md), and read it with [Error.TryGet&lt;T&gt;(T)](../Error/Error_TryGet.md).
@@ -32,10 +32,8 @@ Choose the interface by what the item is for:
 
 | The item | Implements | To write |
 | -------- | ---------- | -------- |
-| stays in the service, and is written as JSON | [IJsonErrorExtension&lt;TSelf&gt;](../IJsonErrorExtensionT/IJsonErrorExtensionT.md) | `JsonTypeInfo` |
-| may be carried by a response as one member, whose value is its JSON | [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md) | `JsonTypeInfo`, `MemberName` |
-| stays in the service, with a format of its own | [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md) | `Write`, `TryRead` |
-| may be carried by a response, with a value and a format of its own | [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md) | `Write`, `TryRead`, `MemberName`, `GetValue`, `TryReadValue` |
+| stays in the service | [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md) | `Write`, `TryRead` |
+| may be carried by a response | [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md) | `Write`, `TryRead`, `MemberName`, `GetValue`, `TryReadValue` |
 
 ## Methods
 | Name | Description |
@@ -45,6 +43,5 @@ Choose the interface by what the item is for:
 
 ## See Also
 * [IErrorExtension](../IErrorExtension/IErrorExtension.md)
-* [IJsonErrorExtension&lt;TSelf&gt;](../IJsonErrorExtensionT/IJsonErrorExtensionT.md)
 * [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md)
 * [Error.Extensions](../Error/Error_Extensions.md)

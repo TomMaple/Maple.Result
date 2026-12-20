@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IPublicErrorExtension.cs#L90" target="_blank">IPublicErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IPublicErrorExtension.cs#L92" target="_blank">IPublicErrorExtension.cs</a>
 
 Creates an item from the value that [GetValue()](../IPublicErrorExtension/IPublicErrorExtension_GetValue.md) returned, e.g., the one of a member of the response of another service.
 

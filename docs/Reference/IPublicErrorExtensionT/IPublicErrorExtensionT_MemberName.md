@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IPublicErrorExtension.cs#L74" target="_blank">IPublicErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IPublicErrorExtension.cs#L76" target="_blank">IPublicErrorExtension.cs</a>
 
 Gets the name that the items of the type suggest for their value, e.g., `quota`.
 
@@ -23,7 +23,7 @@ It should start with a letter, consist of letters, digits and `_`, and be at lea
 An item is read from the member of a response that has this name, see [TryReadValue(Object, TSelf)](IPublicErrorExtensionT_TryReadValue.md).
 
 ## Examples
-See [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md#examples).
+See [IPublicErrorExtension&lt;TSelf&gt;](IPublicErrorExtensionT.md#examples).
 
 ## See Also
 * [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md)

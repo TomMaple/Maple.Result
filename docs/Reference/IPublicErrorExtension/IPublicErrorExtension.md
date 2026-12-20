@@ -30,7 +30,7 @@ A library that builds an output from an error (e.g., a problem details response,
 
 **The item does not decide what the output looks like.** It hands over one value and suggests a name for it. The library may write the value under that name, under a name of its own, or in the place that its format has for it: a package that writes problem details writes the values of [Metadata](../Metadata/Metadata.md) as members of their own, and may write the [ErrorDetails](../ErrorDetails/ErrorDetails.md) in another shape, which it builds from the typed members of the item.
 
-An item type does not implement this interface directly, but [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md) or [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md).
+An item type does not implement this interface directly, but [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md).
 
 ## Properties
 | Name | Description |
@@ -45,5 +45,4 @@ An item type does not implement this interface directly, but [IPublicErrorExtens
 
 ## See Also
 * [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md)
-* [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md)
 * [Extension items of problem details](../../problem-details.md#extension-items-extension-members)

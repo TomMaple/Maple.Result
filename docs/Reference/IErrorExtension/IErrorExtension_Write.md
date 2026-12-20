@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IErrorExtension.cs#L44" target="_blank">IErrorExtension.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/IErrorExtension.cs#L43" target="_blank">IErrorExtension.cs</a>
 
 Returns the value of the item as a text, in a format that the item chooses.
 
@@ -23,7 +23,7 @@ The text is used for two things:
 
 The same item therefore always returns the same text: write the members in a fixed order and in a format that does not depend on the culture or on the options of the host. The method is called at most once for an item of an error, when the value is first needed, and it should not throw.
 
-An item that is written as JSON gets this method from [IJsonErrorExtension&lt;TSelf&gt;](../IJsonErrorExtensionT/IJsonErrorExtensionT.md).
+The format is the choice of the item. An item that writes its JSON takes the type information from a source-generated [JsonSerializerContext](https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonserializercontext) of its own, so that it works in a trimmed and in a Native AOT application and its text does not depend on the options of the host; see the example of [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md#examples).
 
 ## Examples
 ```csharp

@@ -23,7 +23,7 @@ The value is one of these, so that every library that builds an output can conve
 * a read-only dictionary with string keys of such values (e.g., `IReadOnlyDictionary<string, object?>`);
 * a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement).
 
-An item that is written as JSON gets this method from [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md): the value is the JSON of the item.
+An item whose value is its JSON returns it as a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement); see the example of [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md#examples).
 
 An item type may also return its value with its type, for the code that knows the type: [ErrorDetails.GetValue()](../ErrorDetails/ErrorDetails_GetValue.md) returns a list, and [Metadata.GetValue()](../Metadata/Metadata_GetValue.md) a dictionary.
 
@@ -76,4 +76,3 @@ public sealed record RetryHint(int Seconds) : IPublicErrorExtension<RetryHint>
 * [IPublicErrorExtension](../IPublicErrorExtension/IPublicErrorExtension.md)
 * [MemberName](IPublicErrorExtension_MemberName.md)
 * [IPublicErrorExtension&lt;TSelf&gt;.TryReadValue(Object, TSelf)](../IPublicErrorExtensionT/IPublicErrorExtensionT_TryReadValue.md)
-* [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md)
