@@ -28,7 +28,7 @@ internal interface IMetadataErrorExtension<TSelf> : IMetadataErrorExtension
     where TSelf : IMetadataErrorExtension<TSelf>
 {
     /// <summary>
-    ///     Creates an item that holds the <paramref name="values" />, which it does not copy.
+    ///     Creates an item that holds the <paramref name="dictionary" />, which it does not copy.
     /// </summary>
-    static abstract TSelf Create(MetadataDictionary values);
+    static abstract TSelf Create(MetadataDictionary dictionary);
 }

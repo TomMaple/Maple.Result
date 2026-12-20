@@ -18,8 +18,8 @@ public sealed partial class InternalMetadata : IMetadataErrorExtension<InternalM
 {
     MetadataDictionary IMetadataErrorExtension.Dictionary => _values;
 
-    static InternalMetadata IMetadataErrorExtension<InternalMetadata>.Create(MetadataDictionary values)
+    static InternalMetadata IMetadataErrorExtension<InternalMetadata>.Create(MetadataDictionary dictionary)
     {
-        return new InternalMetadata(values);
+        return new InternalMetadata(dictionary);
     }
 }

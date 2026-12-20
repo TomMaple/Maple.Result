@@ -68,9 +68,9 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
 
     #region constructors
 
-    private Metadata(MetadataDictionary values)
+    private Metadata(MetadataDictionary dictionary)
     {
-        _values = values;
+        _values = dictionary;
     }
 
     #endregion
@@ -170,8 +170,8 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
     public static bool TryRead(string? value, [NotNullWhen(true)] out Metadata? item)
     {
-        item = MetadataDictionary.TryRead(value, out var values)
-            ? new Metadata(values)
+        item = MetadataDictionary.TryRead(value, out var dictionary)
+            ? new Metadata(dictionary)
             : null;
 
         return item is not null;
@@ -191,8 +191,8 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// </returns>
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out Metadata? item)
     {
-        item = MetadataDictionary.TryReadValue(value, out var values)
-            ? new Metadata(values)
+        item = MetadataDictionary.TryReadValue(value, out var dictionary)
+            ? new Metadata(dictionary)
             : null;
 
         return item is not null;
@@ -211,10 +211,10 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     {
         ArgumentNullException.ThrowIfNull(key);
 
-        var values = _values.Copy();
-        values.Set(key, value);
+        var dictionary = _values.Copy();
+        dictionary.Set(key, value);
 
-        return new Metadata(values);
+        return new Metadata(dictionary);
     }
 
     /// <summary>
@@ -230,10 +230,10 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
         if (!_values.ContainsKey(key))
             return this;
 
-        var values = _values.Copy();
-        values.Items.Remove(key);
+        var dictionary = _values.Copy();
+        dictionary.Items.Remove(key);
 
-        return new Metadata(values);
+        return new Metadata(dictionary);
     }
 
     /// <summary>

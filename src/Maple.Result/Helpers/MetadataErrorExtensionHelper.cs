@@ -44,10 +44,10 @@ internal static class MetadataErrorExtensionHelper
         if (!hasKey)
             return;
 
-        var values = GetWritableValues<TItem>(builder);
-        values.Items.Remove(key);
+        var dictionary = GetWritableDictionary<TItem>(builder);
+        dictionary.Items.Remove(key);
 
-        if (values.Count == 0)
+        if (dictionary.Count == 0)
             builder.Remove<TItem>();
     }
 
@@ -57,8 +57,8 @@ internal static class MetadataErrorExtensionHelper
     internal static void Set<TItem>(ErrorBuilder builder, string key, object? value)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
-        var values = GetWritableValues<TItem>(builder);
-        values.Set(key, value);
+        var dictionary = GetWritableDictionary<TItem>(builder);
+        dictionary.Set(key, value);
     }
 
     /// <summary>
@@ -75,10 +75,10 @@ internal static class MetadataErrorExtensionHelper
         if (entries.Length == 0)
             return;
 
-        var values = GetWritableValues<TItem>(builder);
+        var dictionary = GetWritableDictionary<TItem>(builder);
 
         foreach (var (key, value) in entries)
-            values.Set(key, value);
+            dictionary.Set(key, value);
     }
 
     /// <inheritdoc cref="SetAll{TItem}(ErrorBuilder, IEnumerable{KeyValuePair{string, object}}, string)" />
@@ -91,10 +91,10 @@ internal static class MetadataErrorExtensionHelper
         if (metadata.IsEmpty)
             return;
 
-        var values = GetWritableValues<TItem>(builder);
+        var dictionary = GetWritableDictionary<TItem>(builder);
 
         foreach (var (key, value) in metadata)
-            values.Set(key, value);
+            dictionary.Set(key, value);
     }
 
     /// <summary>
@@ -104,8 +104,8 @@ internal static class MetadataErrorExtensionHelper
     internal static bool TryGet<TItem, T>(Error error, string key, [MaybeNullWhen(false)] out T value)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
-        var values = GetValues<TItem>(error);
-        values.TryGetValue(key, out var stored);
+        var dictionary = GetValues<TItem>(error);
+        dictionary.TryGetValue(key, out var stored);
 
         if (stored is T typed)
         {
@@ -125,16 +125,16 @@ internal static class MetadataErrorExtensionHelper
 
     #region helper methods
 
-    private static MetadataDictionary GetWritableValues<TItem>(ErrorBuilder builder)
+    private static MetadataDictionary GetWritableDictionary<TItem>(ErrorBuilder builder)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         var item = builder.GetWritable<TItem>(static current =>
         {
-            var values = current is null
+            var dictionary = current is null
                 ? new MetadataDictionary()
                 : current.Dictionary.Copy();
 
-            return TItem.Create(values);
+            return TItem.Create(dictionary);
         });
 
         return item.Dictionary;

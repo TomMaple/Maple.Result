@@ -65,9 +65,9 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
 
     #region constructors
 
-    private InternalMetadata(MetadataDictionary values)
+    private InternalMetadata(MetadataDictionary dictionary)
     {
-        _values = values;
+        _values = dictionary;
     }
 
     #endregion
@@ -134,8 +134,8 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
     public static bool TryRead(string? value, [NotNullWhen(true)] out InternalMetadata? item)
     {
-        item = MetadataDictionary.TryRead(value, out var values)
-            ? new InternalMetadata(values)
+        item = MetadataDictionary.TryRead(value, out var dictionary)
+            ? new InternalMetadata(dictionary)
             : null;
 
         return item is not null;
@@ -154,10 +154,10 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     {
         ArgumentNullException.ThrowIfNull(key);
 
-        var values = _values.Copy();
-        values.Set(key, value);
+        var dictionary = _values.Copy();
+        dictionary.Set(key, value);
 
-        return new InternalMetadata(values);
+        return new InternalMetadata(dictionary);
     }
 
     /// <summary>
@@ -173,10 +173,10 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
         if (!_values.ContainsKey(key))
             return this;
 
-        var values = _values.Copy();
-        values.Items.Remove(key);
+        var dictionary = _values.Copy();
+        dictionary.Items.Remove(key);
 
-        return new InternalMetadata(values);
+        return new InternalMetadata(dictionary);
     }
 
     /// <summary>

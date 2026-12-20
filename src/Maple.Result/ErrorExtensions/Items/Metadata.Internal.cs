@@ -27,8 +27,8 @@ public sealed partial class Metadata : IMetadataErrorExtension<Metadata>
         return TryReadValue(members, out item);
     }
 
-    static Metadata IMetadataErrorExtension<Metadata>.Create(MetadataDictionary values)
+    static Metadata IMetadataErrorExtension<Metadata>.Create(MetadataDictionary dictionary)
     {
-        return new Metadata(values);
+        return new Metadata(dictionary);
     }
 }
