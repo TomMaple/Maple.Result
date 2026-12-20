@@ -25,11 +25,6 @@ Provides records and interfaces with the types to use as a returned value of an 
 | [MetadataExtensions](MetadataExtensions/MetadataExtensions.md) | Extension methods of [Error](Error/Error.md) and [ErrorBuilder](ErrorBuilder/ErrorBuilder.md) that read and change the metadata of an error. |
 | [ResultConfiguration](ResultConfiguration/ResultConfiguration.md) | Global settings of the library, e.g., the default context of the asynchronous extension methods. |
 
-## Structs
-| Name | Description |
-| ---- | ----------- |
-| [MetadataValue](MetadataValue/MetadataValue.md) | A value of the [Metadata](Metadata/Metadata.md) or the [InternalMetadata](InternalMetadata/InternalMetadata.md) of an error: nothing, a boolean, a number, a text, a list of values, or an object with named values. |
-
 ## Interfaces
 | Name | Description |
 | ---- | ----------- |
@@ -45,7 +40,6 @@ Provides records and interfaces with the types to use as a returned value of an 
 | Name | Description |
 | ---- | ----------- |
 | [ErrorCategory](ErrorCategory.md) | Specifies the category of the error that occurred during an operation. |
-| [MetadataValueKind](MetadataValueKind.md) | Specifies what a [MetadataValue](MetadataValue/MetadataValue.md) holds. |
 
 ## See Also
 * [Maple.Results.Extensions namespace](Extensions/namespace.md)

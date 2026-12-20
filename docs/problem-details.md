@@ -141,19 +141,22 @@ The members of an item are not checked when it is added to an error, so that bui
 * The error details of several items are merged into one `errors` member (see [Error details](#error-details-errors)).
 
 ### Metadata
-Each value of the [Metadata](Reference/Metadata/Metadata.md) item is a top-level extension member: the key is the name of the member, and the [value](Reference/MetadataValue/MetadataValue.md) is written as the JSON that it holds:
+Each value of the [Metadata](Reference/Metadata/Metadata.md) item that is of one of the types below is a top-level extension member: the key is the name of the member, and the value is written as this JSON:
 
 | Value | JSON |
 | ----- | ---- |
-| no value (`MetadataValue.Null`, a `null` text) | `null` |
-| a boolean | `true` or `false` |
-| a number | a number, with the digits of the value (e.g., `100`, `12.50`) |
-| a text | a string |
-| a character, a date, a time, a `TimeSpan`, a `Guid` | a string in one invariant format, e.g., `"2026-12-18T09:30:15+01:00"`, `"00:00:30"` |
-| a list (`MetadataValue.List(…)`) | an array |
-| an object (`MetadataValue.Object(…)`) | an object |
+| `null` | `null` |
+| a `Boolean` | `true` or `false` |
+| a number, of any numeric type | a number, with the digits of the value (e.g., `100`, `12.50`) |
+| a `String` | a string |
+| a `Char`, a `DateTimeOffset`, a `DateTime`, a `DateOnly`, a `TimeOnly`, a `TimeSpan`, a `Guid` | a string in one invariant format, e.g., `"2026-12-18T09:30:15+01:00"`, `"00:00:30"` |
+| a list of such values (any `IEnumerable`, e.g., an array or a `List<T>`) | an array |
+| a dictionary with text keys of such values (any `IDictionary`, e.g., a `Dictionary<String, Int32>`) | an object |
+| a `JsonElement` | its JSON |
 
 A number that is not finite (`NaN`, `Infinity`, `-Infinity`) is a string, as JSON has no number for it.
+
+**A value of another type is not written.** Any object can be a metadata value, and the code of the service reads it back as it is (`TryGetMetadata<T>()`). A response has no member for a value of a type that is not in the table (e.g., an enum, a `Uri`, or an object of a type of the application), nor for a list or a dictionary that holds such a value or is nested deeper than 64 levels. Nothing throws: to send such a value, add what the client should see (e.g., the name of an enum, or the text of a `Uri`).
 
 **No key is rejected when a value is added:** an error is built while a failure is handled, and an exception there would replace the failure. `WithMetadata()` throws only for a `null` key. Instead, the package that writes the response leaves out a value that the response cannot have:
 

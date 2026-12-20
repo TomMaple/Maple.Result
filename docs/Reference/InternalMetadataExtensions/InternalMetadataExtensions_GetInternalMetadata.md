@@ -2,12 +2,12 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L39" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L41" target="_blank">InternalMetadataExtensions.cs</a>
 
 Gets the internal metadata of the error: the values of its [InternalMetadata](../InternalMetadata/InternalMetadata.md) item by their keys.
 
 ```csharp
-public static IReadOnlyDictionary<string, MetadataValue> GetInternalMetadata(this Error error);
+public static IReadOnlyDictionary<string, object?> GetInternalMetadata(this Error error);
 ```
 
 ### Parameters
@@ -15,9 +15,9 @@ public static IReadOnlyDictionary<string, MetadataValue> GetInternalMetadata(thi
 The error.
 
 ### Returns
-[IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)&lt;[String](https://learn.microsoft.com/dotnet/api/system.string), [MetadataValue](../MetadataValue/MetadataValue.md)&gt;
+[IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)&lt;[String](https://learn.microsoft.com/dotnet/api/system.string), [Object](https://learn.microsoft.com/dotnet/api/system.object)&gt;
 
-The values, in which a key is found whatever its case; an empty dictionary if the error has none.
+The values as they were given, in which a key is found whatever its case; an empty dictionary if the error has none.
 
 ### Exceptions
 [ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception)
@@ -36,4 +36,3 @@ foreach (var (key, value) in error.GetInternalMetadata())
 ## See Also
 * [InternalMetadataExtensions](InternalMetadataExtensions.md)
 * [InternalMetadata](../InternalMetadata/InternalMetadata.md)
-* [MetadataValue](../MetadataValue/MetadataValue.md)

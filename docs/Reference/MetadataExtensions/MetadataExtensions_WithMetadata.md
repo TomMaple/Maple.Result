@@ -8,29 +8,29 @@ Adds values to the metadata of an [Error](../Error/Error.md), or of the error th
 ## Overloads
 | Name | Description |
 | ---- | ----------- |
-| [WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)](#withmetadataerror-ienumerablekeyvaluepairstring-metadatavalue) | Returns a copy of the error with the values of a sequence in its metadata. |
-| [WithMetadata(Error, ReadOnlySpan&lt;(String, MetadataValue)&gt;)](#withmetadataerror-readonlyspanstring-metadatavalue) | Returns a copy of the error with several values in its metadata. |
-| [WithMetadata(Error, String, MetadataValue)](#withmetadataerror-string-metadatavalue) | Returns a copy of the error with a value in its metadata. |
-| [WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)](#withmetadataerrorbuilder-ienumerablekeyvaluepairstring-metadatavalue) | Sets the values of a sequence in the metadata. |
-| [WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, MetadataValue)&gt;)](#withmetadataerrorbuilder-readonlyspanstring-metadatavalue) | Sets several values in the metadata. |
-| [WithMetadata(ErrorBuilder, String, MetadataValue)](#withmetadataerrorbuilder-string-metadatavalue) | Sets a value in the metadata. |
+| [WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](#withmetadataerror-ienumerablekeyvaluepairstring-object) | Returns a copy of the error with the values of a sequence in its metadata. |
+| [WithMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)](#withmetadataerror-readonlyspanstring-object) | Returns a copy of the error with several values in its metadata. |
+| [WithMetadata(Error, String, Object)](#withmetadataerror-string-object) | Returns a copy of the error with a value in its metadata. |
+| [WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](#withmetadataerrorbuilder-ienumerablekeyvaluepairstring-object) | Sets the values of a sequence in the metadata. |
+| [WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)](#withmetadataerrorbuilder-readonlyspanstring-object) | Sets several values in the metadata. |
+| [WithMetadata(ErrorBuilder, String, Object)](#withmetadataerrorbuilder-string-object) | Sets a value in the metadata. |
 
 
-## WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L114" target="_blank">MetadataExtensions.cs</a>
+## WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L129" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with the values of a sequence under their keys of its metadata.
 
 ```csharp
 [OverloadResolutionPriority(1)]
-public static Error WithMetadata(this Error error, IEnumerable<KeyValuePair<string, MetadataValue>> metadata);
+public static Error WithMetadata(this Error error, IEnumerable<KeyValuePair<string, object?>> metadata);
 ```
 
 ### Parameters
 #### `error` [Error](../Error/Error.md)
 The error.
 
-#### `metadata` [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1)&lt;[KeyValuePair](https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2)&lt;[String](https://learn.microsoft.com/dotnet/api/system.string), [MetadataValue](../MetadataValue/MetadataValue.md)&gt;&gt;
+#### `metadata` [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1)&lt;[KeyValuePair](https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2)&lt;[String](https://learn.microsoft.com/dotnet/api/system.string), [Object](https://learn.microsoft.com/dotnet/api/system.object)&gt;&gt;
 The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
 
 ### Returns
@@ -45,26 +45,26 @@ The `error`, the `metadata` or one of the keys is `null`.
 
 ### Examples
 ```csharp
-var values = new Dictionary<string, MetadataValue> { ["limit"] = 100 };
+var values = new Dictionary<string, object?> { ["limit"] = 100 };
 
 error = error.WithMetadata(values);
 ```
 
 
-## WithMetadata(Error, ReadOnlySpan&lt;(String, MetadataValue)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L134" target="_blank">MetadataExtensions.cs</a>
+## WithMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L149" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with the values under their keys of its metadata.
 
 ```csharp
-public static Error WithMetadata(this Error error, params ReadOnlySpan<(string Key, MetadataValue Value)> metadata);
+public static Error WithMetadata(this Error error, params ReadOnlySpan<(string Key, object? Value)> metadata);
 ```
 
 ### Parameters
 #### `error` [Error](../Error/Error.md)
 The error.
 
-#### `metadata` [ReadOnlySpan](https://learn.microsoft.com/dotnet/api/system.readonlyspan-1)&lt;([String](https://learn.microsoft.com/dotnet/api/system.string), [MetadataValue](../MetadataValue/MetadataValue.md))&gt;
+#### `metadata` [ReadOnlySpan](https://learn.microsoft.com/dotnet/api/system.readonlyspan-1)&lt;([String](https://learn.microsoft.com/dotnet/api/system.string), [Object](https://learn.microsoft.com/dotnet/api/system.object))&gt;
 The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
 
 ### Returns
@@ -83,13 +83,13 @@ error = error.WithMetadata(("limit", 100), ("unit", "reports"));
 ```
 
 
-## WithMetadata(Error, String, MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L94" target="_blank">MetadataExtensions.cs</a>
+## WithMetadata(Error, String, Object)
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L109" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with a value under a key of its metadata.
 
 ```csharp
-public static Error WithMetadata(this Error error, string key, MetadataValue value);
+public static Error WithMetadata(this Error error, string key, object? value);
 ```
 
 ### Parameters
@@ -99,8 +99,8 @@ The error.
 #### `key` [String](https://learn.microsoft.com/dotnet/api/system.string)
 The key. A key that differs only in case from a stored one replaces it, with its spelling.
 
-#### `value` [MetadataValue](../MetadataValue/MetadataValue.md)
-The value.
+#### `value` [Object](https://learn.microsoft.com/dotnet/api/system.object)
+The value, of any type.
 
 ### Returns
 [Error](../Error/Error.md)
@@ -122,8 +122,8 @@ var error = Error.LimitExceeded(
 ```
 
 
-## WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L215" target="_blank">MetadataExtensions.cs</a>
+## WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L230" target="_blank">MetadataExtensions.cs</a>
 
 Sets the values of a sequence under their keys of the metadata.
 
@@ -131,14 +131,14 @@ Sets the values of a sequence under their keys of the metadata.
 [OverloadResolutionPriority(1)]
 public static ErrorBuilder WithMetadata(
         this ErrorBuilder builder,
-        IEnumerable<KeyValuePair<string, MetadataValue>> metadata);
+        IEnumerable<KeyValuePair<string, object?>> metadata);
 ```
 
 ### Parameters
 #### `builder` [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md)
 The builder.
 
-#### `metadata` [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1)&lt;[KeyValuePair](https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2)&lt;[String](https://learn.microsoft.com/dotnet/api/system.string), [MetadataValue](../MetadataValue/MetadataValue.md)&gt;&gt;
+#### `metadata` [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1)&lt;[KeyValuePair](https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2)&lt;[String](https://learn.microsoft.com/dotnet/api/system.string), [Object](https://learn.microsoft.com/dotnet/api/system.object)&gt;&gt;
 The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
 
 ### Returns
@@ -152,22 +152,22 @@ The current instance of the [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) clas
 The `builder`, the `metadata` or one of the keys is `null`; no value is set then.
 
 
-## WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, MetadataValue)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L235" target="_blank">MetadataExtensions.cs</a>
+## WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L250" target="_blank">MetadataExtensions.cs</a>
 
 Sets the values under their keys of the metadata.
 
 ```csharp
 public static ErrorBuilder WithMetadata(
         this ErrorBuilder builder,
-        params ReadOnlySpan<(string Key, MetadataValue Value)> metadata);
+        params ReadOnlySpan<(string Key, object? Value)> metadata);
 ```
 
 ### Parameters
 #### `builder` [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md)
 The builder.
 
-#### `metadata` [ReadOnlySpan](https://learn.microsoft.com/dotnet/api/system.readonlyspan-1)&lt;([String](https://learn.microsoft.com/dotnet/api/system.string), [MetadataValue](../MetadataValue/MetadataValue.md))&gt;
+#### `metadata` [ReadOnlySpan](https://learn.microsoft.com/dotnet/api/system.readonlyspan-1)&lt;([String](https://learn.microsoft.com/dotnet/api/system.string), [Object](https://learn.microsoft.com/dotnet/api/system.object))&gt;
 The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
 
 ### Returns
@@ -181,13 +181,13 @@ The current instance of the [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) clas
 The `builder` or one of the keys is `null`; no value is set then.
 
 
-## WithMetadata(ErrorBuilder, String, MetadataValue)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L193" target="_blank">MetadataExtensions.cs</a>
+## WithMetadata(ErrorBuilder, String, Object)
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L208" target="_blank">MetadataExtensions.cs</a>
 
 Sets a value under a key of the metadata.
 
 ```csharp
-public static ErrorBuilder WithMetadata(this ErrorBuilder builder, string key, MetadataValue value);
+public static ErrorBuilder WithMetadata(this ErrorBuilder builder, string key, object? value);
 ```
 
 ### Parameters
@@ -197,8 +197,8 @@ The builder.
 #### `key` [String](https://learn.microsoft.com/dotnet/api/system.string)
 The key. A key that differs only in case from a stored one replaces it, with its spelling.
 
-#### `value` [MetadataValue](../MetadataValue/MetadataValue.md)
-The value.
+#### `value` [Object](https://learn.microsoft.com/dotnet/api/system.object)
+The value, of any type.
 
 ### Returns
 [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md)
@@ -224,7 +224,9 @@ Any key is stored, so that adding a value never throws while a failure is handle
 A key is found whatever its case: a key that differs only in case from a stored one replaces it, and the last spelling is kept. Only a `null` key throws; the overloads that take several values check all the keys first, so either every value is set or none.
 
 ### Values
-A value is a [MetadataValue](../MetadataValue/MetadataValue.md). It converts implicitly from a `String`, a `Boolean`, a `Char`, a number, a `DateTimeOffset`, a `DateTime`, a `DateOnly`, a `TimeOnly`, a `TimeSpan` and a `Guid`, so these are passed as they are; [MetadataValue.List](../MetadataValue/MetadataValue_List.md) and [MetadataValue.Object](../MetadataValue/MetadataValue_Object.md) create a list and an object. A value of another type (e.g., an enum) does not compile: pass its name or its number.
+A value of any type is stored, as it is: it is not copied, so it is the caller who keeps it unchanged. [TryGetMetadata](MetadataExtensions_TryGetMetadata.md) returns it as its own type.
+
+Not every value is written to a response and to the text of the item: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and a list or a dictionary with text keys of such values are; a value of another type (e.g., an enum, or an object of a type of the application) stays in the process and is left out. See [Metadata](../Metadata/Metadata.md#values).
 
 ### Error or builder
 The overloads of an [Error](../Error/Error.md) **do not modify** it; they return a new error, so each call copies the error. To set values in several steps, use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)), which changes the values in place and builds the error once.
@@ -232,5 +234,3 @@ The overloads of an [Error](../Error/Error.md) **do not modify** it; they return
 ## See Also
 * [MetadataExtensions](MetadataExtensions.md)
 * [Metadata](../Metadata/Metadata.md)
-* [MetadataValue](../MetadataValue/MetadataValue.md)
-* [The conversions to a MetadataValue](../MetadataValue/MetadataValue_Implicit.md)

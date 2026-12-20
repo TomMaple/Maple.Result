@@ -38,12 +38,12 @@ The members are declared in C# 14 extension blocks (`extension(Error error)` and
 | ---- | ----------- |
 | [GetMetadata(Error)](MetadataExtensions_GetMetadata.md) | Gets the metadata of the error. |
 | [TryGetMetadata&lt;T&gt;(Error, String, T)](MetadataExtensions_TryGetMetadata.md) | Reads the value of a key of the metadata as the specified type. |
-| [WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerror-ienumerablekeyvaluepairstring-metadatavalue) | Returns a copy of the error with the values of a sequence in its metadata. |
-| [WithMetadata(Error, ReadOnlySpan&lt;(String, MetadataValue)&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerror-readonlyspanstring-metadatavalue) | Returns a copy of the error with several values in its metadata. |
-| [WithMetadata(Error, String, MetadataValue)](MetadataExtensions_WithMetadata.md#withmetadataerror-string-metadatavalue) | Returns a copy of the error with a value in its metadata. |
-| [WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-ienumerablekeyvaluepairstring-metadatavalue) | Sets the values of a sequence in the metadata. |
-| [WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, MetadataValue)&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-readonlyspanstring-metadatavalue) | Sets several values in the metadata. |
-| [WithMetadata(ErrorBuilder, String, MetadataValue)](MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-string-metadatavalue) | Sets a value in the metadata. |
+| [WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerror-ienumerablekeyvaluepairstring-object) | Returns a copy of the error with the values of a sequence in its metadata. |
+| [WithMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerror-readonlyspanstring-object) | Returns a copy of the error with several values in its metadata. |
+| [WithMetadata(Error, String, Object)](MetadataExtensions_WithMetadata.md#withmetadataerror-string-object) | Returns a copy of the error with a value in its metadata. |
+| [WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-ienumerablekeyvaluepairstring-object) | Sets the values of a sequence in the metadata. |
+| [WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-readonlyspanstring-object) | Sets several values in the metadata. |
+| [WithMetadata(ErrorBuilder, String, Object)](MetadataExtensions_WithMetadata.md#withmetadataerrorbuilder-string-object) | Sets a value in the metadata. |
 | [WithoutMetadata(Error, String)](MetadataExtensions_WithoutMetadata.md#withoutmetadataerror-string) | Returns a copy of the error without the value of a key. |
 | [WithoutMetadata(Error)](MetadataExtensions_WithoutMetadata.md#withoutmetadataerror) | Returns a copy of the error without metadata. |
 | [WithoutMetadata(ErrorBuilder, String)](MetadataExtensions_WithoutMetadata.md#withoutmetadataerrorbuilder-string) | Removes the value of a key. |
@@ -51,7 +51,6 @@ The members are declared in C# 14 extension blocks (`extension(Error error)` and
 
 ## See Also
 * [Metadata](../Metadata/Metadata.md)
-* [MetadataValue](../MetadataValue/MetadataValue.md)
 * [InternalMetadataExtensions](../InternalMetadataExtensions/InternalMetadataExtensions.md)
 * [Error](../Error/Error.md)
 * [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md)

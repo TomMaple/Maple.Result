@@ -13,7 +13,7 @@ Determines whether a collection is equal to the current [ErrorExtensionCollectio
 
 
 ## Equals(ErrorExtensionCollection)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L117" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L123" target="_blank">ErrorExtensionCollection.cs</a>
 
 Determines whether the specified collection has entries of the same type names with the same written values, and equal raw members.
 
@@ -34,13 +34,14 @@ The collection to compare with the current instance.
 * **An item and an unresolved entry are equal** when they have the same type name and the same written value, so an error is equal to the one that another process reads from it.
 * **The written values are compared character by character:** two JSON texts that differ in white space or in the order of their properties are not equal. An item always writes the same text, so this matters only for a value that other code wrote.
 * **The order of the entries does not matter.**
+* **Two [Metadata](../Metadata/Metadata.md) items, and two [InternalMetadata](../InternalMetadata/InternalMetadata.md) items, are compared by their values** instead ([Metadata.Equals(Metadata)](../Metadata/Metadata_Equals.md#equalsmetadata)), as they hold them as they were given: a value of a type that is not written counts too, and equal values that are written differently are equal (e.g., the `Decimal` values `1.0` and `1.00`). Such an item and an unresolved entry are compared by their written values, as any other item.
 * **The raw members** are compared by the spelling of their names and with the `object.Equals` of their values. An item is not equal to the raw members that it would read itself from.
 
 The value of an item is written for the comparison (once, see [ErrorExtensionEntry.Value](../ErrorExtensionEntry/ErrorExtensionEntry_Value.md)), unless both collections hold the same entry.
 
 
 ## Equals(Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L144" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L148" target="_blank">ErrorExtensionCollection.cs</a>
 
 Determines whether the specified object is an [ErrorExtensionCollection](ErrorExtensionCollection.md) that is equal to the current one.
 

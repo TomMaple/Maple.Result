@@ -9,12 +9,12 @@ Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Re
 The metadata of an [Error](../Error/Error.md): values that an application adds under keys of its choice, and that are part of the response that tells a client about the error.
 
 ```csharp
-public sealed class Metadata : IPublicErrorExtension<Metadata>
+public sealed class Metadata : IPublicErrorExtension<Metadata>, IEquatable<Metadata>
 ```
 
 Inheritance [Object](https://learn.microsoft.com/dotnet/api/system.object) → Metadata
 
-Implements [IPublicErrorExtension](../IPublicErrorExtensionT/IPublicErrorExtensionT.md)&lt;[Metadata](Metadata.md)&gt;
+Implements [IPublicErrorExtension](../IPublicErrorExtensionT/IPublicErrorExtensionT.md)&lt;[Metadata](Metadata.md)&gt;, [IEquatable](https://learn.microsoft.com/dotnet/api/system.iequatable-1)&lt;[Metadata](Metadata.md)&gt;
 
 ## Examples
 ```csharp
@@ -42,7 +42,14 @@ The extension methods of [MetadataExtensions](../MetadataExtensions/MetadataExte
 A key is found whatever its case, and a key that differs only in case from a stored one replaces it, with its spelling. No key is rejected, so that adding a value never throws while a failure is handled: a package that writes a response leaves out a member that the response cannot have (e.g., a blank key, or the name of a standard member such as `type`).
 
 ### Values
-A value is a [MetadataValue](../MetadataValue/MetadataValue.md): a text, a boolean, a number, a date, a time, a list or an object. It is the same before and after the error is written and read.
+A value is stored as it is given, whatever its type: the item neither copies nor converts it, and it is the caller who keeps it unchanged. [TryGetMetadata](../MetadataExtensions/MetadataExtensions_TryGetMetadata.md) returns it as its own type.
+
+These types are written, to a response and to the text of the item ([Write()](Metadata_Write.md)): `null`, a `String`, a `Boolean`, a `Char`, the numeric types, `DateTimeOffset`, `DateTime`, `DateOnly`, `TimeOnly`, `TimeSpan`, `Guid`, a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement), and a list or a dictionary with text keys of such values (any `IEnumerable` or `IDictionary`, e.g., an array or a `Dictionary<String, Int32>`, which is enumerated when the item is written). A value of another type (e.g., an enum, or an object of a type of the application) stays in the process: it is left out when the item is written, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels. Nothing throws.
+
+### Equality
+Two items are equal when they have equal values under the same keys, in the same spelling and in any order. Values are compared with `Object.Equals`, so the `Int32` `100` is not equal to the `Int64` `100`. Collections are compared by their content: lists (any `ICollection`, e.g., an array or a `List<T>`) by their count and then element by element in their order, and dictionaries (any `IDictionary`) by their count and then by the value of each key. A sequence that cannot tell its count is not enumerated: it is compared with `Object.Equals`.
+
+The equality of an [Error](../Error/Error.md) compares two items like this; see [Equals](Metadata_Equals.md).
 
 ### In a response
 A package that writes problem details (e.g., *Maple.Result.Extensions.AspNetCore*) writes the error above with the members `"limit": 100` and `"unit": "reports"`, next to `type`, `title` and the other standard members. An error that is read from a response gets its metadata back from the members that no other item has claimed, see [TryReadMembers](Metadata_TryReadMembers.md). See [Problem Details Format](../../problem-details.md).
@@ -54,21 +61,23 @@ The item is immutable: [With](Metadata_With.md) and [Without](Metadata_Without.m
 | Name | Description |
 | ---- | ----------- |
 | [Empty](Metadata_Empty.md) | Gets the item without values. |
-| [Values](Metadata_Values.md) | Gets the values by their keys. |
+| [Values](Metadata_Values.md) | Gets the values by their keys, as they were given. |
 
 ## Methods
 | Name | Description |
 | ---- | ----------- |
+| [Equals(Metadata)](Metadata_Equals.md#equalsmetadata) | Determines whether the specified item has equal values under the same keys. |
+| [Equals(Object)](Metadata_Equals.md#equalsobject) | Determines whether the specified object is an item that is equal to the current one. |
+| [GetHashCode()](Metadata_GetHashCode.md) | Returns a hash code consistent with [Equals(Metadata)](Metadata_Equals.md#equalsmetadata). |
 | [GetMembers()](Metadata_GetMembers.md) | Returns the values as the members of a response. |
 | [TryRead(String, Metadata)](Metadata_TryRead.md) | Reads an item from its written text. |
 | [TryReadMembers(IReadOnlyDictionary&lt;String, Object&gt;, Metadata)](Metadata_TryReadMembers.md) | Reads an item from the members of a response. |
-| [With(String, MetadataValue)](Metadata_With.md) | Returns a copy of the item with a value under a key. |
+| [With(String, Object)](Metadata_With.md) | Returns a copy of the item with a value under a key. |
 | [Without(String)](Metadata_Without.md) | Returns a copy of the item without the value of a key. |
 | [Write()](Metadata_Write.md) | Writes the item as a text. |
 
 ## See Also
 * [MetadataExtensions](../MetadataExtensions/MetadataExtensions.md)
-* [MetadataValue](../MetadataValue/MetadataValue.md)
 * [InternalMetadata](../InternalMetadata/InternalMetadata.md)
 * [Error.Extensions](../Error/Error_Extensions.md)
 * [Problem Details Format](../../problem-details.md)

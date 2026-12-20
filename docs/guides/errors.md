@@ -75,7 +75,7 @@ See more: [ErrorCategory](../Reference/ErrorCategory.md)
 | `DetailTemplated` | `TemplatedMessage` | A structure to generate a localized detail message. | No | `{ "templateId": "errors.signup.email.specialcharacters", "params": { "invalidCharacter": "/" }}` |
 | `InstanceUri` | `ErrorUri?` | A *URI* that identifies the specific occurrence of the problem. | No | `https://api.example.com/errors/8783927589734857/details` |
 | `GetErrorDetails()` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details. | No | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
-| `GetMetadata()` | `IReadOnlyDictionary<string, MetadataValue>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*). | No | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
+| `GetMetadata()` | `IReadOnlyDictionary<string, object?>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*). | No | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
 
 The error details and the metadata are *extension items* of the error ([Extensions](../Reference/Error/Error_Extensions.md)), read with a method: an error holds any number of such items, each of a type of its own, and a package or an application can add its own types.
 
@@ -223,11 +223,12 @@ if (error.TryGetMetadata<int>("limit", out var limit))
 ```
 
 * `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Several values can be added in one call: `WithMetadata(("limit", 100), ("remaining", 0))`.
-* A value is a [MetadataValue](../Reference/MetadataValue/MetadataValue.md): a text, a boolean, a number, a date, a time, a `TimeSpan` and a `Guid` are passed as they are, and `MetadataValue.List(…)` and `MetadataValue.Object(…)` create a list and an object. A value of another type (e.g., an enum) does not compile: pass its name or its number. For no value, pass `MetadataValue.Null` (e.g., `limit ?? MetadataValue.Null` for an `int?`).
+* A value of **any type** is stored as it is, and `TryGetMetadata<T>()` returns it as its own type (e.g., an object of a type of the application). A response carries the values of these types: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and a list or a dictionary with text keys of them (e.g., `new[] { 1, 2 }`). A value of another type (e.g., an enum or a `Uri`) stays in the service and is left out of the response: to send it, add its name, its number or its text. See the [problem details format](../problem-details.md#metadata).
 * **No key is rejected** (only `null` throws), so that adding a value never throws while a failure is handled. A package that writes a response leaves out a value whose key the response cannot have: the name of a member of the format (`type`, `title`, `status`, `detail`, `instance`, `errors` or `detailTemplated`, in any case), or a key that is empty or starts or ends with white space. Each other value becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).
 * Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., `retryAfter` next to `RetryAfter`) replaces the value, with the spelling of the call, and lookups (`TryGetMetadata<T>()`, `GetMetadata()["retryafter"]`) find a key in any case.
 * Keys should start with a letter, use letters, digits and `_`, and be at least 3 characters long (RFC 9457 recommendation, not enforced).
-* `TryGetMetadata<T>()` reads a number as any numeric type that holds it (a stored `int` is read as a `long`, but `300` not as a `byte`), and a text also as the type whose format it has (e.g., a `DateTimeOffset` or a `Guid`). It is the same before and after the error is written and read by another service. A number is not read as a text.
+* `TryGetMetadata<T>()` returns a value of the type that is asked for as it is. Otherwise it reads a number as any numeric type that holds it (a stored `int` is read as a `long`, but `300` not as a `byte`), and a text also as the type whose format it has (e.g., a `DateTimeOffset` or a `Guid`). It is the same before and after the error is written and read by another service, where an `int` comes back as a `long` and a date as its text. A number is not read as a text.
+* Two errors are equal when their metadata values are equal by `Equals()`; lists and dictionaries are compared by their content. The same number of another type is another value: `100` is not equal to `100L`.
 
 A value that must stay inside the service (e.g., the status code of an upstream call, for the logs) goes to the **internal metadata**, which no response carries:
 

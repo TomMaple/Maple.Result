@@ -9,12 +9,12 @@ Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Re
 The internal metadata of an [Error](../Error/Error.md): values that an application adds under keys of its choice for its own code and its logs, and that never reach a response.
 
 ```csharp
-public sealed class InternalMetadata : IErrorExtension<InternalMetadata>
+public sealed class InternalMetadata : IErrorExtension<InternalMetadata>, IEquatable<InternalMetadata>
 ```
 
 Inheritance [Object](https://learn.microsoft.com/dotnet/api/system.object) → InternalMetadata
 
-Implements [IErrorExtension](../IErrorExtensionT/IErrorExtensionT.md)&lt;[InternalMetadata](InternalMetadata.md)&gt;
+Implements [IErrorExtension](../IErrorExtensionT/IErrorExtensionT.md)&lt;[InternalMetadata](InternalMetadata.md)&gt;, [IEquatable](https://learn.microsoft.com/dotnet/api/system.iequatable-1)&lt;[InternalMetadata](InternalMetadata.md)&gt;
 
 ## Examples
 ```csharp
@@ -38,7 +38,14 @@ The extension methods of [InternalMetadataExtensions](../InternalMetadataExtensi
 A key is found whatever its case, and a key that differs only in case from a stored one replaces it, with its spelling. No key is rejected, so that adding a value never throws while a failure is handled.
 
 ### Values
-A value is a [MetadataValue](../MetadataValue/MetadataValue.md): a text, a boolean, a number, a date, a time, a list or an object. It is the same before and after the error is written and read.
+A value is stored as it is given, whatever its type: the item neither copies nor converts it, and it is the caller who keeps it unchanged. [TryGetInternalMetadata](../InternalMetadataExtensions/InternalMetadataExtensions_TryGetInternalMetadata.md) returns it as its own type.
+
+These types are written, to the text of the item ([Write()](InternalMetadata_Write.md)): `null`, a `String`, a `Boolean`, a `Char`, the numeric types, `DateTimeOffset`, `DateTime`, `DateOnly`, `TimeOnly`, `TimeSpan`, `Guid`, a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement), and a list or a dictionary with text keys of such values (any `IEnumerable` or `IDictionary`, e.g., an array or a `Dictionary<String, Int32>`, which is enumerated when the item is written). A value of another type (e.g., an enum, or an object of a type of the application) stays in the process: it is left out when the item is written, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels. Nothing throws.
+
+### Equality
+Two items are equal when they have equal values under the same keys, in the same spelling and in any order. Values are compared with `Object.Equals`, so the `Int32` `100` is not equal to the `Int64` `100`. Collections are compared by their content: lists (any `ICollection`, e.g., an array or a `List<T>`) by their count and then element by element in their order, and dictionaries (any `IDictionary`) by their count and then by the value of each key. A sequence that cannot tell its count is not enumerated: it is compared with `Object.Equals`.
+
+The equality of an [Error](../Error/Error.md) compares two items like this; see [Equals](InternalMetadata_Equals.md).
 
 ### Between processes
 A serializer of the *Maple.Result.Serialization* packages writes the item with the error, as it writes every extension item, so the values reach another .NET process that reads the error (e.g., from a queue). They are left out only where an error becomes a response for a client.
@@ -50,18 +57,20 @@ The item is immutable: [With](InternalMetadata_With.md) and [Without](InternalMe
 | Name | Description |
 | ---- | ----------- |
 | [Empty](InternalMetadata_Empty.md) | Gets the item without values. |
-| [Values](InternalMetadata_Values.md) | Gets the values by their keys. |
+| [Values](InternalMetadata_Values.md) | Gets the values by their keys, as they were given. |
 
 ## Methods
 | Name | Description |
 | ---- | ----------- |
+| [Equals(InternalMetadata)](InternalMetadata_Equals.md#equalsinternalmetadata) | Determines whether the specified item has equal values under the same keys. |
+| [Equals(Object)](InternalMetadata_Equals.md#equalsobject) | Determines whether the specified object is an item that is equal to the current one. |
+| [GetHashCode()](InternalMetadata_GetHashCode.md) | Returns a hash code consistent with [Equals(InternalMetadata)](InternalMetadata_Equals.md#equalsinternalmetadata). |
 | [TryRead(String, InternalMetadata)](InternalMetadata_TryRead.md) | Reads an item from its written text. |
-| [With(String, MetadataValue)](InternalMetadata_With.md) | Returns a copy of the item with a value under a key. |
+| [With(String, Object)](InternalMetadata_With.md) | Returns a copy of the item with a value under a key. |
 | [Without(String)](InternalMetadata_Without.md) | Returns a copy of the item without the value of a key. |
 | [Write()](InternalMetadata_Write.md) | Writes the item as a text. |
 
 ## See Also
 * [InternalMetadataExtensions](../InternalMetadataExtensions/InternalMetadataExtensions.md)
-* [MetadataValue](../MetadataValue/MetadataValue.md)
 * [Metadata](../Metadata/Metadata.md)
 * [Error.Extensions](../Error/Error_Extensions.md)

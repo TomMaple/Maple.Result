@@ -37,12 +37,12 @@ The members are declared in C# 14 extension blocks (`extension(Error error)` and
 | ---- | ----------- |
 | [GetInternalMetadata(Error)](InternalMetadataExtensions_GetInternalMetadata.md) | Gets the internal metadata of the error. |
 | [TryGetInternalMetadata&lt;T&gt;(Error, String, T)](InternalMetadataExtensions_TryGetInternalMetadata.md) | Reads the value of a key of the internal metadata as the specified type. |
-| [WithInternalMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerror-ienumerablekeyvaluepairstring-metadatavalue) | Returns a copy of the error with the values of a sequence in its internal metadata. |
-| [WithInternalMetadata(Error, ReadOnlySpan&lt;(String, MetadataValue)&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerror-readonlyspanstring-metadatavalue) | Returns a copy of the error with several values in its internal metadata. |
-| [WithInternalMetadata(Error, String, MetadataValue)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerror-string-metadatavalue) | Returns a copy of the error with a value in its internal metadata. |
-| [WithInternalMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, MetadataValue&gt;&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-ienumerablekeyvaluepairstring-metadatavalue) | Sets the values of a sequence in the internal metadata. |
-| [WithInternalMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, MetadataValue)&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-readonlyspanstring-metadatavalue) | Sets several values in the internal metadata. |
-| [WithInternalMetadata(ErrorBuilder, String, MetadataValue)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-string-metadatavalue) | Sets a value in the internal metadata. |
+| [WithInternalMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerror-ienumerablekeyvaluepairstring-object) | Returns a copy of the error with the values of a sequence in its internal metadata. |
+| [WithInternalMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerror-readonlyspanstring-object) | Returns a copy of the error with several values in its internal metadata. |
+| [WithInternalMetadata(Error, String, Object)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerror-string-object) | Returns a copy of the error with a value in its internal metadata. |
+| [WithInternalMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-ienumerablekeyvaluepairstring-object) | Sets the values of a sequence in the internal metadata. |
+| [WithInternalMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-readonlyspanstring-object) | Sets several values in the internal metadata. |
+| [WithInternalMetadata(ErrorBuilder, String, Object)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-string-object) | Sets a value in the internal metadata. |
 | [WithoutInternalMetadata(Error, String)](InternalMetadataExtensions_WithoutInternalMetadata.md#withoutinternalmetadataerror-string) | Returns a copy of the error without the value of a key. |
 | [WithoutInternalMetadata(Error)](InternalMetadataExtensions_WithoutInternalMetadata.md#withoutinternalmetadataerror) | Returns a copy of the error without internal metadata. |
 | [WithoutInternalMetadata(ErrorBuilder, String)](InternalMetadataExtensions_WithoutInternalMetadata.md#withoutinternalmetadataerrorbuilder-string) | Removes the value of a key. |
@@ -50,7 +50,6 @@ The members are declared in C# 14 extension blocks (`extension(Error error)` and
 
 ## See Also
 * [InternalMetadata](../InternalMetadata/InternalMetadata.md)
-* [MetadataValue](../MetadataValue/MetadataValue.md)
 * [MetadataExtensions](../MetadataExtensions/MetadataExtensions.md)
 * [Error](../Error/Error.md)
 * [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md)
