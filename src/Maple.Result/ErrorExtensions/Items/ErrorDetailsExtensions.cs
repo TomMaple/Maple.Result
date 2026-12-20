@@ -46,6 +46,10 @@ public static class ErrorDetailsExtensions
         /// <summary>
         ///     Returns a copy of the error with the <paramref name="errorDetail" /> added to its error details.
         /// </summary>
+        /// <remarks>
+        ///     Each call copies the error and the error details that it has so far. To add several error details, use
+        ///     <see cref="Error.ToBuilder" /> and <c>AddErrorDetail()</c>, which adds them in place and builds the error once.
+        /// </remarks>
         /// <param name="errorDetail">The error detail to add.</param>
         /// <returns>A new error with the error detail at the end of its error details.</returns>
         /// <exception cref="ArgumentNullException">
@@ -63,6 +67,10 @@ public static class ErrorDetailsExtensions
         /// <summary>
         ///     Returns a copy of the error with an error detail, created from its parts, added to its error details.
         /// </summary>
+        /// <remarks>
+        ///     Each call copies the error and the error details that it has so far. To add several error details, use
+        ///     <see cref="Error.ToBuilder" /> and <c>AddErrorDetail()</c>, which adds them in place and builds the error once.
+        /// </remarks>
         /// <param name="propertyPointer">
         ///     The JSON Pointer (RFC 6901) to the part of the request that the error detail is about (e.g., <c>#/email</c>), or
         ///     <see langword="null" />. <see cref="ErrorDetail.Pointer(ReadOnlySpan{object})" /> builds one from its segments.

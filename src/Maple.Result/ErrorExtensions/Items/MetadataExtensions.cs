@@ -99,6 +99,11 @@ public static class MetadataExtensions
         ///         A value of any type is stored, as it is. Which types are written, and how values are compared, is described with the
         ///         item: <see cref="Metadata" />.
         ///     </para>
+        ///     <para>
+        ///         Each call copies the error and the values that its metadata has so far. To set several values, pass them in one
+        ///         call (the overloads that take several values), or use <see cref="Error.ToBuilder" />, which changes the values in
+        ///         place and builds the error once.
+        ///     </para>
         /// </remarks>
         /// <param name="key">The key. A key that differs only in case from a stored one replaces it, with its spelling.</param>
         /// <param name="value">The value, of any type.</param>
@@ -118,6 +123,7 @@ public static class MetadataExtensions
         /// <summary>
         ///     Returns a copy of the error with the values of a sequence under their keys of its metadata.
         /// </summary>
+        /// <remarks>The error is copied once, whatever the number of values.</remarks>
         /// <param name="metadata">
         ///     The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
         /// </param>
@@ -139,6 +145,7 @@ public static class MetadataExtensions
         ///     Returns a copy of the error with the values under their keys of its metadata, e.g.,
         ///     <c>error.WithMetadata(("limit", 100), ("unit", "reports"))</c>.
         /// </summary>
+        /// <remarks>The error is copied once, whatever the number of values.</remarks>
         /// <param name="metadata">
         ///     The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
         /// </param>
@@ -170,6 +177,10 @@ public static class MetadataExtensions
         /// <summary>
         ///     Returns a copy of the error without the value of the <paramref name="key" /> of its metadata.
         /// </summary>
+        /// <remarks>
+        ///     Each call copies the error and its metadata. To change several values, use <see cref="Error.ToBuilder" />, which changes
+        ///     them in place and builds the error once.
+        /// </remarks>
         /// <param name="key">The key, which is found whatever its case.</param>
         /// <returns>A new error without the value; an equal error if the metadata has no value under the <paramref name="key" />.</returns>
         /// <exception cref="ArgumentNullException">

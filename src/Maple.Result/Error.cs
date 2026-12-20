@@ -265,6 +265,10 @@ public sealed record Error
     ///     A new instance of the <see cref="Error" /> object (equal to the current one if it has no item of the type); the current instance is
     ///     not modified.
     /// </returns>
+    /// <remarks>
+    ///     To remove several items, use <see cref="ToBuilder" /> and <see cref="ErrorBuilder.Remove{T}" />, which does not copy the error for
+    ///     each one.
+    /// </remarks>
     public Error Without<T>()
         where T : class, IErrorExtension<T>
     {
