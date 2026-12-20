@@ -45,8 +45,6 @@ public class NamespaceUnitTests
     [InlineData(typeof(IErrorExtension<>))]
     [InlineData(typeof(IPublicErrorExtension))]
     [InlineData(typeof(IPublicErrorExtension<>))]
-    [InlineData(typeof(IJsonErrorExtension<>))]
-    [InlineData(typeof(IPublicJsonErrorExtension<>))]
     [InlineData(typeof(ErrorExtensionCollection))]
     [InlineData(typeof(ErrorExtensionEntry))]
     [InlineData(typeof(ErrorDetails))]

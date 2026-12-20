@@ -26,7 +26,7 @@ namespace Maple.Results;
 ///         <see cref="Metadata" /> as members of their own).
 ///     </para>
 ///     <para>
-///         An item type implements <see cref="IPublicErrorExtension{TSelf}" /> or <see cref="IPublicJsonErrorExtension{TSelf}" />.
+///         An item type implements <see cref="IPublicErrorExtension{TSelf}" />.
 ///     </para>
 /// </remarks>
 public interface IPublicErrorExtension : IErrorExtension
@@ -58,7 +58,9 @@ public interface IPublicErrorExtension : IErrorExtension
 /// </summary>
 /// <typeparam name="TSelf">The type that implements the interface.</typeparam>
 /// <remarks>
-///     An item whose value is its JSON implements <see cref="IPublicJsonErrorExtension{TSelf}" /> instead, which needs no code.
+///     The item has two representations, each with its way back: its value for the output of a service
+///     (<see cref="IPublicErrorExtension.GetValue" /> and <see cref="TryReadValue" />), and its text for another .NET process
+///     (<see cref="IErrorExtension.Write" /> and <see cref="IErrorExtension{TSelf}.TryRead" />).
 /// </remarks>
 public interface IPublicErrorExtension<TSelf> : IPublicErrorExtension, IErrorExtension<TSelf>
     where TSelf : class, IPublicErrorExtension<TSelf>

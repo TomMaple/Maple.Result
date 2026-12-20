@@ -8,16 +8,40 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-using System.Text.Json.Serialization.Metadata;
+using Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 
 namespace Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 
 /// <summary>
-///     A public extension item that writes the same member as <see cref="QuotaDetails" />, <c>quota</c>.
+///     A public extension item that suggests the same name as <see cref="QuotaDetails" />, <c>quota</c>.
 /// </summary>
-internal sealed record QuotaSummary(string Text) : IPublicJsonErrorExtension<QuotaSummary>
+internal sealed record QuotaSummary(string Text) : IPublicErrorExtension<QuotaSummary>
 {
-    public static JsonTypeInfo<QuotaSummary> JsonTypeInfo => ErrorExtensionJsonContext.Default.QuotaSummary;
-
     public static string MemberName => "quota";
+
+    public object GetValue()
+    {
+        return JsonSerializer.SerializeToElement(this, ErrorExtensionJsonContext.Default.QuotaSummary);
+    }
+
+    public static bool TryRead(string? value, [NotNullWhen(true)] out QuotaSummary? item)
+    {
+        item = JsonItemHelper.Read(value, ErrorExtensionJsonContext.Default.QuotaSummary);
+
+        return item is not null;
+    }
+
+    public static bool TryReadValue(object? value, [NotNullWhen(true)] out QuotaSummary? item)
+    {
+        item = JsonItemHelper.ReadValue(value, ErrorExtensionJsonContext.Default.QuotaSummary);
+
+        return item is not null;
+    }
+
+    public string Write()
+    {
+        return JsonSerializer.Serialize(this, ErrorExtensionJsonContext.Default.QuotaSummary);
+    }
 }

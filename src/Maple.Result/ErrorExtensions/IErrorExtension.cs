@@ -20,9 +20,8 @@ namespace Maple.Results;
 /// <remarks>
 ///     <para>
 ///         This is the type that an <see cref="ErrorExtensionCollection" /> holds and enumerates. An item type implements
-///         <see cref="IErrorExtension{TSelf}" />, which adds the way back from the written value, or one of the interfaces that derive from it:
-///         <see cref="IJsonErrorExtension{TSelf}" /> for an item that is written as JSON, and <see cref="IPublicErrorExtension{TSelf}" /> or
-///         <see cref="IPublicJsonErrorExtension{TSelf}" /> for an item that a response may carry.
+///         <see cref="IErrorExtension{TSelf}" />, which adds the way back from the written value, or
+///         <see cref="IPublicErrorExtension{TSelf}" />, which derives from it, for an item that a response may carry.
 ///     </para>
 ///     <para>
 ///         An item does not change once it is part of an error: its written value is read once and kept, for the equality and the hash code

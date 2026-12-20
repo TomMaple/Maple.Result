@@ -219,7 +219,7 @@ public class ErrorExtensionCollectionUnitTests
         // Arrange
         var quota = new QuotaDetails(100, 0);
         var sut = CreateBuilder().Set(quota).Build().Extensions;
-        var other = CreateBuilder().SetRawMember("quota", ((IPublicErrorExtension)quota).GetValue()).Build().Extensions;
+        var other = CreateBuilder().SetRawMember("quota", quota.GetValue()).Build().Extensions;
 
         // Act & Assert
         sut.Equals(other).ShouldBeFalse();

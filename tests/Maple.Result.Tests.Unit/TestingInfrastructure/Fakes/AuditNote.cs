@@ -8,14 +8,26 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-using System.Text.Json.Serialization.Metadata;
+using Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 
 namespace Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 
 /// <summary>
-///     An internal extension item with the JSON helper: it is not written to a response.
+///     An internal extension item that is written as JSON: no response carries it.
 /// </summary>
-internal sealed record AuditNote(string Text) : IJsonErrorExtension<AuditNote>
+internal sealed record AuditNote(string Text) : IErrorExtension<AuditNote>
 {
-    public static JsonTypeInfo<AuditNote> JsonTypeInfo => ErrorExtensionJsonContext.Default.AuditNote;
+    public static bool TryRead(string? value, [NotNullWhen(true)] out AuditNote? item)
+    {
+        item = JsonItemHelper.Read(value, ErrorExtensionJsonContext.Default.AuditNote);
+
+        return item is not null;
+    }
+
+    public string Write()
+    {
+        return JsonSerializer.Serialize(this, ErrorExtensionJsonContext.Default.AuditNote);
+    }
 }
