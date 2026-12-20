@@ -587,17 +587,16 @@ public sealed class ErrorBuilder
 
     private ErrorExtensionCollection BuildExtensions()
     {
-        var entries = _builtExtensions.EntryCollection;
-        if (_pendingEntries is not null)
+        var entries = _pendingEntries switch
         {
-            entries = _pendingEntries.Count == 0
-                ? ErrorExtensionCollection.EmptyEntries
-                : new ReadOnlyCollection<ErrorExtensionEntry>(_pendingEntries);
-        }
+            null => _builtExtensions.EntryCollection,
+            { Count: 0 } => ErrorExtensionCollection.EmptyEntries,
+            _ => new ReadOnlyCollection<ErrorExtensionEntry>(_pendingEntries)
+        };
 
-        var rawMembers = _builtExtensions.RawMemberDictionary;
-        if (_pendingRawMembers is not null)
-            rawMembers = new ImmutableStringDictionary(_pendingRawMembers);
+        var rawMembers = _pendingRawMembers is null
+            ? _builtExtensions.RawMemberDictionary
+            : new ImmutableStringDictionary(_pendingRawMembers);
 
         var isEmpty = entries.Count == 0
             && rawMembers.Count == 0;
