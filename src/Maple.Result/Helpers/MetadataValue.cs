@@ -40,6 +40,10 @@ namespace Maple.Results.Helpers;
 ///         <c>100</c>, but not to the <see cref="decimal" /> <c>100.0m</c>, which keeps its zero, or to the text <c>"100"</c>. Lists are
 ///         compared in their order, and objects whatever the order of their members.
 ///     </para>
+///     <para>
+///         A value also keeps the type that it was converted from, which the text of a metadata item is written with (see
+///         <see cref="ToTypedJson" />); the type does not count for the equality.
+///     </para>
 ///     <para>A value is immutable.</para>
 /// </remarks>
 internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
@@ -114,14 +118,19 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     // The text of a boolean, a number or a text; the items of a list; the members of an object; null for no value.
     private readonly object? _content;
 
+    // The type that the value was converted from, for a value whose text does not tell its type (e.g., a number or a date); null for a
+    // value that JSON holds as it is (nothing, a boolean, a text, a list or an object) and for a value that was read from JSON.
+    private readonly Type? _type;
+
     #endregion
 
     #region constructors
 
-    private MetadataValue(MetadataValueKind kind, object? content)
+    private MetadataValue(MetadataValueKind kind, object? content, Type? type = null)
     {
         Kind = kind;
         _content = content;
+        _type = type;
     }
 
     #endregion
@@ -301,7 +310,7 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     {
         var text = character.ToString();
 
-        return new MetadataValue(MetadataValueKind.String, text);
+        return new MetadataValue(MetadataValueKind.String, text, typeof(char));
     }
 
     private static MetadataValue FromFloat<TFloat>(TFloat number)
@@ -313,7 +322,7 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
             : MetadataValueKind.String;
         var text = number.ToString(RoundTripFormat, CultureInfo.InvariantCulture);
 
-        return new MetadataValue(kind, text);
+        return new MetadataValue(kind, text, typeof(TFloat));
     }
 
     private static MetadataValue FromFormatted<TValue>(TValue value, string? format)
@@ -321,7 +330,7 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     {
         var text = value.ToString(format, CultureInfo.InvariantCulture);
 
-        return new MetadataValue(MetadataValueKind.String, text);
+        return new MetadataValue(MetadataValueKind.String, text, typeof(TValue));
     }
 
     internal static MetadataValue FromItems(MetadataValue[] items)
@@ -343,7 +352,7 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     {
         var text = number.ToString(null, CultureInfo.InvariantCulture);
 
-        return new MetadataValue(MetadataValueKind.Number, text);
+        return new MetadataValue(MetadataValueKind.Number, text, typeof(TNumber));
     }
 
     private static MetadataValue FromText(string? text)

@@ -1220,6 +1220,121 @@ public class MetadataValueUnitTests
 
     #endregion
 
+    #region JSON with types
+
+    [Fact]
+    public void ToTypedJson_ValuesOfConvertedTypes_WritesThemWithTheirTypesInTheOrderOfTheNames()
+    {
+        // Arrange
+        var members = new Dictionary<string, Sut>
+        {
+            ["count"] = 1,
+            ["at"] = new DateOnly(2026, 12, 18),
+            ["name"] = "reports",
+            ["list"] = List(true, 2L, Sut.Null)
+        };
+
+        // Act
+        var result = Sut.ToTypedJson(members);
+
+        // Assert
+        const string ExpectedAt = """{"$type":"System.DateOnly","$text":"2026-12-18"}""";
+        const string ExpectedCount = """{"$type":"System.Int32","$text":"1"}""";
+        const string ExpectedList = """[true,{"$type":"System.Int64","$text":"2"},null]""";
+        result.ShouldBe($$"""{"at":{{ExpectedAt}},"count":{{ExpectedCount}},"list":{{ExpectedList}},"name":"reports"}""");
+    }
+
+    [Fact]
+    public void ToTypedJson_ValuesReadFromJson_WritesThemWithoutTypes()
+    {
+        // Arrange
+        Sut.TryParse("""{"n":1.50,"text":"a","nested":{"b":[2]}}""", out var parsed);
+        parsed.TryGet<IReadOnlyDictionary<string, Sut>>(out var members);
+
+        // Act
+        var result = Sut.ToTypedJson(members!);
+
+        // Assert
+        result.ShouldBe("""{"n":1.50,"nested":{"b":[2]},"text":"a"}""");
+    }
+
+    [Fact]
+    public void ToJson_ValueOfAConvertedType_WritesItWithoutItsType()
+    {
+        // Arrange
+        Sut sut = new DateOnly(2026, 12, 18);
+
+        // Act
+        var result = sut.ToJson();
+
+        // Assert
+        result.ShouldBe("\"2026-12-18\"");
+    }
+
+    [Fact]
+    public void Equals_SameNumberConvertedFromDifferentTypes_ReturnsTrue()
+    {
+        // Arrange
+        Sut sut = 100;
+        Sut other = 100L;
+
+        // Act
+        var result = sut.Equals(other);
+
+        // Assert
+        result.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void TryParseTypedMembers_JsonObject_ReadsTheMembersInTheOrderOfTheText()
+    {
+        // Act
+        var result = Sut.TryParseTypedMembers("""{"b":1,"a":{"$type":"System.Int32","$text":"2"},"B":null}""", out var members);
+
+        // Assert
+        result.ShouldBeTrue();
+        members.ShouldNotBeNull();
+        members.Select(member => member.Key).ShouldBe(["b", "a", "B"]);
+        members[0].Value.ShouldBe(1L);
+        members[1].Value.ShouldBeOfType<int>().ShouldBe(2);
+        members[2].Value.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("[1]")]
+    [InlineData("1")]
+    [InlineData("{")]
+    [InlineData("""{"a":1} x""")]
+    public void TryParseTypedMembers_TextThatIsNotAJsonObject_ReturnsFalse(string? text)
+    {
+        // Act
+        var result = Sut.TryParseTypedMembers(text, out var members);
+
+        // Assert
+        result.ShouldBeFalse();
+        members.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(64, true)]
+    [InlineData(65, false)]
+    public void TryParseTypedMembers_NestedLists_ReadsThemUpToTheDeepestNesting(int depth, bool expected)
+    {
+        // Arrange
+        var text = "{\"deep\":" + new string('[', depth) + new string(']', depth) + "}";
+
+        // Act
+        var result = Sut.TryParseTypedMembers(text, out _);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
+
+    #endregion
+
     #region helper methods
 
     private static Sut List(params Sut[] items)

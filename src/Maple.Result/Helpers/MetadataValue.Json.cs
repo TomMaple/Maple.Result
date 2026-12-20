@@ -52,22 +52,7 @@ internal readonly partial struct MetadataValue
 
         using (var writer = new Utf8JsonWriter(buffer, WriterOptions))
         {
-            WriteTo(writer);
-        }
-
-        return Encoding.UTF8.GetString(buffer.WrittenSpan);
-    }
-
-    /// <summary>
-    ///     Writes named values as a JSON object, in the ordinal order of their names.
-    /// </summary>
-    internal static string ToJson(IReadOnlyDictionary<string, MetadataValue> members)
-    {
-        var buffer = new ArrayBufferWriter<byte>();
-
-        using (var writer = new Utf8JsonWriter(buffer, WriterOptions))
-        {
-            WriteMembers(writer, members);
+            WriteTo(writer, false);
         }
 
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
@@ -352,7 +337,7 @@ internal readonly partial struct MetadataValue
         return text;
     }
 
-    private static void WriteMembers(Utf8JsonWriter writer, IReadOnlyDictionary<string, MetadataValue> members)
+    private static void WriteMembers(Utf8JsonWriter writer, IReadOnlyDictionary<string, MetadataValue> members, bool withTypes)
     {
         var names = new string[members.Count];
         var index = 0;
@@ -369,14 +354,24 @@ internal readonly partial struct MetadataValue
         foreach (var name in names)
         {
             writer.WritePropertyName(name);
-            members[name].WriteTo(writer);
+            members[name].WriteTo(writer, withTypes);
         }
 
         writer.WriteEndObject();
     }
 
-    private void WriteTo(Utf8JsonWriter writer)
+    private void WriteTo(Utf8JsonWriter writer, bool withTypes)
     {
+        var type = withTypes
+            ? _type
+            : null;
+
+        if (type is not null)
+        {
+            WriteWithType(writer, type);
+            return;
+        }
+
         switch (Kind)
         {
             case MetadataValueKind.Null:
@@ -400,13 +395,13 @@ internal readonly partial struct MetadataValue
                 writer.WriteStartArray();
 
                 foreach (var item in Items)
-                    item.WriteTo(writer);
+                    item.WriteTo(writer, withTypes);
 
                 writer.WriteEndArray();
                 break;
 
             default:
-                WriteMembers(writer, Members);
+                WriteObject(writer, Members, withTypes);
                 break;
         }
     }

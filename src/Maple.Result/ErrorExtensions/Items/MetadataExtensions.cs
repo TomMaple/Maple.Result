@@ -55,7 +55,7 @@ public static class MetadataExtensions
         ///         value as an <see cref="object" />.
         ///     </para>
         ///     <para>
-        ///         A value of another type is read as it would be after the error was written and read by another process: a number as any
+        ///         A value of another type is converted, so that a value that was read from a response is read too: a number as any
         ///         numeric type that holds it without a loss (e.g., an <see cref="int" /> as a <see cref="long" />), a text also as the
         ///         type whose invariant format it has (a <see cref="char" />, a <see cref="DateTimeOffset" />, a <see cref="DateTime" />,
         ///         a <see cref="DateOnly" />, a <see cref="TimeOnly" />, a <see cref="TimeSpan" /> or a <see cref="Guid" />) and such a

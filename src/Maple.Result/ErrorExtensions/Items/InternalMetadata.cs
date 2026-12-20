@@ -44,6 +44,10 @@ namespace Maple.Results;
 ///         list or a dictionary that holds one, or that is nested deeper than 64 levels.
 ///     </para>
 ///     <para>
+///         The text of the item has the type of each value (see <see cref="Write" />), so another .NET process reads a value as the
+///         type that it had, a list as a read-only list and a dictionary as a read-only dictionary.
+///     </para>
+///     <para>
 ///         Two items are equal when they have equal values under the same keys, in the same spelling and in any order. Values are
 ///         compared with <see cref="object.Equals(object)" />, so the <see cref="int" /> <c>100</c> is not equal to the
 ///         <see cref="long" /> <c>100</c>. Lists (any <see cref="System.Collections.ICollection" />) are compared by their count and
@@ -111,10 +115,16 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     ///     Reads an item from the text that <see cref="Write" /> returned.
     /// </summary>
     /// <remarks>
-    ///     The values of the item are plain values: <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (a
-    ///     <see cref="long" />, or the first of <see cref="ulong" />, <see cref="decimal" /> and <see cref="double" /> that holds it), a
-    ///     read-only list or a read-only dictionary of such values. The extension members read them as the type that the caller asks for,
-    ///     e.g., a text as a <see cref="DateOnly" />.
+    ///     <para>
+    ///         A value that was written with its type is read as that type, e.g., an <see cref="int" /> as an <see cref="int" /> and a
+    ///         <see cref="DateOnly" /> as a <see cref="DateOnly" />. A list is read as a read-only list, and a dictionary as a read-only
+    ///         dictionary with text keys.
+    ///     </para>
+    ///     <para>
+    ///         A text of plain JSON is read too. A number without a type is a <see cref="long" />, or the first of <see cref="ulong" />,
+    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not written with
+    ///         its type, or with a text that its type cannot read, is read as that text.
+    ///     </para>
     /// </remarks>
     /// <param name="value">The written text: a JSON object.</param>
     /// <param name="item">
@@ -173,10 +183,20 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     ///     Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
     /// </summary>
     /// <remarks>
-    ///     A number is written with its digits, and a character, a date, a time, a duration and an identifier as a text in one invariant
-    ///     format (e.g., <c>2026-12-18</c>). A value of a type that is not written is left out.
+    ///     <para>
+    ///         The text has the type of each value, so that <see cref="TryRead" /> gives values of the same types, also in another .NET
+    ///         process. A <see langword="null" />, a <see cref="string" /> and a <see cref="bool" /> are written as JSON holds them, a list
+    ///         as an array and a dictionary as an object. A character, a number, a date, a time, a duration and an identifier are written
+    ///         as an object with the full name of the type and the text of the value in one invariant format, e.g.,
+    ///         <c>{"$type":"System.DateOnly","$text":"2026-12-18"}</c>.
+    ///     </para>
+    ///     <para>
+    ///         A dictionary that has the key <c>$type</c> or <c>$members</c> is written as <c>{"$members":{…}}</c>, so that it is not read
+    ///         as a value with its type. A <see cref="System.Text.Json.JsonElement" /> is written as its JSON, without types. A value of a
+    ///         type that is not written is left out.
+    ///     </para>
     /// </remarks>
-    /// <returns>The text, which <see cref="TryRead" /> reads back as plain values.</returns>
+    /// <returns>The text, which <see cref="TryRead" /> reads back as the same values.</returns>
     public string Write()
     {
         return _values.Write();

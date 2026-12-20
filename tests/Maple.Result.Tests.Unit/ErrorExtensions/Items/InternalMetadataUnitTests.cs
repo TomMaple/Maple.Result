@@ -8,8 +8,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.TestData;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Sut = Maple.Results.InternalMetadata;
 
@@ -337,7 +339,94 @@ public class InternalMetadataUnitTests
         var result = sut.Write();
 
         // Assert
-        result.ShouldBe("""{"flags":[true,null],"limit":100,"unit":"reports"}""");
+        result.ShouldBe("""{"flags":[true,null],"limit":{"$type":"System.Int32","$text":"100"},"unit":"reports"}""");
+    }
+
+    [Theory]
+    [MemberData(nameof(MetadataValueTestData.WrittenValues), MemberType = typeof(MetadataValueTestData))]
+    public void Write_ValueOfABuiltInType_WritesItWithItsType(object? value, string expectedJson)
+    {
+        // Arrange
+        var sut = Sut.Empty.With("value", value);
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("{\"value\":" + expectedJson + "}");
+    }
+
+    [Theory]
+    [InlineData("$type")]
+    [InlineData("$members")]
+    public void Write_DictionaryWithAKeyOfTheFormat_WritesItSoThatItIsReadBackAsADictionary(string key)
+    {
+        // Arrange
+        var dictionary = new Dictionary<string, object?> { [key] = "System.Int32", ["$text"] = "1" };
+        var sut = Sut.Empty.With("value", dictionary);
+
+        // Act
+        var written = sut.Write();
+        var result = Sut.TryRead(written, out var read);
+
+        // Assert
+        written.ShouldStartWith("""{"value":{"$members":{""");
+        result.ShouldBeTrue();
+        var value = read!.Values["value"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
+        value.Count.ShouldBe(2);
+        value[key].ShouldBe("System.Int32");
+        value["$text"].ShouldBe("1");
+    }
+
+    [Fact]
+    public void Write_DictionaryWithTheKeysOfATypedValue_WritesItInAWrapper()
+    {
+        // Arrange
+        var dictionary = new Dictionary<string, object?> { ["$type"] = "System.Int32", ["$text"] = "1" };
+        var sut = Sut.Empty.With("value", dictionary);
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe("""{"value":{"$members":{"$text":"1","$type":"System.Int32"}}}""");
+    }
+
+    [Fact]
+    public void Write_JsonElement_WritesItsJsonWithoutTypes()
+    {
+        // Arrange
+        using var document = JsonDocument.Parse("""{"n":[1,2.5],"$type":"x"}""");
+        var sut = Sut.Empty.With("json", document.RootElement);
+
+        // Act
+        var written = sut.Write();
+        var result = Sut.TryRead(written, out var read);
+
+        // Assert
+        written.ShouldBe("""{"json":{"$members":{"$type":"x","n":[1,2.5]}}}""");
+        result.ShouldBeTrue();
+        var json = read!.Values["json"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
+        json["n"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!.ShouldBe([1L, 2.5m]);
+    }
+
+    [Fact]
+    public void Write_DictionariesWithAKeyOfTheFormatNestedAsDeepAsAnItemWrites_IsReadBack()
+    {
+        // Arrange
+        object? nested = "leaf";
+
+        for (var depth = 0; depth < 64; depth++)
+            nested = new Dictionary<string, object?> { ["$type"] = nested };
+
+        var sut = Sut.Empty.With("deep", nested);
+
+        // Act
+        var result = Sut.TryRead(sut.Write(), out var read);
+
+        // Assert
+        result.ShouldBeTrue();
+        read!.Equals(sut).ShouldBeTrue();
     }
 
     [Fact]
@@ -351,7 +440,9 @@ public class InternalMetadataUnitTests
         var result = sut.Write();
 
         // Assert
-        result.ShouldBe("""{"counts":{"a":1,"b":2},"ids":[1,2],"names":["a"]}""");
+        var one = MetadataValueTestData.Typed("System.Int32", "1");
+        var two = MetadataValueTestData.Typed("System.Int32", "2");
+        result.ShouldBe($$"""{"counts":{"a":{{one}},"b":{{two}}},"ids":[{{one}},{{two}}],"names":["a"]}""");
     }
 
     [Fact]
@@ -364,7 +455,7 @@ public class InternalMetadataUnitTests
         var result = sut.Write();
 
         // Assert
-        result.ShouldBe("""{"limit":100}""");
+        result.ShouldBe("""{"limit":{"$type":"System.Int32","$text":"100"}}""");
     }
 
     [Fact]
@@ -377,7 +468,7 @@ public class InternalMetadataUnitTests
         var result = sut.Write();
 
         // Assert
-        result.ShouldBe("""{"limit":100}""");
+        result.ShouldBe("""{"limit":{"$type":"System.Int32","$text":"100"}}""");
     }
 
     [Fact]
@@ -390,7 +481,7 @@ public class InternalMetadataUnitTests
         var result = sut.Write();
 
         // Assert
-        result.ShouldBe("""{"limit":100}""");
+        result.ShouldBe("""{"limit":{"$type":"System.Int32","$text":"100"}}""");
     }
 
     [Fact]
@@ -405,7 +496,7 @@ public class InternalMetadataUnitTests
         var result = sut.Write();
 
         // Assert
-        result.ShouldBe("""{"limit":100}""");
+        result.ShouldBe("""{"limit":{"$type":"System.Int32","$text":"100"}}""");
     }
 
     [Fact]
@@ -461,7 +552,7 @@ public class InternalMetadataUnitTests
     #region TryRead
 
     [Fact]
-    public void TryRead_WrittenText_ReadsThePlainValues()
+    public void TryRead_WrittenText_ReadsTheValuesWithTheirTypes()
     {
         // Arrange
         var nested = new Dictionary<string, decimal> { ["a"] = 1.5m };
@@ -473,11 +564,132 @@ public class InternalMetadataUnitTests
         // Assert
         result.ShouldBeTrue();
         sut!.Values.Count.ShouldBe(4);
-        sut.Values["limit"].ShouldBe(100L);
-        sut.Values["WHEN"].ShouldBe("2026-12-18");
-        sut.Values["nested"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!["a"].ShouldBe(1.5m);
+        sut.Values["limit"].ShouldBeOfType<int>().ShouldBe(100);
+        sut.Values["WHEN"].ShouldBe(new DateOnly(2026, 12, 18));
+        sut.Values["nested"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!["a"].ShouldBeOfType<decimal>().ShouldBe(1.5m);
         sut.Values["none"].ShouldBeNull();
         sut.Write().ShouldBe(written.Write());
+        sut.Equals(written).ShouldBeTrue();
+    }
+
+    [Theory]
+    [MemberData(nameof(MetadataValueTestData.WrittenValues), MemberType = typeof(MetadataValueTestData))]
+    public void TryRead_WrittenValueOfABuiltInType_ReadsTheSameValueOfTheSameType(object? value, string json)
+    {
+        // Arrange
+        var text = "{\"value\":" + json + "}";
+
+        // Act
+        var result = Sut.TryRead(text, out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        var read = sut!.Values["value"];
+        read.ShouldBe(value);
+        read?.GetType().ShouldBe(value?.GetType());
+    }
+
+    [Fact]
+    public void TryRead_ListOfWrittenValues_ReadsAReadOnlyListOfTheSameValues()
+    {
+        // Arrange
+        var written = Sut.Empty.With("ids", new object?[] { 1, 2L, "three", null });
+
+        // Act
+        var result = Sut.TryRead(written.Write(), out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        var ids = sut!.Values["ids"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!;
+        ids.ShouldBe([1, 2L, "three", null]);
+        ids[0].ShouldBeOfType<int>();
+        ids[1].ShouldBeOfType<long>();
+        Record.Exception(() => ((IList<object?>)ids).Add(4)).ShouldBeOfType<NotSupportedException>();
+    }
+
+    // A text that other code wrote as plain JSON is read too: a number without a type is the narrowest type that holds it.
+    [Fact]
+    public void TryRead_PlainJson_ReadsPlainValues()
+    {
+        // Act
+        var result = Sut.TryRead("""{"limit":100,"big":18446744073709551615,"price":1.50,"list":[1,"a"],"nested":{"on":true,"off":false}}""", out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut!.Values["limit"].ShouldBe(100L);
+        sut.Values["big"].ShouldBe(ulong.MaxValue);
+        sut.Values["price"].ShouldBe(1.50m);
+        sut.Values["list"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!.ShouldBe([1L, "a"]);
+        var nested = sut.Values["nested"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
+        nested["on"].ShouldBe(true);
+        nested["off"].ShouldBe(false);
+    }
+
+    [Fact]
+    public void TryRead_TypeNameThatIsNotBuiltIn_ReadsTheText()
+    {
+        // Act
+        var result = Sut.TryRead("""{"plan":{"$type":"Acme.Plan","$text":"basic"}}""", out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut!.Values["plan"].ShouldBe("basic");
+    }
+
+    [Theory]
+    [InlineData("System.Int32", "many")]
+    [InlineData("System.Byte", "300")]
+    [InlineData("System.Double", "many")]
+    [InlineData("System.Single", "")]
+    [InlineData("System.Char", "ab")]
+    [InlineData("System.Guid", "1")]
+    [InlineData("System.DateOnly", "18.12.2026")]
+    public void TryRead_TextThatTheTypeCannotRead_ReadsTheText(string typeName, string text)
+    {
+        // Arrange
+        var json = "{\"value\":" + MetadataValueTestData.Typed(typeName, text) + "}";
+
+        // Act
+        var result = Sut.TryRead(json, out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut!.Values["value"].ShouldBe(text);
+    }
+
+    [Theory]
+    [InlineData("""{"$type":"System.Int32"}""", 1)]
+    [InlineData("""{"$text":"1","other":"System.Int32"}""", 2)]
+    [InlineData("""{"$type":"System.Int32","$text":"1","more":true}""", 3)]
+    [InlineData("""{"$type":1,"$text":"1"}""", 2)]
+    [InlineData("""{"$type":"System.Int32","$text":1}""", 2)]
+    [InlineData("""{"$members":1}""", 1)]
+    [InlineData("""{"$members":{},"more":true}""", 2)]
+    public void TryRead_ObjectThatOnlyLooksLikeAValueOfTheFormat_ReadsADictionary(string json, int expectedCount)
+    {
+        // Arrange
+        var text = "{\"value\":" + json + "}";
+
+        // Act
+        var result = Sut.TryRead(text, out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut!.Values["value"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!.Count.ShouldBe(expectedCount);
+    }
+
+    [Fact]
+    public void TryRead_ObjectNestedDeeperThanAnItemWrites_ReturnsFalse()
+    {
+        // Arrange
+        var value = "{\"deep\":" + string.Concat(Enumerable.Repeat("{\"a\":", 65)) + "1" + new string('}', 65) + "}";
+
+        // Act
+        var result = Sut.TryRead(value, out var sut);
+
+        // Assert
+        result.ShouldBeFalse();
+        sut.ShouldBeNull();
     }
 
     [Fact]

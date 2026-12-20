@@ -311,7 +311,8 @@ public class ErrorEqualityUnitTests
         // Arrange
         var first = CreateError().WithMetadata("limit", 100).WithMetadata("when", new DateOnly(2026, 12, 18));
         var typeName = ErrorExtensionCollection.GetTypeName<Metadata>();
-        var second = CreateError().ToBuilder().SetUnresolved(typeName, """{"limit":100,"when":"2026-12-18"}""").Build();
+        var text = """{"limit":{"$type":"System.Int32","$text":"100"},"when":{"$type":"System.DateOnly","$text":"2026-12-18"}}""";
+        var second = CreateError().ToBuilder().SetUnresolved(typeName, text).Build();
 
         // Act & Assert
         first.Equals(second).ShouldBeTrue();
@@ -325,7 +326,21 @@ public class ErrorEqualityUnitTests
         // Arrange
         var first = CreateError().WithMetadata("limit", 100);
         var typeName = ErrorExtensionCollection.GetTypeName<Metadata>();
-        var second = CreateError().ToBuilder().SetUnresolved(typeName, """{"limit":200}""").Build();
+        var second = CreateError().ToBuilder().SetUnresolved(typeName, """{"limit":{"$type":"System.Int32","$text":"200"}}""").Build();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+        second.Equals(first).ShouldBeFalse();
+    }
+
+    // The text has the type of a number, so the same number of another type is another value here too.
+    [Fact]
+    public void Equals_ErrorWithMetadataAndErrorWithTheTextOfTheSameNumberOfAnotherType_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("limit", 100);
+        var typeName = ErrorExtensionCollection.GetTypeName<Metadata>();
+        var second = CreateError().ToBuilder().SetUnresolved(typeName, """{"limit":{"$type":"System.Int64","$text":"100"}}""").Build();
 
         // Act & Assert
         first.Equals(second).ShouldBeFalse();

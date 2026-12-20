@@ -131,26 +131,20 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
     }
 
     /// <summary>
-    ///     Reads the values from a JSON object, as <see cref="Write" /> writes them. The values are plain values.
+    ///     Reads the values from a JSON object, as <see cref="Write" /> writes them: a value that was written with its type is read as
+    ///     that type (see <see cref="MetadataValue.TryParseTypedMembers" />).
     /// </summary>
     internal static bool TryRead(string? json, [NotNullWhen(true)] out MetadataDictionary? dictionary)
     {
         dictionary = null;
 
-        var isObject = MetadataValue.TryParse(json, out var value)
-            && value.Kind == MetadataValueKind.Object;
-
-        if (!isObject)
+        if (!MetadataValue.TryParseTypedMembers(json, out var members))
             return false;
 
-        value.TryGet<IReadOnlyDictionary<string, MetadataValue>>(out var members);
         dictionary = new MetadataDictionary();
 
-        foreach (var (key, member) in members!)
-        {
-            var plainValue = member.ToPlainValue();
-            dictionary.Set(key, plainValue);
-        }
+        foreach (var (key, value) in members)
+            dictionary.Set(key, value);
 
         return true;
     }
@@ -181,8 +175,9 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
     }
 
     /// <summary>
-    ///     Writes the values as a JSON object, in the ordinal order of their keys, so that the same values have the same text whatever the
-    ///     order in which they were added. A value of a type that is not written is left out.
+    ///     Writes the values as a JSON object with their types (see <see cref="MetadataValue.ToTypedJson" />), in the ordinal order of
+    ///     their keys, so that the same values have the same text whatever the order in which they were added. A value of a type that is
+    ///     not written is left out.
     /// </summary>
     internal string Write()
     {
@@ -194,6 +189,6 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
                 members[key] = written;
         }
 
-        return MetadataValue.ToJson(members);
+        return MetadataValue.ToTypedJson(members);
     }
 }
