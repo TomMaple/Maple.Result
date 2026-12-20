@@ -43,7 +43,7 @@ public static class MetadataExtensions
         {
             ArgumentNullException.ThrowIfNull(error);
 
-            return MetadataItemHelper.GetValues<Metadata>(error);
+            return MetadataErrorExtensionHelper.GetValues<Metadata>(error);
         }
 
         /// <summary>
@@ -83,7 +83,7 @@ public static class MetadataExtensions
             ArgumentNullException.ThrowIfNull(error);
             ArgumentNullException.ThrowIfNull(key);
 
-            return MetadataItemHelper.TryGet<Metadata, T>(error, key, out value);
+            return MetadataErrorExtensionHelper.TryGet<Metadata, T>(error, key, out value);
         }
 
         /// <summary>
@@ -210,7 +210,7 @@ public static class MetadataExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(key);
 
-            MetadataItemHelper.Set<Metadata>(builder, key, value);
+            MetadataErrorExtensionHelper.Set<Metadata>(builder, key, value);
 
             return builder;
         }
@@ -232,7 +232,7 @@ public static class MetadataExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(metadata);
 
-            MetadataItemHelper.SetAll<Metadata>(builder, metadata, nameof(metadata));
+            MetadataErrorExtensionHelper.SetAll<Metadata>(builder, metadata, nameof(metadata));
 
             return builder;
         }
@@ -251,7 +251,7 @@ public static class MetadataExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
 
-            MetadataItemHelper.SetAll<Metadata>(builder, metadata, nameof(metadata));
+            MetadataErrorExtensionHelper.SetAll<Metadata>(builder, metadata, nameof(metadata));
 
             return builder;
         }
@@ -281,7 +281,7 @@ public static class MetadataExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(key);
 
-            MetadataItemHelper.Remove<Metadata>(builder, key);
+            MetadataErrorExtensionHelper.Remove<Metadata>(builder, key);
 
             return builder;
         }

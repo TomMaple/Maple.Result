@@ -336,7 +336,7 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
         // type that is not written. Any other pair is compared by the written values, also a metadata item and an unresolved entry.
         return (entry.Item, other.Item) switch
         {
-            (IMetadataItem item, IMetadataItem otherItem) => item.Dictionary.HasSameValues(otherItem.Dictionary),
+            (IMetadataErrorExtension item, IMetadataErrorExtension otherItem) => item.Dictionary.HasSameValues(otherItem.Dictionary),
             _ => string.Equals(entry.Value, other.Value, StringComparison.Ordinal)
         };
     }

@@ -42,7 +42,7 @@ public static class InternalMetadataExtensions
         {
             ArgumentNullException.ThrowIfNull(error);
 
-            return MetadataItemHelper.GetValues<InternalMetadata>(error);
+            return MetadataErrorExtensionHelper.GetValues<InternalMetadata>(error);
         }
 
         /// <summary>
@@ -82,7 +82,7 @@ public static class InternalMetadataExtensions
             ArgumentNullException.ThrowIfNull(error);
             ArgumentNullException.ThrowIfNull(key);
 
-            return MetadataItemHelper.TryGet<InternalMetadata, T>(error, key, out value);
+            return MetadataErrorExtensionHelper.TryGet<InternalMetadata, T>(error, key, out value);
         }
 
         /// <summary>
@@ -205,7 +205,7 @@ public static class InternalMetadataExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(key);
 
-            MetadataItemHelper.Set<InternalMetadata>(builder, key, value);
+            MetadataErrorExtensionHelper.Set<InternalMetadata>(builder, key, value);
 
             return builder;
         }
@@ -227,7 +227,7 @@ public static class InternalMetadataExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(metadata);
 
-            MetadataItemHelper.SetAll<InternalMetadata>(builder, metadata, nameof(metadata));
+            MetadataErrorExtensionHelper.SetAll<InternalMetadata>(builder, metadata, nameof(metadata));
 
             return builder;
         }
@@ -246,7 +246,7 @@ public static class InternalMetadataExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
 
-            MetadataItemHelper.SetAll<InternalMetadata>(builder, metadata, nameof(metadata));
+            MetadataErrorExtensionHelper.SetAll<InternalMetadata>(builder, metadata, nameof(metadata));
 
             return builder;
         }
@@ -276,7 +276,7 @@ public static class InternalMetadataExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(key);
 
-            MetadataItemHelper.Remove<InternalMetadata>(builder, key);
+            MetadataErrorExtensionHelper.Remove<InternalMetadata>(builder, key);
 
             return builder;
         }

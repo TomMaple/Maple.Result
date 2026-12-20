@@ -14,10 +14,11 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Maple.Results;
 
-// The members that the shared code of the two metadata items uses (MetadataItemHelper), and those that the core calls for its own item.
-public sealed partial class Metadata : IMetadataItem<Metadata>
+// The implementations of the members that the internal interfaces define: those of IMetadataErrorExtension<TSelf>, which the shared
+// code of the two metadata items uses (MetadataErrorExtensionHelper), and the internal member of IErrorExtension<TSelf>.
+public sealed partial class Metadata : IMetadataErrorExtension<Metadata>
 {
-    MetadataDictionary IMetadataItem.Dictionary => _values;
+    MetadataDictionary IMetadataErrorExtension.Dictionary => _values;
 
     // The metadata of an error that was read from a response is every raw member: a package that writes problem details writes each
     // value under its key, so no member has the name of the item.
@@ -26,7 +27,7 @@ public sealed partial class Metadata : IMetadataItem<Metadata>
         return TryReadValue(members, out item);
     }
 
-    static Metadata IMetadataItem<Metadata>.Create(MetadataDictionary values)
+    static Metadata IMetadataErrorExtension<Metadata>.Create(MetadataDictionary values)
     {
         return new Metadata(values);
     }

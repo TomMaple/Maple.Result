@@ -13,7 +13,7 @@ namespace Maple.Results.Helpers;
 /// <summary>
 ///     An extension item that holds metadata: values by their keys (<see cref="Metadata" /> and <see cref="InternalMetadata" />).
 /// </summary>
-internal interface IMetadataItem
+internal interface IMetadataErrorExtension
 {
     /// <summary>
     ///     The values of the item.
@@ -22,10 +22,10 @@ internal interface IMetadataItem
 }
 
 /// <summary>
-///     A metadata item that the shared code of the two items creates (<see cref="MetadataItemHelper" />).
+///     An extension item that holds metadata and that the shared code of the two items creates (<see cref="MetadataErrorExtensionHelper" />).
 /// </summary>
-internal interface IMetadataItem<TSelf> : IMetadataItem
-    where TSelf : IMetadataItem<TSelf>
+internal interface IMetadataErrorExtension<TSelf> : IMetadataErrorExtension
+    where TSelf : IMetadataErrorExtension<TSelf>
 {
     /// <summary>
     ///     Creates an item that holds the <paramref name="values" />, which it does not copy.

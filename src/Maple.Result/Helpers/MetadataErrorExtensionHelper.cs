@@ -19,13 +19,13 @@ namespace Maple.Results.Helpers;
 ///     What the extension members of <see cref="Metadata" /> and <see cref="InternalMetadata" /> share: reading the values of an error, and
 ///     changing those of a builder in place while the builder is the only owner of the item.
 /// </summary>
-internal static class MetadataItemHelper
+internal static class MetadataErrorExtensionHelper
 {
     /// <summary>
     ///     Gets the values of the item of an error; an empty dictionary if the error has no such item.
     /// </summary>
     internal static IReadOnlyDictionary<string, object?> GetValues<TItem>(Error error)
-        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         return error.TryGet<TItem>(out var item)
             ? item.Dictionary
@@ -36,7 +36,7 @@ internal static class MetadataItemHelper
     ///     Removes the value of a key; the item too, when it was its last value.
     /// </summary>
     internal static void Remove<TItem>(ErrorBuilder builder, string key)
-        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         var hasKey = builder.TryPeek<TItem>(out var current)
             && current.Dictionary.ContainsKey(key);
@@ -55,7 +55,7 @@ internal static class MetadataItemHelper
     ///     Sets the value of a key.
     /// </summary>
     internal static void Set<TItem>(ErrorBuilder builder, string key, object? value)
-        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         var values = GetOwnedValues<TItem>(builder);
         values.Set(key, value);
@@ -65,7 +65,7 @@ internal static class MetadataItemHelper
     ///     Sets the values of the keys of a sequence, all of them or, when a key is <see langword="null" />, none.
     /// </summary>
     internal static void SetAll<TItem>(ErrorBuilder builder, IEnumerable<KeyValuePair<string, object?>> metadata, string parameterName)
-        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         var entries = metadata.ToArray();
 
@@ -83,7 +83,7 @@ internal static class MetadataItemHelper
 
     /// <inheritdoc cref="SetAll{TItem}(ErrorBuilder, IEnumerable{KeyValuePair{string, object}}, string)" />
     internal static void SetAll<TItem>(ErrorBuilder builder, ReadOnlySpan<(string Key, object? Value)> metadata, string parameterName)
-        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         foreach (var (key, _) in metadata)
             ThrowIfNullKey(key, parameterName);
@@ -102,7 +102,7 @@ internal static class MetadataItemHelper
     ///     what the value converts to (see <see cref="MetadataValue.TryGet{T}" />).
     /// </summary>
     internal static bool TryGet<TItem, T>(Error error, string key, [MaybeNullWhen(false)] out T value)
-        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         var values = GetValues<TItem>(error);
         values.TryGetValue(key, out var stored);
@@ -126,7 +126,7 @@ internal static class MetadataItemHelper
     #region helper methods
 
     private static MetadataDictionary GetOwnedValues<TItem>(ErrorBuilder builder)
-        where TItem : class, IErrorExtension<TItem>, IMetadataItem<TItem>
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         var item = builder.GetOwned<TItem>(static current =>
         {
