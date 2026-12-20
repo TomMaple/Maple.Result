@@ -3,7 +3,7 @@
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
 Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs" target="_blank">Metadata.cs</a><br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.Item.cs" target="_blank">Metadata.Item.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.Internal.cs" target="_blank">Metadata.Internal.cs</a>
 
 
 The metadata of an [Error](../Error/Error.md): values that an application adds under keys of its choice, and that are part of the response that tells a client about the error.
