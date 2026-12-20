@@ -756,6 +756,19 @@ public class MetadataUnitTests
     }
 
     [Fact]
+    public void GetMembers_NumberThatADecimalWouldRound_ReturnsItAsADouble()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("tiny", 1E-30);
+
+        // Act
+        var result = sut.GetMembers();
+
+        // Assert
+        result["tiny"].ShouldBe(1E-30);
+    }
+
+    [Fact]
     public void GetMembers_ValueOfATypeThatIsNotBuiltIn_LeavesItOut()
     {
         // Arrange

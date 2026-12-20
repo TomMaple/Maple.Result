@@ -295,6 +295,15 @@ internal readonly partial struct MetadataValue
         return FromText(text);
     }
 
+    private static bool IsSameNumber(decimal number, double floatingPoint)
+    {
+        // The decimal is read as a double from its text, as the number was, so that both are rounded the same way.
+        var decimalText = number.ToString(CultureInfo.InvariantCulture);
+        var decimalAsDouble = double.Parse(decimalText, NumberStyles.Float, CultureInfo.InvariantCulture);
+
+        return decimalAsDouble.Equals(floatingPoint);
+    }
+
     private ReadOnlyCollection<object?> ToPlainList()
     {
         var items = Items;
@@ -326,10 +335,15 @@ internal readonly partial struct MetadataValue
         if (ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var uint64))
             return uint64;
 
-        if (decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
-            return number;
-
         var floatingPoint = double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
+
+        // A decimal keeps the digits of a number (e.g., 12.50), but it rounds what is smaller than its 28 decimal places: 1E-30 would be 0.
+        // So it is the plain value only when it is still the number of the text.
+        var isDecimal = decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            && IsSameNumber(number, floatingPoint);
+
+        if (isDecimal)
+            return number;
 
         if (double.IsFinite(floatingPoint))
             return floatingPoint;

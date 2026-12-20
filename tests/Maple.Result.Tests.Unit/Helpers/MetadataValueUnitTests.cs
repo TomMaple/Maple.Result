@@ -11,6 +11,7 @@
 using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using Sut = Maple.Results.Helpers.MetadataValue;
@@ -1185,6 +1186,43 @@ public class MetadataValueUnitTests
 
         // Assert
         result.ShouldBeAssignableTo<IReadOnlyList<object?>>().ShouldBe([ulong.MaxValue, decimal.MaxValue, "1E+400"]);
+    }
+
+    // A decimal rounds what is smaller than its 28 decimal places, so it does not hold such a number.
+    [Theory]
+    [InlineData(1E-30)]
+    [InlineData(-2.5E-40)]
+    [InlineData(1.2345678901234567E-20)]
+    [InlineData(double.Epsilon)]
+    public void ToPlainValue_NumberThatADecimalWouldRound_ReturnsItAsADouble(double number)
+    {
+        // Arrange
+        Sut sut = number;
+
+        // Act
+        var result = sut.ToPlainValue();
+
+        // Assert
+        result.ShouldBeOfType<double>().ShouldBe(number);
+    }
+
+    [Theory]
+    [InlineData("1.50", "1.50")]
+    [InlineData("0.30000000000000004", "0.30000000000000004")]
+    [InlineData("1E+20", "100000000000000000000")]
+    [InlineData("1E-07", "0.0000001")]
+    [InlineData("0.0000000000000000000000000001", "0.0000000000000000000000000001")]
+    [InlineData("-0.5", "-0.5")]
+    public void ToPlainValue_NumberThatADecimalHolds_ReturnsItAsADecimal(string json, string expectedText)
+    {
+        // Arrange
+        Sut.TryParse(json, out var sut);
+
+        // Act
+        var result = sut.ToPlainValue();
+
+        // Assert
+        result.ShouldBeOfType<decimal>().ToString(CultureInfo.InvariantCulture).ShouldBe(expectedText);
     }
 
     [Fact]
