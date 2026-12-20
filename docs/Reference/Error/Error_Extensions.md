@@ -46,10 +46,7 @@ var error = Error.LimitExceeded(
 foreach (var item in error.Extensions)
 {
     if (item is IPublicErrorExtension publicItem)
-    {
-        foreach (var (name, value) in publicItem.GetMembers())
-            Console.WriteLine($"{name}: {value}");
-    }
+        Console.WriteLine($"{publicItem.MemberName}: {publicItem.GetValue()}");
 }
 ```
 

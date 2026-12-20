@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L241" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L243" target="_blank">ErrorExtensionCollection.cs</a>
 
 Gets the item of the type `T`.
 
@@ -29,7 +29,7 @@ The item is looked for in this order:
 
 1. **An item that was added in this process:** the same instance is returned, and nothing is parsed.
 1. **An unresolved entry with the name of the type** ([GetTypeName&lt;T&gt;()](ErrorExtensionCollection_GetTypeName.md)): [TryRead(String, TSelf)](../IErrorExtensionT/IErrorExtensionT_TryRead.md) of `T` reads its written value. A value that cannot be read gives `false`: the raw members are not read when there is an entry of the type.
-1. **The [RawMembers](ErrorExtensionCollection_RawMembers.md),** if there are any and there is no entry of the type: [TryReadMembers(IReadOnlyDictionary&lt;String, Object&gt;, TSelf)](../IErrorExtensionT/IErrorExtensionT_TryReadMembers.md) of `T` reads them, which only a public item does.
+1. **The [RawMembers](ErrorExtensionCollection_RawMembers.md),** if there are any and there is no entry of the type: a public item is read from the member that has its name, with [TryReadValue(Object, TSelf)](../IPublicErrorExtensionT/IPublicErrorExtensionT_TryReadValue.md) of `T`, and [Metadata](../Metadata/Metadata.md) from all of them. An item that is not public is not read from them.
 
 An entry stays unresolved, and the raw members stay as they are: the item is read again on every call, so keep it rather than asking for it again.
 

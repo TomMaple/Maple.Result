@@ -60,7 +60,6 @@ An item type can still write `Write` or `TryRead` itself, e.g., to read the valu
 | Name | Description |
 | ---- | ----------- |
 | [TryRead(String, TSelf)](../IErrorExtensionT/IErrorExtensionT_TryRead.md) | Creates an item from its JSON text. (Implements [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md)) |
-| [TryReadMembers(IReadOnlyDictionary&lt;String, Object&gt;, TSelf)](../IErrorExtensionT/IErrorExtensionT_TryReadMembers.md) | Creates an item from the members of a problem details object that no item has claimed. (Inherited from [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md)) |
 | [Write()](../IErrorExtension/IErrorExtension_Write.md) | Returns the JSON text of the item. (Implements [IErrorExtension](../IErrorExtension/IErrorExtension.md)) |
 
 ## See Also

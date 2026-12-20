@@ -22,7 +22,7 @@ An item type does not implement this interface directly, but one of the generic 
 | stays in the service, and is written as JSON | [IJsonErrorExtension&lt;TSelf&gt;](../IJsonErrorExtensionT/IJsonErrorExtensionT.md) | `JsonTypeInfo` |
 | may be carried by a response as one member, whose value is its JSON | [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md) | `JsonTypeInfo`, `MemberName` |
 | stays in the service, with a format of its own | [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md) | `Write`, `TryRead` |
-| may be carried by a response, with members and a format of its own | [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md) | `Write`, `TryRead`, `GetMembers`, `TryReadMembers` |
+| may be carried by a response, with a value and a format of its own | [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md) | `Write`, `TryRead`, `MemberName`, `GetValue`, `TryReadValue` |
 
 An item **does not change** once it is part of an error: its written value is read once and kept, for the equality and the hash code of the error. A sealed record with read-only members is the simplest way to write one.
 

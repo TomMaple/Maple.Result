@@ -33,7 +33,7 @@ if (error.TryGet<ErrorDetails>(out var details))
 ```
 
 ## Remarks
-This is an extension item (see [IErrorExtension](../IErrorExtension/IErrorExtension.md)): an error has at most one, which holds the whole list of [ErrorDetail](../ErrorDetail/ErrorDetail.md) objects. Because it is a public item ([IPublicErrorExtension](../IPublicErrorExtension/IPublicErrorExtension.md)), any package that writes a response writes the list as the member `errors` ([ProblemDetailsMembers.Errors](../Http/ProblemDetailsMembers.md)).
+This is an extension item (see [IErrorExtension](../IErrorExtension/IErrorExtension.md)): an error has at most one, which holds the whole list of [ErrorDetail](../ErrorDetail/ErrorDetail.md) objects. It is a public item ([IPublicErrorExtension](../IPublicErrorExtension/IPublicErrorExtension.md)): a library that builds an output from an error gets the list as plain values under the suggested name `errors` ([ProblemDetailsMembers.Errors](../Http/ProblemDetailsMembers.md)), or reads [Items](ErrorDetails_Items.md) to build its own shape of them.
 
 The extension methods of [ErrorDetailsExtensions](../ErrorDetailsExtensions/ErrorDetailsExtensions.md) read and change the item of an error, so the item is rarely named in application code.
 
@@ -47,7 +47,7 @@ A package that writes problem details (e.g., *Maple.Result.Extensions.AspNetCore
 ]
 ```
 
-An error that is read from a response gets its error details back from that member, see [TryReadMembers](ErrorDetails_TryReadMembers.md). See [`errors`](../../problem-details.md#error-details-errors).
+An error that is read from a response gets its error details back from that member, see [TryReadValue](ErrorDetails_TryReadValue.md). See [`errors`](../../problem-details.md#error-details-errors).
 
 ### Immutability
 The item is immutable: [With](ErrorDetails_With.md) returns a new one.
@@ -57,13 +57,14 @@ The item is immutable: [With](ErrorDetails_With.md) returns a new one.
 | ---- | ----------- |
 | [Empty](ErrorDetails_Empty.md) | Gets the item without error details. |
 | [Items](ErrorDetails_Items.md) | Gets the error details, in the order in which they were added. |
+| [MemberName](ErrorDetails_MemberName.md) | Gets the name that the item suggests for its value: `errors`. |
 
 ## Methods
 | Name | Description |
 | ---- | ----------- |
-| [GetMembers()](ErrorDetails_GetMembers.md) | Returns the error details as the member `errors` of a response. |
+| [GetValue()](ErrorDetails_GetValue.md) | Returns the error details as plain values. |
 | [TryRead(String, ErrorDetails)](ErrorDetails_TryRead.md) | Reads an item from its written text. |
-| [TryReadMembers(IReadOnlyDictionary&lt;String, Object&gt;, ErrorDetails)](ErrorDetails_TryReadMembers.md) | Reads an item from the member `errors` of a response. |
+| [TryReadValue(Object, ErrorDetails)](ErrorDetails_TryReadValue.md) | Reads an item from its value, e.g., the member `errors` of a response. |
 | [With(ErrorDetail)](ErrorDetails_With.md) | Returns a copy of the item with an error detail at the end. |
 | [Write()](ErrorDetails_Write.md) | Writes the item as a text. |
 

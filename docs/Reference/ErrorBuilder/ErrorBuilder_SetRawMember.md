@@ -42,7 +42,7 @@ foreach (var member in problem.ExtensionMembers)
 
 var error = builder.Build();
 
-// A public item reads itself from the member that it writes.
+// A public item is read from the member that has its name.
 if (error.TryGet<QuotaDetails>(out var quota))
     Console.WriteLine(quota.Remaining);
 ```
@@ -51,4 +51,4 @@ if (error.TryGet<QuotaDetails>(out var quota))
 * [ErrorBuilder](ErrorBuilder.md)
 * [SetUnresolved(String, String)](ErrorBuilder_SetUnresolved.md)
 * [ErrorExtensionCollection.RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md)
-* [IErrorExtension&lt;TSelf&gt;.TryReadMembers(IReadOnlyDictionary&lt;String, Object&gt;, TSelf)](../IErrorExtensionT/IErrorExtensionT_TryReadMembers.md)
+* [IPublicErrorExtension&lt;TSelf&gt;.TryReadValue(Object, TSelf)](../IPublicErrorExtensionT/IPublicErrorExtensionT_TryReadValue.md)

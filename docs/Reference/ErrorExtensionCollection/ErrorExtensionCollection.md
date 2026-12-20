@@ -15,7 +15,7 @@ Inheritance [Object](https://learn.microsoft.com/dotnet/api/system.object) → E
 Implements [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1)&lt;[IErrorExtension](../IErrorExtension/IErrorExtension.md)&gt;, [IEquatable](https://learn.microsoft.com/dotnet/api/system.iequatable-1)&lt;[ErrorExtensionCollection](ErrorExtensionCollection.md)&gt;
 
 ## Examples
-A package that writes a response writes the members of every public item, without knowing its type:
+A library that builds an output from an error reads the suggested name and the value of every public item, without knowing its type:
 
 ```csharp
 foreach (var item in error.Extensions)
@@ -23,8 +23,7 @@ foreach (var item in error.Extensions)
     if (item is not IPublicErrorExtension publicItem)
         continue;
 
-    foreach (var (name, value) in publicItem.GetMembers())
-        WriteMember(name, value);
+    WriteMember(publicItem.MemberName, publicItem.GetValue());
 }
 ```
 

@@ -35,13 +35,12 @@ Choose the interface by what the item is for:
 | stays in the service, and is written as JSON | [IJsonErrorExtension&lt;TSelf&gt;](../IJsonErrorExtensionT/IJsonErrorExtensionT.md) | `JsonTypeInfo` |
 | may be carried by a response as one member, whose value is its JSON | [IPublicJsonErrorExtension&lt;TSelf&gt;](../IPublicJsonErrorExtensionT/IPublicJsonErrorExtensionT.md) | `JsonTypeInfo`, `MemberName` |
 | stays in the service, with a format of its own | [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md) | `Write`, `TryRead` |
-| may be carried by a response, with members and a format of its own | [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md) | `Write`, `TryRead`, `GetMembers`, `TryReadMembers` |
+| may be carried by a response, with a value and a format of its own | [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md) | `Write`, `TryRead`, `MemberName`, `GetValue`, `TryReadValue` |
 
 ## Methods
 | Name | Description |
 | ---- | ----------- |
 | [TryRead(String, TSelf)](IErrorExtensionT_TryRead.md) | Creates an item from the text that [Write()](../IErrorExtension/IErrorExtension_Write.md) returned. |
-| [TryReadMembers(IReadOnlyDictionary&lt;String, Object&gt;, TSelf)](IErrorExtensionT_TryReadMembers.md) | Creates an item from the members of a problem details object that no item has claimed. |
 | [Write()](../IErrorExtension/IErrorExtension_Write.md) | Returns the value of the item as a text, in a format that the item chooses. (Inherited from [IErrorExtension](../IErrorExtension/IErrorExtension.md)) |
 
 ## See Also

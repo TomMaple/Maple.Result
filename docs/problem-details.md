@@ -128,20 +128,21 @@ Everything that an error holds besides its category and the standard members is 
 
 | Item | Written as |
 | ---- | ---------- |
-| A public item: `Metadata`, or a type that declares its members (e.g., a type of your application) | the top-level extension members that it declares, with their values as JSON |
+| A public item (e.g., a type of your application) | one top-level extension member: the name that the item suggests (`MemberName`), with its value (`GetValue()`) as JSON |
+| `Metadata` | one top-level extension member for each value, see [Metadata](#metadata) |
 | `ErrorDetails` | its error details, in [`errors`](#error-details-errors) |
-| An item that the writing package knows (e.g., a retry hint) | what that package documents, e.g., a header of the response; its public members too, if it declares any |
+| An item that the writing package knows (e.g., a retry hint) | what that package documents, e.g., a header of the response; its public value too, if it is a public item |
 | Any other item (e.g., `InternalMetadata`) | nothing: an internal item is never written to a response |
 
 ### Names
-The members of an item are not checked when it is added to an error, so that building an error never throws for what it will write. The package that writes the response applies these rules, and lets the application change them:
+A public item gives a name and a value, and the package that writes the response decides where they go (see the [design decisions](design-decisions.md#a-public-item-gives-a-name-and-a-value-not-the-members-of-a-response)). The name of an item is not checked when it is added to an error, so that building an error never throws for what it will write. The package that writes the response applies these rules, and lets the application change them:
 
 * A member named like a standard member (`type`, `title`, `status`, `detail` or `instance`), in any case, is not written.
-* When two items declare a member of the same name, the item that was added later writes it.
+* When two items suggest the same name, the value of the item that was added later is written.
 * The error details of several items are merged into one `errors` member (see [Error details](#error-details-errors)).
 
 ### Metadata
-Each value of the [Metadata](Reference/Metadata/Metadata.md) item that is of one of the types below is a top-level extension member: the key is the name of the member, and the value is written as this JSON:
+The package that writes the response knows the [Metadata](Reference/Metadata/Metadata.md) item, and does not write it under the name that the item suggests (`metadata`). Each value that is of one of the types below is a top-level extension member: the key is the name of the member, and the value is written as this JSON:
 
 | Value | JSON |
 | ----- | ---- |
@@ -206,7 +207,7 @@ Problem details written by other services do not always follow this format. The 
 * **`title`**: a missing or blank `title` is replaced by the phrase of the HTTP status code (e.g., "Not Found", RFC 9457, section 3.1.3).
 * **`pointer`** of an `errors` item: RFC 6901 (section 7) asks an application to state what it does with an invalid pointer. An invalid `pointer` is dropped and the `detail` of the item is kept, because the core rejects it (`ErrorDetail.IsValidPointer()` checks it without throwing); a reader may convert the keys of a known other syntax into a pointer (e.g., `Items[0].Name` of ASP.NET Core into `/Items/0/Name`). The case of the names is kept by default; a reader may let you change it (e.g., with a naming policy, so camel case gives `/items/0/name`).
 * **`detailTemplated`**: a templated message that the core rejects (e.g., a blank `templateId`, or parameter names that are repeated or differ only in case) is dropped as a whole; `TemplatedMessage.TryCreate()` creates it without throwing.
-* **Other members**: every member that is not a top-level member of the format is kept as it was read, with its name as written (e.g., `traceId`), as a raw member of the error (`error.Extensions.RawMembers`). An extension item reads itself from the raw members when the code asks for it: `error.GetMetadata()` returns all of them as metadata values, and `error.TryGet<T>()` reads a public item of your application from the members that it declares. No member is rejected for its name. When two members differ only in case (e.g., `traceId` and `TraceId`), the last one in the document is kept, with its spelling.
+* **Other members**: every member that is not a top-level member of the format is kept as it was read, with its name as written (e.g., `traceId`), as a raw member of the error (`error.Extensions.RawMembers`). An extension item is read from the raw members when the code asks for it: `error.GetMetadata()` returns all of them as metadata values, and `error.TryGet<T>()` reads a public item of your application from the member that has its name (`MemberName`). No member is rejected for its name. When two members differ only in case (e.g., `traceId` and `TraceId`), the last one in the document is kept, with its spelling.
 
 ## See Also
 * [ProblemDetailsMembers](Reference/Http/ProblemDetailsMembers.md)

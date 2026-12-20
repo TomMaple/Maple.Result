@@ -13,7 +13,7 @@ Determines whether a collection is equal to the current [ErrorExtensionCollectio
 
 
 ## Equals(ErrorExtensionCollection)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L123" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L124" target="_blank">ErrorExtensionCollection.cs</a>
 
 Determines whether the specified collection has entries of the same type names with the same written values, and equal raw members.
 
@@ -41,7 +41,7 @@ The value of an item is written for the comparison (once, see [ErrorExtensionEnt
 
 
 ## Equals(Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L148" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L149" target="_blank">ErrorExtensionCollection.cs</a>
 
 Determines whether the specified object is an [ErrorExtensionCollection](ErrorExtensionCollection.md) that is equal to the current one.
 

@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L239" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L257" target="_blank">Metadata.cs</a>
 
 Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
 
@@ -27,7 +27,7 @@ The text has the type of each value, so that [TryRead(String, Metadata)](Metadat
 * **A `JsonElement`** is written as its JSON, so a number in it has no type.
 * **A value of a type that is not written** is left out, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels. See [Metadata](Metadata.md#values) for the types that are written.
 
-The names `$type` and `$text` are those of the entry of an extension item in a serialized error. A type name is only compared with the names of the types above: it is never turned into a type. A response has no types: [GetMembers()](Metadata_GetMembers.md) returns plain values.
+The names `$type` and `$text` are those of the entry of an extension item in a serialized error. A type name is only compared with the names of the types above: it is never turned into a type. A response has no types: [GetValue()](Metadata_GetValue.md) returns plain values.
 
 Items with the same keys (in the same spelling) and the same written values write the same text, whatever the order in which the values were added.
 

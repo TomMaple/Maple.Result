@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L97" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L98" target="_blank">ErrorExtensionCollection.cs</a>
 
 Gets the members of a problem details object that no item has claimed, by their names.
 
@@ -16,7 +16,7 @@ public IReadOnlyDictionary<string, object?> RawMembers { get; }
 The raw members of the collection. Never `null`; empty by default.
 
 ## Remarks
-A reader of problem details (e.g., of the body of a response of another service) keeps the members that are not standard members here, with their values as it read them; see [ErrorBuilder.SetRawMember(String, Object)](../ErrorBuilder/ErrorBuilder_SetRawMember.md). [TryGet&lt;T&gt;(T)](ErrorExtensionCollection_TryGet.md) lets a public item read itself from them.
+A reader of problem details (e.g., of the body of a response of another service) keeps the members that are not standard members here, with their values as it read them; see [ErrorBuilder.SetRawMember(String, Object)](../ErrorBuilder/ErrorBuilder_SetRawMember.md). [TryGet&lt;T&gt;(T)](ErrorExtensionCollection_TryGet.md) reads a public item from the member that has its name, and [Metadata](../Metadata/Metadata.md) from all of them.
 
 * **Names are compared ignoring case:** the lookups of the dictionary (the indexer, `ContainsKey`, `TryGetValue`) find a name in any case. The stored spelling is the one that is enumerated.
 * **The values are as they were read:** their types depend on the reader (e.g., a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)). A value can be `null`.
@@ -25,4 +25,4 @@ A reader of problem details (e.g., of the body of a response of another service)
 ## See Also
 * [ErrorExtensionCollection](ErrorExtensionCollection.md)
 * [ErrorBuilder.SetRawMember(String, Object)](../ErrorBuilder/ErrorBuilder_SetRawMember.md)
-* [IErrorExtension&lt;TSelf&gt;.TryReadMembers(IReadOnlyDictionary&lt;String, Object&gt;, TSelf)](../IErrorExtensionT/IErrorExtensionT_TryReadMembers.md)
+* [IPublicErrorExtension&lt;TSelf&gt;.TryReadValue(Object, TSelf)](../IPublicErrorExtensionT/IPublicErrorExtensionT_TryReadValue.md)
