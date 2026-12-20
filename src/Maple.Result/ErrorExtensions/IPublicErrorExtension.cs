@@ -73,7 +73,7 @@ public interface IPublicErrorExtension<TSelf> : IPublicErrorExtension, IErrorExt
     ///     digits and <c>_</c>, and be at least 3 characters long (<i>RFC 9457</i>, section 4). An item is read from the member of a
     ///     response that has this name.
     /// </remarks>
-    public static new abstract string MemberName { get; }
+    public new static abstract string MemberName { get; }
 
     /// <inheritdoc />
     string IPublicErrorExtension.MemberName => TSelf.MemberName;
