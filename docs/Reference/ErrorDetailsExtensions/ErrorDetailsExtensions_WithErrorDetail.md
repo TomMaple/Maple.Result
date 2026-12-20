@@ -13,7 +13,7 @@ Returns a copy of an [Error](../Error/Error.md) with an individual occurrence of
 
 
 ## WithErrorDetail(Error, ErrorDetail)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L54" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L58" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Returns a copy of the error with an error detail added to its error details.
 
@@ -50,7 +50,7 @@ var error = Error.Validation(
 
 
 ## WithErrorDetail(Error, String, String, String, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L82" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L90" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Returns a copy of the error with an error detail, created from its parts, added to its error details.
 
@@ -108,7 +108,7 @@ var error = Error.Validation(
 ## Remarks
 These methods **do not modify** the current error; they return a new one. The other members, the other extension items and the error details that the error already has are kept.
 
-Each call copies the error. To add several error details, use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)) and [AddErrorDetail](ErrorDetailsExtensions_AddErrorDetail.md), which adds them in place and builds the error once.
+**Each call copies the error and the error details that it has so far.** That is fine for a detail or two. To add several error details, e.g., one for each invalid property, use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)) and [AddErrorDetail](ErrorDetailsExtensions_AddErrorDetail.md), which adds them in place and builds the error once. A call for each detail, e.g., in a loop, copies everything that the calls before it added.
 
 ## See Also
 * [ErrorDetailsExtensions](ErrorDetailsExtensions.md)

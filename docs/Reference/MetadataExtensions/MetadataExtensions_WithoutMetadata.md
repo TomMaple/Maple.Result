@@ -15,7 +15,7 @@ Removes the metadata, or one of its values, from an [Error](../Error/Error.md) o
 
 
 ## WithoutMetadata(Error)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L163" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L170" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error without metadata: without its [Metadata](../Metadata/Metadata.md) item.
 
@@ -39,7 +39,7 @@ The `error` is `null`.
 
 
 ## WithoutMetadata(Error, String)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L178" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L189" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error without the value of a key of its metadata.
 
@@ -66,7 +66,7 @@ The `error` or the `key` is `null`.
 
 
 ## WithoutMetadata(ErrorBuilder)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L264" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L275" target="_blank">MetadataExtensions.cs</a>
 
 Removes the metadata: the [Metadata](../Metadata/Metadata.md) item.
 
@@ -90,7 +90,7 @@ The `builder` is `null`.
 
 
 ## WithoutMetadata(ErrorBuilder, String)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L279" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L290" target="_blank">MetadataExtensions.cs</a>
 
 Removes the value of a key of the metadata.
 
@@ -117,6 +117,8 @@ The `builder` or the `key` is `null`.
 
 ## Remarks
 The overloads of an [Error](../Error/Error.md) **do not modify** it; they return a new error. When the last value is removed, the error has no [Metadata](../Metadata/Metadata.md) item any more, so it is equal to an error that never had metadata.
+
+Each call of an overload of an [Error](../Error/Error.md) copies the error and its metadata. To change several values, use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)), which changes them in place and builds the error once.
 
 ## See Also
 * [MetadataExtensions](MetadataExtensions.md)

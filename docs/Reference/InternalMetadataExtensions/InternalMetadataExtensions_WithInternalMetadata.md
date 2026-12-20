@@ -17,7 +17,7 @@ Adds values to the internal metadata of an [Error](../Error/Error.md), or of the
 
 
 ## WithInternalMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L126" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L132" target="_blank">InternalMetadataExtensions.cs</a>
 
 Returns a copy of the error with the values of a sequence under their keys of its internal metadata.
 
@@ -52,7 +52,7 @@ error = error.WithInternalMetadata(values);
 
 
 ## WithInternalMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L146" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L153" target="_blank">InternalMetadataExtensions.cs</a>
 
 Returns a copy of the error with the values under their keys of its internal metadata.
 
@@ -86,7 +86,7 @@ error = error.WithInternalMetadata(("upstreamStatus", 502), ("upstreamHost", "pa
 
 
 ## WithInternalMetadata(Error, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L106" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L111" target="_blank">InternalMetadataExtensions.cs</a>
 
 Returns a copy of the error with a value under a key of its internal metadata.
 
@@ -125,7 +125,7 @@ var error = Error.Unavailable(
 
 
 ## WithInternalMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L225" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L236" target="_blank">InternalMetadataExtensions.cs</a>
 
 Sets the values of a sequence under their keys of the internal metadata.
 
@@ -155,7 +155,7 @@ The `builder`, the `metadata` or one of the keys is `null`; no value is set then
 
 
 ## WithInternalMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L245" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L256" target="_blank">InternalMetadataExtensions.cs</a>
 
 Sets the values under their keys of the internal metadata.
 
@@ -184,7 +184,7 @@ The `builder` or one of the keys is `null`; no value is set then.
 
 
 ## WithInternalMetadata(ErrorBuilder, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L203" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L214" target="_blank">InternalMetadataExtensions.cs</a>
 
 Sets a value under a key of the internal metadata.
 
@@ -231,7 +231,9 @@ A value of any type is stored, as it is: it is not copied, so it is the caller w
 Not every value is written to the text of the item, for another .NET process: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and a list or a dictionary with text keys of such values are; a value of another type (e.g., an enum, or an object of a type of the application) stays in the process and is left out. See [InternalMetadata](../InternalMetadata/InternalMetadata.md#values).
 
 ### Error or builder
-The overloads of an [Error](../Error/Error.md) **do not modify** it; they return a new error, so each call copies the error. To set values in several steps, use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)), which changes the values in place and builds the error once.
+The overloads of an [Error](../Error/Error.md) **do not modify** it; they return a new error.
+
+**Each call copies the error and the values that its internal metadata has so far.** That is fine for a value or two. To set several values, pass them in one call (the overloads that take several values copy the error once), or use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)), which changes the values in place and builds the error once. A call for each value, e.g., in a loop, copies everything that the calls before it added.
 
 ## See Also
 * [InternalMetadataExtensions](InternalMetadataExtensions.md)

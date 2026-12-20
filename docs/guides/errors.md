@@ -41,7 +41,10 @@ var error = Error.Validation(
     .WithErrorDetail("/firstName", "At least 3 characters are required.", "errors.signup.validation.firstName.minLength", ("minLength", 3));
 ```
 
-`Error` is immutable: the `With…()` methods return a copy. To assemble an error step by step, use an [ErrorBuilder](#errorbuilder).
+`Error` is immutable: the `With…()` methods return a copy.
+
+> [!NOTE]
+> Each `With…()` or `Without…()` call on an `Error` copies the error with what it holds so far (e.g., all its error details). That is fine for a value or two, as above. To assemble an error step by step, or to add values in a loop, use an [ErrorBuilder](#errorbuilder): it changes the values in place and builds the error once.
 
 ## Error categories
 The error categories are based on the HTTP status codes—that’s why those have been included in the table. Mapping to HTTP responses is not part of this library, though, and can be done differently.
@@ -205,7 +208,7 @@ where the parameters are:
 | `detailTemplateId` | `string` | A message template ID. | no | `errors.signup.validation.firstName.minLength` |
 | `detailParameters` | `(string, object?)[]` | The parameters for the message template; names must be unique and must not differ only in case (e.g., `Min` and `min`), and values require `detailTemplateId`. | no | `("minLength", 5)` |
 
-To add a single detail to an existing error, use `error.WithErrorDetail(…)`, which returns a copy. To remove all details, e.g., from an error read from another service before it is passed on, use `error.WithoutErrorDetails()`, which returns a copy too, or `WithoutErrorDetails()` of an `ErrorBuilder`.
+To add a single detail to an existing error, use `error.WithErrorDetail(…)`, which returns a copy; to add several, e.g., one for each invalid property, use `AddErrorDetail(…)` of an [ErrorBuilder](#errorbuilder), which does not copy the error for each one. To remove all details, e.g., from an error read from another service before it is passed on, use `error.WithoutErrorDetails()`, which returns a copy too, or `WithoutErrorDetails()` of an `ErrorBuilder`.
 
 The `propertyPointer` is a JSON Pointer. For a name taken from the input (a dictionary key, a form field), build it with `ErrorDetail.Pointer("items", 0, name)`: it escapes `~` and `/` in the names, so the pointer is always valid. A path collected while walking the input is passed as it is (a `List<object>` or a `List<string>`), or spread into a collection expression (`ErrorDetail.Pointer(["items", .. indexes])`); the analyzer reports a collection passed as one segment ([MR0007](../Analyzers/MR0007.md)).
 
@@ -229,7 +232,7 @@ if (error.TryGetMetadata<int>("limit", out var limit))
 }
 ```
 
-* `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Several values can be added in one call: `WithMetadata(("limit", 100), ("remaining", 0))`.
+* `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Each call copies the error and its metadata, so add several values in one call, `WithMetadata(("limit", 100), ("remaining", 0))`, or with an [ErrorBuilder](#errorbuilder).
 * A value of **any type** is stored as it is, and `TryGetMetadata<T>()` returns it as its own type (e.g., an object of a type of the application). A response carries the values of these types: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and a list or a dictionary with text keys of them (e.g., `new[] { 1, 2 }`). A value of another type (e.g., an enum or a `Uri`) stays in the service and is left out of the response: to send it, add its name, its number or its text. See the [problem details format](../problem-details.md#metadata).
 * **No key is rejected** (only `null` throws), so that adding a value never throws while a failure is handled. A package that writes a response leaves out a value whose key the response cannot have: the name of a member of the format (`type`, `title`, `status`, `detail`, `instance`, `errors` or `detailTemplated`, in any case), or a key that is empty or starts or ends with white space. Each other value becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).
 * Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., `retryAfter` next to `RetryAfter`) replaces the value, with the spelling of the call, and lookups (`TryGetMetadata<T>()`, `GetMetadata()["retryafter"]`) find a key in any case.
@@ -271,6 +274,7 @@ var publicError = error.ToBuilder()
 ```
 
 * Create a builder with `new ErrorBuilder(category, typeUri, title)`, a static method per category (e.g., `ErrorBuilder.Validation(…)`), or `error.ToBuilder()`.
+* The builder changes its values in place: adding many values (e.g., an error detail for each invalid property) costs one copy, at `Build()`, while each `With…()` call on an `Error` copies the error.
 * Every argument is validated when it is passed, so `Build()` never throws. `Build()` takes a snapshot; the builder stays usable.
 * The builder is not thread-safe.
 

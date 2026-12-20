@@ -17,7 +17,7 @@ Adds values to the metadata of an [Error](../Error/Error.md), or of the error th
 
 
 ## WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L129" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L135" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with the values of a sequence under their keys of its metadata.
 
@@ -52,7 +52,7 @@ error = error.WithMetadata(values);
 
 
 ## WithMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L149" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L156" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with the values under their keys of its metadata.
 
@@ -84,7 +84,7 @@ error = error.WithMetadata(("limit", 100), ("unit", "reports"));
 
 
 ## WithMetadata(Error, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L109" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L114" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with a value under a key of its metadata.
 
@@ -123,7 +123,7 @@ var error = Error.LimitExceeded(
 
 
 ## WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L230" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L241" target="_blank">MetadataExtensions.cs</a>
 
 Sets the values of a sequence under their keys of the metadata.
 
@@ -153,7 +153,7 @@ The `builder`, the `metadata` or one of the keys is `null`; no value is set then
 
 
 ## WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L250" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L261" target="_blank">MetadataExtensions.cs</a>
 
 Sets the values under their keys of the metadata.
 
@@ -182,7 +182,7 @@ The `builder` or one of the keys is `null`; no value is set then.
 
 
 ## WithMetadata(ErrorBuilder, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L208" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L219" target="_blank">MetadataExtensions.cs</a>
 
 Sets a value under a key of the metadata.
 
@@ -229,7 +229,9 @@ A value of any type is stored, as it is: it is not copied, so it is the caller w
 Not every value is written to a response and to the text of the item: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and a list or a dictionary with text keys of such values are; a value of another type (e.g., an enum, or an object of a type of the application) stays in the process and is left out. See [Metadata](../Metadata/Metadata.md#values).
 
 ### Error or builder
-The overloads of an [Error](../Error/Error.md) **do not modify** it; they return a new error, so each call copies the error. To set values in several steps, use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)), which changes the values in place and builds the error once.
+The overloads of an [Error](../Error/Error.md) **do not modify** it; they return a new error.
+
+**Each call copies the error and the values that its metadata has so far.** That is fine for a value or two. To set several values, pass them in one call (the overloads that take several values copy the error once), or use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)), which changes the values in place and builds the error once. A call for each value, e.g., in a loop, copies everything that the calls before it added.
 
 ## See Also
 * [MetadataExtensions](MetadataExtensions.md)
