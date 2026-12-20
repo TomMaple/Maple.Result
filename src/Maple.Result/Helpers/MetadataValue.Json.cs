@@ -59,6 +59,18 @@ internal readonly partial struct MetadataValue
     }
 
     /// <summary>
+    ///     Writes a plain value as JSON (see <see cref="ToPlainValue" />), also a list or a dictionary with text keys of plain values. The
+    ///     members of an object are written in the ordinal order of their names.
+    /// </summary>
+    /// <returns>The JSON; <c>null</c> for an object that no value is created from (see <see cref="TryFromObject" />).</returns>
+    internal static string ToJson(object? plainValue)
+    {
+        TryFromObject(plainValue, out var value);
+
+        return value.ToJson();
+    }
+
+    /// <summary>
     ///     Returns the value as a plain value: <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (the first
     ///     of <see cref="long" />, <see cref="ulong" />, <see cref="decimal" /> and <see cref="double" /> that holds it; its digits as a
     ///     <see cref="string" /> if none does), a read-only list or a read-only dictionary of such values.
@@ -79,14 +91,19 @@ internal readonly partial struct MetadataValue
     ///     Creates a value from an object of a type that a value is converted from, a <see cref="JsonElement" />, or a list or a dictionary
     ///     with text keys of such objects (any <see cref="IEnumerable" /> or <see cref="IDictionary" />, which is enumerated).
     /// </summary>
+    /// <param name="value">The object.</param>
+    /// <param name="result">The value; the one of no value if the object is not converted.</param>
+    /// <param name="depth">
+    ///     The level of the object in what an extension item writes. A value of an item is one level deep; an object that is nested in
+    ///     what the item writes is given with its own level, so that the levels above it count too.
+    /// </param>
     /// <returns>
     ///     <see langword="false" /> if the object, or an object in it, is of another type, or if its lists and dictionaries are nested
     ///     deeper than a value is created with.
     /// </returns>
-    internal static bool TryFromObject(object? value, out MetadataValue result)
+    internal static bool TryFromObject(object? value, out MetadataValue result, int depth = 1)
     {
-        // The object is a value of an extension item, so it is one level deep in what the item writes.
-        var converted = FromObject(value, 1);
+        var converted = FromObject(value, depth);
         result = converted.GetValueOrDefault();
 
         return converted.HasValue;

@@ -35,6 +35,14 @@ namespace Maple.Results;
 /// </remarks>
 public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
 {
+    #region consts
+
+    // The level of a template parameter in the list that the item writes: the list, its error detail, the template and the parameters
+    // are above it. A parameter is converted at this level, so that whatever a response gets is also written to the text.
+    private const int ParameterDepth = 5;
+
+    #endregion
+
     #region fields
 
     // Immutable for everything that can read the item: only a builder that is its only owner adds to the list (see ErrorBuilder.GetOwned).
@@ -72,8 +80,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     /// </returns>
     public IReadOnlyDictionary<string, object?> GetMembers()
     {
-        var list = ToValue();
-        var errors = list.ToPlainValue();
+        var errors = ToPlainList();
         var members = new Dictionary<string, object?>(1, ImmutableStringDictionary.KeyComparer) { [ProblemDetailsMembers.Errors] = errors };
 
         return new ImmutableStringDictionary(members);
@@ -149,16 +156,17 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     ///     Writes the item as a text: a JSON array of the error details, in their order.
     /// </summary>
     /// <remarks>
-    ///     An error detail is written with the names of the format (<c>detail</c>, <c>pointer</c>, and <c>detailTemplated</c> with
-    ///     <c>templateId</c> and <c>params</c>). A parameter of a template is written as JSON holds it: a number, a boolean, a text; a
-    ///     value of another type (e.g., an enum) is written as its invariant text, and is a text when it is read back.
+    ///     The text is the JSON of the list that <see cref="GetMembers" /> returns as the member <c>errors</c>. An error detail is written
+    ///     with the names of the format (<c>detail</c>, <c>pointer</c>, and <c>detailTemplated</c> with <c>templateId</c> and
+    ///     <c>params</c>). A parameter of a template is written as JSON holds it: a number, a boolean, a text; a value of another type
+    ///     (e.g., an enum) is written as its invariant text, and is a text when it is read back.
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead" /> reads back.</returns>
     public string Write()
     {
-        var list = ToValue();
+        var errors = ToPlainList();
 
-        return list.ToJson();
+        return MetadataValue.ToJson(errors);
     }
 
     /// <summary>
@@ -186,55 +194,60 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
 
     #region helper methods
 
-    private static MetadataValue ToParameterValue(object? parameter)
+    private static ReadOnlyDictionary<string, object?> ToMembers(ErrorDetail errorDetail)
     {
-        if (MetadataValue.TryFromObject(parameter, out var value))
-            return value;
-
-        return Convert.ToString(parameter, CultureInfo.InvariantCulture);
-    }
-
-    private MetadataValue ToValue()
-    {
-        var entries = new MetadataValue[_items.Count];
-
-        for (var index = 0; index < entries.Length; index++)
-            entries[index] = ToValue(_items[index]);
-
-        return MetadataValue.FromItems(entries);
-    }
-
-    private static MetadataValue ToValue(ErrorDetail errorDetail)
-    {
-        var members = new Dictionary<string, MetadataValue>(3, StringComparer.Ordinal) { [ProblemDetailsMembers.ErrorDetail] = errorDetail.Detail };
+        var members = new Dictionary<string, object?>(3, StringComparer.Ordinal) { [ProblemDetailsMembers.ErrorDetail] = errorDetail.Detail };
 
         if (errorDetail.PropertyPointer is not null)
             members[ProblemDetailsMembers.ErrorPointer] = errorDetail.PropertyPointer;
 
         if (errorDetail.DetailTemplated is not null)
-            members[ProblemDetailsMembers.ErrorDetailTemplated] = ToValue(errorDetail.DetailTemplated);
+            members[ProblemDetailsMembers.ErrorDetailTemplated] = ToMembers(errorDetail.DetailTemplated);
 
-        return MetadataValue.FromMembers(members);
+        return new ReadOnlyDictionary<string, object?>(members);
     }
 
-    private static MetadataValue ToValue(TemplatedMessage template)
+    private static ReadOnlyDictionary<string, object?> ToMembers(TemplatedMessage template)
     {
-        var members = new Dictionary<string, MetadataValue>(2, StringComparer.Ordinal) { [ProblemDetailsMembers.TemplateId] = template.TemplateId };
+        var members = new Dictionary<string, object?>(2, StringComparer.Ordinal) { [ProblemDetailsMembers.TemplateId] = template.TemplateId };
 
         if (template.Parameters is not null)
-        {
-            var parameters = new Dictionary<string, MetadataValue>(template.Parameters.Count, StringComparer.Ordinal);
+            members[ProblemDetailsMembers.TemplateParams] = ToPlainParameters(template.Parameters);
 
-            foreach (var (name, parameter) in template.Parameters)
-                parameters[name] = ToParameterValue(parameter);
-
-            members[ProblemDetailsMembers.TemplateParams] = MetadataValue.FromMembers(parameters);
-        }
-
-        return MetadataValue.FromMembers(members);
+        return new ReadOnlyDictionary<string, object?>(members);
     }
 
-    // A strict read fails when anything in the list is not what Write writes; otherwise, what cannot be read is left out.
+    // The error details as plain values: the member errors of a response, and what the text of the item is the JSON of.
+    private ReadOnlyCollection<object?> ToPlainList()
+    {
+        var errors = new object?[_items.Count];
+
+        for (var index = 0; index < errors.Length; index++)
+            errors[index] = ToMembers(_items[index]);
+
+        return new ReadOnlyCollection<object?>(errors);
+    }
+
+    // A parameter is an object of any type. One that a response can have becomes its plain value (e.g., a date becomes its text), and
+    // any other one its invariant text.
+    private static object? ToPlainParameter(object? parameter)
+    {
+        if (MetadataValue.TryFromObject(parameter, out var value, ParameterDepth))
+            return value.ToPlainValue();
+
+        return Convert.ToString(parameter, CultureInfo.InvariantCulture);
+    }
+
+    private static ReadOnlyDictionary<string, object?> ToPlainParameters(IReadOnlyDictionary<string, object?> parameters)
+    {
+        var plain = new Dictionary<string, object?>(parameters.Count, StringComparer.Ordinal);
+
+        foreach (var (name, parameter) in parameters)
+            plain[name] = ToPlainParameter(parameter);
+
+        return new ReadOnlyDictionary<string, object?>(plain);
+    }
+
     private static bool TryCreate(MetadataValue list, bool isStrict, [NotNullWhen(true)] out ErrorDetails? item)
     {
         item = null;

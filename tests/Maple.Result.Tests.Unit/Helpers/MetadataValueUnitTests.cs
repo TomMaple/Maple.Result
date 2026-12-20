@@ -1226,6 +1226,51 @@ public class MetadataValueUnitTests
     }
 
     [Fact]
+    public void ToJson_PlainValues_WritesThemAsJson()
+    {
+        // Arrange
+        var members = new Dictionary<string, object?> { ["b"] = true, ["a"] = 1.50m };
+        var value = new object?[] { 1L, "text", null, members };
+
+        // Act
+        var result = Sut.ToJson(value);
+
+        // Assert
+        result.ShouldBe("""[1,"text",null,{"a":1.50,"b":true}]""");
+    }
+
+    [Fact]
+    public void ToJson_ObjectThatIsNotWritten_WritesNull()
+    {
+        // Act
+        var result = Sut.ToJson(new Version(1, 0));
+
+        // Assert
+        result.ShouldBe("null");
+    }
+
+    // A list that is nested in what an item writes is given with its level, so that the levels above it count too.
+    [Theory]
+    [InlineData(5, 60, true)]
+    [InlineData(5, 61, false)]
+    [InlineData(1, 64, true)]
+    [InlineData(1, 65, false)]
+    public void TryFromObject_ObjectAtALevel_CountsTheLevelsAboveIt(int depth, int nestedLists, bool expected)
+    {
+        // Arrange
+        object value = 1;
+
+        for (var level = 0; level < nestedLists; level++)
+            value = new[] { value };
+
+        // Act
+        var result = Sut.TryFromObject(value, out _, depth);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
+
+    [Fact]
     public void TryFromObject_ValueOfAnotherType_ReturnsFalse()
     {
         // Act

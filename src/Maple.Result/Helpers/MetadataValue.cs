@@ -26,7 +26,7 @@ namespace Maple.Results.Helpers;
 ///     <para>
 ///         A value is created by an implicit conversion from a <see cref="string" />, a <see cref="bool" />, a <see cref="char" />, a
 ///         numeric type, a <see cref="DateTimeOffset" />, a <see cref="DateTime" />, a <see cref="DateOnly" />, a <see cref="TimeOnly" />, a
-///         <see cref="TimeSpan" /> or a <see cref="Guid" />, and by <see cref="TryFromObject(object?, out MetadataValue)" /> from an object
+///         <see cref="TimeSpan" /> or a <see cref="Guid" />, and by <see cref="TryFromObject" /> from an object
 ///         of one of these types, or from a list or a dictionary of them.
 ///     </para>
 ///     <para>

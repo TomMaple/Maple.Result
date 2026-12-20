@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -140,6 +141,58 @@ public class ErrorDetailsUnitTests
             """[{"detail":"D","detailTemplated":{"params":{"day":"Friday","none":null,"price":1.5,"version":"1.2"},"templateId":"t"}}]""");
     }
 
+    // A number is written as the plain value that a response gets, so a large double has its digits and a small one its exponent.
+    [Fact]
+    public void Write_NumberParameters_WritesThemAsTheirPlainValues()
+    {
+        // Arrange
+        var template = new TemplatedMessage("t", ("count", 3), ("price", 12.50m), ("large", 1E+20), ("tiny", 1E-30), ("ratio", 0.5f));
+        var sut = Sut.Empty.With(new ErrorDetail(null, "D", template));
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        const string ExpectedParameters = """{"count":3,"large":100000000000000000000,"price":12.50,"ratio":0.5,"tiny":1E-30}""";
+        result.ShouldBe("""[{"detail":"D","detailTemplated":{"params":""" + ExpectedParameters + ""","templateId":"t"}}]""");
+    }
+
+    [Fact]
+    public void Write_ErrorDetails_IsTheJsonOfTheErrorsMember()
+    {
+        // Arrange
+        var template = new TemplatedMessage("t", ("id", Guid.Parse("6f9619ff-8b86-d011-b42d-00c04fc964ff")), ("tags", new[] { "a", "b" }), ("none", null));
+        var sut = Sut.Empty.With(Email).With(Name).With(new ErrorDetail("#/id", "D", template));
+        var errors = sut.GetMembers()["errors"];
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldBe(MetadataValue.ToJson(errors));
+    }
+
+    [Theory]
+    [InlineData(60, "[[")]
+    [InlineData(61, "\"System.Object[]\"")]
+    public void Write_ParameterNestedAsDeepAsAnItemWrites_WritesItOrItsText(int nestedLists, string expectedStart)
+    {
+        // Arrange
+        object value = 1;
+
+        for (var level = 0; level < nestedLists; level++)
+            value = new[] { value };
+
+        var template = new TemplatedMessage("t", ("deep", value));
+        var sut = Sut.Empty.With(new ErrorDetail(null, "D", template));
+
+        // Act
+        var result = sut.Write();
+
+        // Assert
+        result.ShouldStartWith("""[{"detail":"D","detailTemplated":{"params":{"deep":""" + expectedStart);
+    }
+
     #endregion
 
     #region TryRead
@@ -239,6 +292,47 @@ public class ErrorDetailsUnitTests
         var second = list[1].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
         second.ContainsKey("pointer").ShouldBeFalse();
         second["detailTemplated"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!["templateId"].ShouldBe("name.tooLong");
+    }
+
+    [Fact]
+    public void GetMembers_TemplateParameters_ReturnsThemAsPlainValues()
+    {
+        // Arrange
+        var id = Guid.Parse("6f9619ff-8b86-d011-b42d-00c04fc964ff");
+        var template = new TemplatedMessage("t", ("count", 3), ("id", id), ("version", new Version(1, 2)), ("none", null), ("tags", new[] { "a" }));
+        var sut = Sut.Empty.With(new ErrorDetail(null, "D", template));
+
+        // Act
+        var result = sut.GetMembers();
+
+        // Assert
+        var errors = result["errors"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!;
+        var detail = errors[0].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
+        var templated = detail["detailTemplated"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
+        templated["templateId"].ShouldBe("t");
+        var parameters = templated["params"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
+        parameters.Count.ShouldBe(5);
+        parameters["count"].ShouldBe(3L);
+        parameters["id"].ShouldBe("6f9619ff-8b86-d011-b42d-00c04fc964ff");
+        parameters["version"].ShouldBe("1.2");
+        parameters["none"].ShouldBeNull();
+        parameters["tags"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!.ShouldBe(["a"]);
+    }
+
+    [Fact]
+    public void GetMembers_ErrorDetails_ReturnsReadOnlyCollections()
+    {
+        // Arrange
+        var sut = Sut.Empty.With(Email);
+
+        // Act
+        var result = sut.GetMembers();
+
+        // Assert
+        var errors = result["errors"].ShouldBeAssignableTo<IList<object?>>()!;
+        var detail = errors[0].ShouldBeAssignableTo<IDictionary<string, object?>>()!;
+        errors.IsReadOnly.ShouldBeTrue();
+        detail.IsReadOnly.ShouldBeTrue();
     }
 
     #endregion
