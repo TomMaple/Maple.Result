@@ -25,7 +25,6 @@ internal sealed record GenericMarker<TValue>(TValue Value) : IErrorExtension<Gen
     public static bool TryRead(string? value, [NotNullWhen(true)] out GenericMarker<TValue>? item)
     {
         item = null;
-
         return false;
     }
 }

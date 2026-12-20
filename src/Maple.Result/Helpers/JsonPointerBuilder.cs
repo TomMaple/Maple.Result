@@ -44,16 +44,20 @@ internal static class JsonPointerBuilder
             {
                 case null:
                     throw new ArgumentNullException(parameterName, "A segment of a JSON Pointer must not be null.");
+
                 case string name:
                     var escapedName = name
                         .Replace("~", "~0", StringComparison.Ordinal)
                         .Replace("/", "~1", StringComparison.Ordinal);
+
                     builder.Append(escapedName);
                     break;
+
                 case sbyte or byte or short or ushort or int or uint or long or ulong or nint or nuint:
                     var index = FormatIndex(segment, parameterName);
                     builder.Append(index);
                     break;
+
                 default:
                     // A collection passed as one segment, e.g., a List<int> of indexes, which no overload takes.
                     var spreadHint = segment is IEnumerable

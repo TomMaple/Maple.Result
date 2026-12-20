@@ -71,6 +71,7 @@ public class ErrorExtensionCollectionUnitTests
             .Set(new LegacyMarker(100, 0))
             .Build()
             .Extensions;
+
         var entries = (IList<ErrorExtensionEntry>)sut.Entries;
 
         // Act
@@ -602,7 +603,6 @@ public class ErrorExtensionCollectionUnitTests
         public static bool TryRead(string? value, [NotNullWhen(true)] out NestedMarker? item)
         {
             item = null;
-
             return false;
         }
     }

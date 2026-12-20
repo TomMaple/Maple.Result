@@ -29,14 +29,12 @@ internal sealed record TitleOverride(string Text) : IPublicErrorExtension<TitleO
     public static bool TryRead(string? value, [NotNullWhen(true)] out TitleOverride? item)
     {
         item = JsonItemHelper.Read(value, ErrorExtensionJsonContext.Default.TitleOverride);
-
         return item is not null;
     }
 
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out TitleOverride? item)
     {
         item = JsonItemHelper.ReadValue(value, ErrorExtensionJsonContext.Default.TitleOverride);
-
         return item is not null;
     }
 

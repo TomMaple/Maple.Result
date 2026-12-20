@@ -59,6 +59,7 @@ public class ErrorBuilderExtensionsUnitTests
         // Arrange
         var sut = CreateSut()
             .Set(new LegacyMarker(100, 0));
+
         var built = sut.Build();
 
         // Act
@@ -79,6 +80,7 @@ public class ErrorBuilderExtensionsUnitTests
         var error = CreateSut()
             .Set(new LegacyMarker(100, 0))
             .Build();
+
         var sut = error.ToBuilder()
             .WithTitle("Another title");
 
@@ -532,7 +534,6 @@ public class ErrorBuilderExtensionsUnitTests
         var result = sut.Update<LegacyMarker>(current =>
         {
             passed = current;
-
             return new LegacyMarker(100, 0);
         });
 
@@ -551,13 +552,13 @@ public class ErrorBuilderExtensionsUnitTests
         var sut = CreateSut()
             .Set(marker)
             .Set(note);
+
         LegacyMarker? passed = null;
 
         // Act
         sut.Update<LegacyMarker>(current =>
         {
             passed = current;
-
             return current! with { Remaining = current.Remaining - 1 };
         });
 
@@ -586,13 +587,13 @@ public class ErrorBuilderExtensionsUnitTests
         // Arrange
         var sut = CreateSut()
             .SetUnresolved(MarkerTypeName, "damaged");
+
         LegacyMarker? passed = new(0, 0);
 
         // Act
         sut.Update<LegacyMarker>(current =>
         {
             passed = current;
-
             return new LegacyMarker(100, 0);
         });
 
@@ -632,6 +633,7 @@ public class ErrorBuilderExtensionsUnitTests
         // Assert
         exception.ShouldBeOfType<InvalidOperationException>()
             .Message.ShouldContain("update");
+
         sut.Build().Extensions.Single().ShouldBeSameAs(marker);
     }
 

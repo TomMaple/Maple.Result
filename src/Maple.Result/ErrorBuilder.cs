@@ -515,7 +515,10 @@ public sealed class ErrorBuilder
     {
         // The pending collections are wrapped, not copied: the builder drops its references to them right away, so the built error is the only
         // owner and nothing can change them. A later change on the builder copies the built collection again (copy-on-write).
-        if (_pendingEntries is not null || _pendingRawMembers is not null)
+        var hasPendingChanges = _pendingEntries is not null
+            || _pendingRawMembers is not null;
+
+        if (hasPendingChanges)
         {
             _builtExtensions = BuildExtensions();
             _pendingEntries = null;

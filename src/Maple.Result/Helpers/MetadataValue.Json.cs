@@ -66,7 +66,6 @@ internal readonly partial struct MetadataValue
     internal static string ToJson(object? plainValue)
     {
         TryFromObject(plainValue, out var value);
-
         return value.ToJson();
     }
 
@@ -203,7 +202,6 @@ internal readonly partial struct MetadataValue
     private static MetadataValue FromNumberElement(JsonElement element)
     {
         var text = element.GetRawText();
-
         return new MetadataValue(MetadataValueKind.Number, text);
     }
 
@@ -292,6 +290,7 @@ internal readonly partial struct MetadataValue
         var count = members is IReadOnlyCollection<KeyValuePair<string, object?>> collection
             ? collection.Count
             : 0;
+
         var converted = new Dictionary<string, MetadataValue>(count, StringComparer.Ordinal);
 
         foreach (var (name, member) in members)
@@ -313,7 +312,6 @@ internal readonly partial struct MetadataValue
     private static MetadataValue FromStringElement(JsonElement element)
     {
         var text = element.GetString();
-
         return FromText(text);
     }
 

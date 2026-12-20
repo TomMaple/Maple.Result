@@ -84,7 +84,6 @@ public interface IErrorExtension<TSelf> : IErrorExtension
     internal static virtual bool TryReadRawMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out TSelf? item)
     {
         item = null;
-
         return false;
     }
 }

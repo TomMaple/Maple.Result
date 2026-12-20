@@ -197,6 +197,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
 
         return item is not null;
     }
+
     /// <summary>
     ///     Returns a copy of the item with the <paramref name="value" /> under the <paramref name="key" />.
     /// </summary>

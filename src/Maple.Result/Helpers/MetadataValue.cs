@@ -309,7 +309,6 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     private static MetadataValue FromCharacter(char character)
     {
         var text = character.ToString();
-
         return new MetadataValue(MetadataValueKind.String, text, typeof(char));
     }
 
@@ -320,6 +319,7 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
         var kind = TFloat.IsFinite(number)
             ? MetadataValueKind.Number
             : MetadataValueKind.String;
+
         var text = number.ToString(RoundTripFormat, CultureInfo.InvariantCulture);
 
         return new MetadataValue(kind, text, typeof(TFloat));
@@ -329,21 +329,18 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
         where TValue : struct, IFormattable
     {
         var text = value.ToString(format, CultureInfo.InvariantCulture);
-
         return new MetadataValue(MetadataValueKind.String, text, typeof(TValue));
     }
 
     internal static MetadataValue FromItems(MetadataValue[] items)
     {
         var content = new ReadOnlyCollection<MetadataValue>(items);
-
         return new MetadataValue(MetadataValueKind.List, content);
     }
 
     internal static MetadataValue FromMembers(Dictionary<string, MetadataValue> members)
     {
         var content = new ReadOnlyDictionary<string, MetadataValue>(members);
-
         return new MetadataValue(MetadataValueKind.Object, content);
     }
 
@@ -351,7 +348,6 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
         where TNumber : struct, IFormattable
     {
         var text = number.ToString(null, CultureInfo.InvariantCulture);
-
         return new MetadataValue(MetadataValueKind.Number, text, typeof(TNumber));
     }
 
