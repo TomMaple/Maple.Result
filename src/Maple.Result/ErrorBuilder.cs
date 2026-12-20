@@ -53,8 +53,8 @@ public sealed class ErrorBuilder
     private List<ErrorExtensionEntry>? _pendingEntries;
     private Dictionary<string, object?>? _pendingRawMembers;
 
-    // The items that the builder created itself and that no error shares yet, so that they can still be changed in place (see GetOwned).
-    private HashSet<IErrorExtension>? _ownedItems;
+    // The items that the builder created itself and that no error shares yet, so that they can still be changed in place (see GetWritable).
+    private HashSet<IErrorExtension>? _writableItems;
 
     #endregion
 
@@ -486,7 +486,7 @@ public sealed class ErrorBuilder
 
         // The function gets the item, so the builder no longer changes it in place.
         if (current is not null)
-            _ownedItems?.Remove(current);
+            _writableItems?.Remove(current);
 
         var updated = update(current);
         Guard.EnsureNotNullReturned(updated, nameof(update));
@@ -520,7 +520,7 @@ public sealed class ErrorBuilder
             _builtExtensions = BuildExtensions();
             _pendingEntries = null;
             _pendingRawMembers = null;
-            _ownedItems = null;
+            _writableItems = null;
         }
 
         return new Error(_category, _typeUri, _title, _detail, _detailTemplated, _instanceUri, _builtExtensions);
@@ -539,22 +539,22 @@ public sealed class ErrorBuilder
     ///     Creates the item to change from the current one, which it must not share anything mutable with; it gets
     ///     <see langword="null" /> when the builder has no item of the type.
     /// </param>
-    internal T GetOwned<T>(Func<T?, T> copy)
+    internal T GetWritable<T>(Func<T?, T> copy)
         where T : class, IErrorExtension<T>
     {
         var typeName = ErrorExtensionCollection.GetTypeName<T>();
         var index = ErrorExtensionCollection.IndexOf(CurrentEntries, typeName);
-        var isOwned = index >= 0
-            && _ownedItems is not null
+        var isWritable = index >= 0
+            && _writableItems is not null
             && CurrentEntries[index].Item is T existing
-            && _ownedItems.Contains(existing);
+            && _writableItems.Contains(existing);
 
-        if (isOwned)
+        if (isWritable)
             return (T)CurrentEntries[index].Item!;
 
         ErrorExtensionCollection.TryFind<T>(CurrentEntries, CurrentRawMembers, out var current);
-        var owned = copy(current);
-        var entry = new ErrorExtensionEntry(typeName, owned);
+        var writable = copy(current);
+        var entry = new ErrorExtensionEntry(typeName, writable);
         var pending = GetPendingEntries();
 
         if (index < 0)
@@ -562,10 +562,10 @@ public sealed class ErrorBuilder
         else
             pending[index] = entry;
 
-        _ownedItems ??= new HashSet<IErrorExtension>(ReferenceEqualityComparer.Instance);
-        _ownedItems.Add(owned);
+        _writableItems ??= new HashSet<IErrorExtension>(ReferenceEqualityComparer.Instance);
+        _writableItems.Add(writable);
 
-        return owned;
+        return writable;
     }
 
     /// <summary>

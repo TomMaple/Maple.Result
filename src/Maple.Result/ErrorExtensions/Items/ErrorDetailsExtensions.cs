@@ -122,7 +122,7 @@ public static class ErrorDetailsExtensions
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(errorDetail);
 
-            var errorDetails = builder.GetOwned<ErrorDetails>(static current => ErrorDetails.CopyOf(current));
+            var errorDetails = builder.GetWritable<ErrorDetails>(static current => ErrorDetails.CopyOf(current));
             errorDetails.Add(errorDetail);
 
             return builder;

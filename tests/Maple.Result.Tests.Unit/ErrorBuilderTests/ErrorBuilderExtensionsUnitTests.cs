@@ -637,17 +637,17 @@ public class ErrorBuilderExtensionsUnitTests
 
     #endregion
 
-    #region GetOwned
+    #region GetWritable
 
     [Fact]
-    public void GetOwned_NoItemOfTheType_PassesNullAndAddsTheCreatedItem()
+    public void GetWritable_NoItemOfTheType_PassesNullAndAddsTheCreatedItem()
     {
         // Arrange
         var sut = CreateSut();
         var passed = ErrorDetails.Empty;
 
         // Act
-        var result = sut.GetOwned<ErrorDetails>(current =>
+        var result = sut.GetWritable<ErrorDetails>(current =>
         {
             passed = current;
             return ErrorDetails.CopyOf(current);
@@ -660,15 +660,15 @@ public class ErrorBuilderExtensionsUnitTests
     }
 
     [Fact]
-    public void GetOwned_SecondCall_ReturnsTheSameItemWithoutCopyingIt()
+    public void GetWritable_SecondCall_ReturnsTheSameItemWithoutCopyingIt()
     {
         // Arrange
         var sut = CreateSut();
         var copies = 0;
 
         // Act
-        var first = sut.GetOwned<ErrorDetails>(Copy);
-        var second = sut.GetOwned<ErrorDetails>(Copy);
+        var first = sut.GetWritable<ErrorDetails>(Copy);
+        var second = sut.GetWritable<ErrorDetails>(Copy);
 
         // Assert
         second.ShouldBeSameAs(first);
@@ -682,15 +682,15 @@ public class ErrorBuilderExtensionsUnitTests
     }
 
     [Fact]
-    public void GetOwned_AfterBuild_CopiesTheItemOfTheBuiltError()
+    public void GetWritable_AfterBuild_CopiesTheItemOfTheBuiltError()
     {
         // Arrange
         var sut = CreateSut();
-        var first = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+        var first = sut.GetWritable<ErrorDetails>(ErrorDetails.CopyOf);
         var built = sut.Build();
 
         // Act
-        var second = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+        var second = sut.GetWritable<ErrorDetails>(ErrorDetails.CopyOf);
 
         // Assert
         second.ShouldNotBeSameAs(first);
@@ -699,22 +699,22 @@ public class ErrorBuilderExtensionsUnitTests
     }
 
     [Fact]
-    public void GetOwned_AfterUpdateGotTheItem_CopiesIt()
+    public void GetWritable_AfterUpdateGotTheItem_CopiesIt()
     {
         // Arrange
         var sut = CreateSut();
-        var first = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+        var first = sut.GetWritable<ErrorDetails>(ErrorDetails.CopyOf);
         sut.Update<ErrorDetails>(current => current!);
 
         // Act
-        var second = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+        var second = sut.GetWritable<ErrorDetails>(ErrorDetails.CopyOf);
 
         // Assert
         second.ShouldNotBeSameAs(first);
     }
 
     [Fact]
-    public void GetOwned_ItemThatTheCallerSet_CopiesItAndKeepsItsPosition()
+    public void GetWritable_ItemThatTheCallerSet_CopiesItAndKeepsItsPosition()
     {
         // Arrange
         var set = ErrorDetails.Empty.With(new ErrorDetail(null, "First."));
@@ -723,7 +723,7 @@ public class ErrorBuilderExtensionsUnitTests
             .Set(new LegacyMarker(100, 0));
 
         // Act
-        var result = sut.GetOwned<ErrorDetails>(ErrorDetails.CopyOf);
+        var result = sut.GetWritable<ErrorDetails>(ErrorDetails.CopyOf);
 
         // Assert
         result.ShouldNotBeSameAs(set);

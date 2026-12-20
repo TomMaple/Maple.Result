@@ -44,7 +44,7 @@ internal static class MetadataErrorExtensionHelper
         if (!hasKey)
             return;
 
-        var values = GetOwnedValues<TItem>(builder);
+        var values = GetWritableValues<TItem>(builder);
         values.Items.Remove(key);
 
         if (values.Count == 0)
@@ -57,7 +57,7 @@ internal static class MetadataErrorExtensionHelper
     internal static void Set<TItem>(ErrorBuilder builder, string key, object? value)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
-        var values = GetOwnedValues<TItem>(builder);
+        var values = GetWritableValues<TItem>(builder);
         values.Set(key, value);
     }
 
@@ -75,7 +75,7 @@ internal static class MetadataErrorExtensionHelper
         if (entries.Length == 0)
             return;
 
-        var values = GetOwnedValues<TItem>(builder);
+        var values = GetWritableValues<TItem>(builder);
 
         foreach (var (key, value) in entries)
             values.Set(key, value);
@@ -91,7 +91,7 @@ internal static class MetadataErrorExtensionHelper
         if (metadata.IsEmpty)
             return;
 
-        var values = GetOwnedValues<TItem>(builder);
+        var values = GetWritableValues<TItem>(builder);
 
         foreach (var (key, value) in metadata)
             values.Set(key, value);
@@ -125,10 +125,10 @@ internal static class MetadataErrorExtensionHelper
 
     #region helper methods
 
-    private static MetadataDictionary GetOwnedValues<TItem>(ErrorBuilder builder)
+    private static MetadataDictionary GetWritableValues<TItem>(ErrorBuilder builder)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
-        var item = builder.GetOwned<TItem>(static current =>
+        var item = builder.GetWritable<TItem>(static current =>
         {
             var values = current is null
                 ? new MetadataDictionary()

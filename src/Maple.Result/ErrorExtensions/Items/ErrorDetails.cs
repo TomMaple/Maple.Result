@@ -45,7 +45,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
 
     #region fields
 
-    // Immutable for everything that can read the item: only a builder that is its only owner adds to the list (see ErrorBuilder.GetOwned).
+    // Immutable for everything that can read the item: only a builder that is its only owner adds to the list (see ErrorBuilder.GetWritable).
     private readonly List<ErrorDetail> _items;
     private readonly ReadOnlyCollection<ErrorDetail> _readOnlyItems;
 
@@ -179,7 +179,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     }
 
     /// <summary>
-    ///     Adds an error detail in place. Only for an item whose only owner is a builder (see <see cref="ErrorBuilder.GetOwned{T}" />).
+    ///     Adds an error detail in place. Only for an item whose only owner is a builder (see <see cref="ErrorBuilder.GetWritable{T}" />).
     /// </summary>
     internal void Add(ErrorDetail errorDetail)
     {
