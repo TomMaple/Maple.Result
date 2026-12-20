@@ -15,16 +15,16 @@ namespace Maple.Results.Tests.Unit.ErrorExtensions;
 
 public class IErrorExtensionUnitTests
 {
-    #region TryReadMembers
+    #region TryReadRawMembers
 
     [Fact]
-    public void TryReadMembers_ItemThatIsNotPublic_ReturnsFalse()
+    public void TryReadRawMembers_ItemThatIsNotPublic_ReturnsFalse()
     {
         // Arrange
         var members = new Dictionary<string, object?> { ["marker"] = "100;0" };
 
         // Act
-        var result = TryReadMembers<LegacyMarker>(members, out var item);
+        var result = TryReadRawMembers<LegacyMarker>(members, out var item);
 
         // Assert
         result.ShouldBeFalse();
@@ -35,10 +35,10 @@ public class IErrorExtensionUnitTests
 
     #region helper methods
 
-    private static bool TryReadMembers<T>(IReadOnlyDictionary<string, object?> members, out T? item)
+    private static bool TryReadRawMembers<T>(IReadOnlyDictionary<string, object?> members, out T? item)
         where T : class, IErrorExtension<T>
     {
-        return T.TryReadMembers(members, out item);
+        return T.TryReadRawMembers(members, out item);
     }
 
     #endregion

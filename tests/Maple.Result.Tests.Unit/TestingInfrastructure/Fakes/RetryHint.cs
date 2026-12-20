@@ -8,23 +8,21 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 namespace Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 
 /// <summary>
-///     A public extension item with a format of its own: it writes the member <c>retryAfterSeconds</c> as a number.
+///     A public extension item with a format of its own: its value is a number, under the name <c>retryAfterSeconds</c>.
 /// </summary>
 internal sealed record RetryHint(int Seconds) : IPublicErrorExtension<RetryHint>
 {
-    public IReadOnlyDictionary<string, object?> GetMembers()
-    {
-        var members = new Dictionary<string, object?> { ["retryAfterSeconds"] = Seconds };
+    public static string MemberName => "retryAfterSeconds";
 
-        return new ReadOnlyDictionary<string, object?>(members);
+    public object GetValue()
+    {
+        return Seconds;
     }
 
     public string Write()
@@ -41,9 +39,9 @@ internal sealed record RetryHint(int Seconds) : IPublicErrorExtension<RetryHint>
         return item is not null;
     }
 
-    public static bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out RetryHint? item)
+    public static bool TryReadValue(object? value, [NotNullWhen(true)] out RetryHint? item)
     {
-        item = members.TryGetValue("retryAfterSeconds", out var value) && value is int seconds
+        item = value is int seconds
             ? new RetryHint(seconds)
             : null;
 

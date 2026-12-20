@@ -9,13 +9,22 @@
  */
 
 using Maple.Results.Helpers;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Maple.Results;
 
-// The members that the shared code of the two metadata items uses (MetadataItemHelper).
+// The members that the shared code of the two metadata items uses (MetadataItemHelper), and those that the core calls for its own item.
 public sealed partial class Metadata : IMetadataItem<Metadata>
 {
     MetadataDictionary IMetadataItem.Dictionary => _values;
+
+    // The metadata of an error that was read from a response is every raw member: a package that writes problem details writes each
+    // value under its key, so no member has the name of the item.
+    static bool IErrorExtension<Metadata>.TryReadRawMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out Metadata? item)
+    {
+        return TryReadValue(members, out item);
+    }
 
     static Metadata IMetadataItem<Metadata>.Create(MetadataDictionary values)
     {

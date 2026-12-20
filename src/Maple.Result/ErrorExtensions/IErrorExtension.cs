@@ -76,16 +76,13 @@ public interface IErrorExtension<TSelf> : IErrorExtension
     public static abstract bool TryRead(string? value, [NotNullWhen(true)] out TSelf? item);
 
     /// <summary>
-    ///     Creates an item from the members of a problem details object that no item has claimed.
+    ///     Creates an item from the raw members of an error: the members of a response that no code has read yet, by their names.
     /// </summary>
-    /// <param name="members">The members, by their names; e.g., those of the body of a response of another service.</param>
-    /// <param name="item">The item, or <see langword="null" /> if the <paramref name="members" /> do not hold it.</param>
-    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
     /// <remarks>
-    ///     An item that is not public writes no members, so it reads none: this implementation returns <see langword="false" />.
-    ///     A public item implements it (<see cref="IPublicErrorExtension{TSelf}" />). This method does not throw.
+    ///     An item that is not public has no member in a response: this implementation returns <see langword="false" />. A public item
+    ///     is read from the member that has its name (see <see cref="IPublicErrorExtension{TSelf}.TryReadValue" />).
     /// </remarks>
-    public static virtual bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out TSelf? item)
+    internal static virtual bool TryReadRawMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out TSelf? item)
     {
         item = null;
 

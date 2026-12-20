@@ -736,16 +736,34 @@ public class MetadataUnitTests
 
     #endregion
 
-    #region GetMembers
+    #region MemberName
 
     [Fact]
-    public void GetMembers_Values_ReturnsThemAsPlainValues()
+    public void MemberName_Always_IsMetadata()
+    {
+        // Arrange
+        IErrorExtension sut = Sut.Empty;
+
+        // Act
+        var result = sut.ShouldBeAssignableTo<IPublicErrorExtension>()!.MemberName;
+
+        // Assert
+        result.ShouldBe("metadata");
+        Sut.MemberName.ShouldBe("metadata");
+    }
+
+    #endregion
+
+    #region GetValue
+
+    [Fact]
+    public void GetValue_Values_ReturnsThemAsPlainValues()
     {
         // Arrange
         var sut = Sut.Empty.With("limit", 100).With("unit", "reports").With("tags", new[] { "a", "b" }).With("when", new DateOnly(2026, 12, 18));
 
         // Act
-        var result = sut.GetMembers();
+        var result = sut.GetValue();
 
         // Assert
         result.Count.ShouldBe(4);
@@ -756,54 +774,69 @@ public class MetadataUnitTests
     }
 
     [Fact]
-    public void GetMembers_NumberThatADecimalWouldRound_ReturnsItAsADouble()
+    public void GetValue_NumberThatADecimalWouldRound_ReturnsItAsADouble()
     {
         // Arrange
         var sut = Sut.Empty.With("tiny", 1E-30);
 
         // Act
-        var result = sut.GetMembers();
+        var result = sut.GetValue();
 
         // Assert
         result["tiny"].ShouldBe(1E-30);
     }
 
     [Fact]
-    public void GetMembers_ValueOfATypeThatIsNotBuiltIn_LeavesItOut()
+    public void GetValue_ValueOfATypeThatIsNotBuiltIn_LeavesItOut()
     {
         // Arrange
         var sut = Sut.Empty.With("limit", 100).With("version", new Version(1, 2));
 
         // Act
-        var result = sut.GetMembers();
+        var result = sut.GetValue();
 
         // Assert
         result.ShouldHaveSingleItem().Key.ShouldBe("limit");
     }
 
     [Fact]
-    public void GetMembers_Always_IsWrittenByAnyResponseWriter()
+    public void GetValue_NoValues_ReturnsAnEmptyDictionary()
     {
         // Act
-        IErrorExtension sut = Sut.Empty;
+        var result = Sut.Empty.GetValue();
 
         // Assert
-        sut.ShouldBeAssignableTo<IPublicErrorExtension>();
+        result.ShouldBeEmpty();
+    }
+
+    // A library that does not know the type of the item gets the same dictionary, which cannot be changed.
+    [Fact]
+    public void GetValue_ItemOfATypeThatIsNotKnown_ReturnsAReadOnlyDictionary()
+    {
+        // Arrange
+        IPublicErrorExtension sut = Sut.Empty.With("limit", 100);
+
+        // Act
+        var result = sut.GetValue();
+
+        // Assert
+        result.ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!["limit"].ShouldBe(100L);
+        result.ShouldBeAssignableTo<IDictionary<string, object?>>()!.IsReadOnly.ShouldBeTrue();
     }
 
     #endregion
 
-    #region TryReadMembers
+    #region TryReadValue
 
     [Fact]
-    public void TryReadMembers_PlainValuesAndJsonElements_ReadsThem()
+    public void TryReadValue_DictionaryOfPlainValuesAndJsonElements_ReadsThem()
     {
         // Arrange
         using var document = JsonDocument.Parse("""{"n":[1,2]}""");
-        var members = new Dictionary<string, object?> { ["limit"] = 100L, ["unit"] = "reports", ["json"] = document.RootElement, ["none"] = null };
+        var value = new Dictionary<string, object?> { ["limit"] = 100L, ["unit"] = "reports", ["json"] = document.RootElement, ["none"] = null };
 
         // Act
-        var result = Sut.TryReadMembers(members, out var sut);
+        var result = Sut.TryReadValue(value, out var sut);
 
         // Assert
         result.ShouldBeTrue();
@@ -816,13 +849,45 @@ public class MetadataUnitTests
     }
 
     [Fact]
-    public void TryReadMembers_MemberOfATypeThatIsNotBuiltIn_LeavesItOut()
+    public void TryReadValue_JsonObject_ReadsItsMembers()
     {
         // Arrange
-        var members = new Dictionary<string, object?> { ["limit"] = 100, ["version"] = new Version(1, 0) };
+        using var document = JsonDocument.Parse("""{"limit":100,"unit":"reports","tags":["a"]}""");
 
         // Act
-        var result = Sut.TryReadMembers(members, out var sut);
+        var result = Sut.TryReadValue(document.RootElement, out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut!.Values.Count.ShouldBe(3);
+        sut.Values["limit"].ShouldBe(100L);
+        sut.Values["unit"].ShouldBe("reports");
+        sut.Values["tags"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!.ShouldBe(["a"]);
+    }
+
+    [Fact]
+    public void TryReadValue_OwnValue_ReadsThePlainValues()
+    {
+        // Arrange
+        var written = Sut.Empty.With("limit", 100).With("when", new DateOnly(2026, 12, 18));
+
+        // Act
+        var result = Sut.TryReadValue(written.GetValue(), out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut!.Values["limit"].ShouldBe(100L);
+        sut.Values["when"].ShouldBe("2026-12-18");
+    }
+
+    [Fact]
+    public void TryReadValue_MemberOfATypeThatIsNotBuiltIn_LeavesItOut()
+    {
+        // Arrange
+        var value = new Dictionary<string, object?> { ["limit"] = 100, ["version"] = new Version(1, 0) };
+
+        // Act
+        var result = Sut.TryReadValue(value, out var sut);
 
         // Assert
         result.ShouldBeTrue();
@@ -830,27 +895,90 @@ public class MetadataUnitTests
     }
 
     [Fact]
-    public void TryReadMembers_NoMemberOfABuiltInType_ReturnsFalse()
+    public void TryReadValue_NoMemberOfABuiltInType_ReturnsFalse()
     {
         // Arrange
-        var members = new Dictionary<string, object?> { ["version"] = new Version(1, 0) };
+        var value = new Dictionary<string, object?> { ["version"] = new Version(1, 0) };
 
         // Act
-        var result = Sut.TryReadMembers(members, out var sut);
+        var result = Sut.TryReadValue(value, out var sut);
 
         // Assert
         result.ShouldBeFalse();
         sut.ShouldBeNull();
     }
 
-    [Fact]
-    public void TryReadMembers_Null_ThrowsArgumentNullException()
+    [Theory]
+    [InlineData("[1,2]")]
+    [InlineData("\"text\"")]
+    [InlineData("5")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    public void TryReadValue_JsonThatIsNoObjectWithMembers_ReturnsFalse(string json)
     {
+        // Arrange
+        using var document = JsonDocument.Parse(json);
+
         // Act
-        var exception = Record.Exception(() => Sut.TryReadMembers(null!, out _));
+        var result = Sut.TryReadValue(document.RootElement, out var sut);
 
         // Assert
-        exception.ShouldBeOfType<ArgumentNullException>().ParamName.ShouldBe("members");
+        result.ShouldBeFalse();
+        sut.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("text")]
+    [InlineData(5)]
+    public void TryReadValue_ValueThatIsNoDictionary_ReturnsFalse(object? value)
+    {
+        // Act
+        var result = Sut.TryReadValue(value, out var sut);
+
+        // Assert
+        result.ShouldBeFalse();
+        sut.ShouldBeNull();
+    }
+
+    #endregion
+
+    #region reading the raw members of a response
+
+    // The metadata of an error that was read from a response is every member that the response had beyond the standard ones: the package
+    // that wrote it put each value at the top level, so no member has the name of the item.
+    [Fact]
+    public void TryGet_RawMembersOfAResponse_ReadsEveryMemberAsMetadata()
+    {
+        // Arrange
+        var error = ErrorBuilder
+            .Validation(ErrorUri.Tag("tag:test.com,2024:Test"), "Test title")
+            .SetRawMember("limit", 100L)
+            .SetRawMember("metadata", "a member of that name")
+            .Build();
+
+        // Act
+        var result = error.TryGet<Sut>(out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut!.Values.Count.ShouldBe(2);
+        sut.Values["limit"].ShouldBe(100L);
+        sut.Values["metadata"].ShouldBe("a member of that name");
+    }
+
+    [Fact]
+    public void TryGet_NoRawMembers_ReturnsFalse()
+    {
+        // Arrange
+        var error = Error.Validation(ErrorUri.Tag("tag:test.com,2024:Test"), "Test title");
+
+        // Act
+        var result = error.TryGet<Sut>(out var sut);
+
+        // Assert
+        result.ShouldBeFalse();
+        sut.ShouldBeNull();
     }
 
     #endregion

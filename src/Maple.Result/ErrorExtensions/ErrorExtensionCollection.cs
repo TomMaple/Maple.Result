@@ -87,7 +87,8 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
     /// <remarks>
     ///     <para>
     ///         A reader of problem details keeps the members that are not standard members here, with their values as it read them.
-    ///         <see cref="TryGet{T}" /> lets a public item read itself from them (<see cref="IErrorExtension{TSelf}.TryReadMembers" />).
+    ///         <see cref="TryGet{T}" /> reads a public item from the member that has its name
+    ///         (<see cref="IPublicErrorExtension{TSelf}.TryReadValue" />), and <see cref="Metadata" /> from all of them.
     ///     </para>
     ///     <para>
     ///         The dictionary is read-only and cannot be modified, also through a cast. Names are compared ignoring case, and the stored
@@ -231,8 +232,9 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
     ///         </item>
     ///         <item>
     ///             <description>
-    ///                 the <see cref="RawMembers" />: <see cref="IErrorExtension{TSelf}.TryReadMembers" /> of <typeparamref name="T" /> reads
-    ///                 them, which only a public item does.
+    ///                 the <see cref="RawMembers" />: a public item is read from the member that has its name, with
+    ///                 <see cref="IPublicErrorExtension{TSelf}.TryReadValue" /> of <typeparamref name="T" />, and <see cref="Metadata" /> from
+    ///                 all of them.
     ///             </description>
     ///         </item>
     ///     </list>
@@ -314,7 +316,7 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
             return false;
         }
 
-        return T.TryReadMembers(rawMembers, out item);
+        return T.TryReadRawMembers(rawMembers, out item);
     }
 
     /// <inheritdoc />

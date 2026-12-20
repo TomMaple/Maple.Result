@@ -21,9 +21,10 @@ namespace Maple.Results;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         This is an extension item (see <see cref="IErrorExtension" />): an error has at most one, which holds all the values. Because
-///         it is a public item (<see cref="IPublicErrorExtension" />), any package that writes a response writes each value as a member of
-///         the response. A value that must stay inside the service goes to <see cref="InternalMetadata" /> instead.
+///         This is an extension item (see <see cref="IErrorExtension" />): an error has at most one, which holds all the values. It is
+///         a public item (<see cref="IPublicErrorExtension" />): a package that writes problem details writes each value as a member of
+///         the response, under its key, and a library that does not know the type writes the values as one dictionary under the
+///         suggested name <c>metadata</c>. A value that must stay inside the service goes to <see cref="InternalMetadata" /> instead.
 ///     </para>
 ///     <para>
 ///         The extension members of <see cref="MetadataExtensions" /> read and change the item of an error, e.g.,
@@ -47,7 +48,7 @@ namespace Maple.Results;
 ///     <para>
 ///         The text of the item has the type of each value (see <see cref="Write" />), so another .NET process reads a value as the
 ///         type that it had, a list as a read-only list and a dictionary as a read-only dictionary. A response has no types: a value that
-///         is read from one is a plain value (see <see cref="TryReadMembers" />).
+///         is read from one is a plain value (see <see cref="TryReadValue" />).
 ///     </para>
 ///     <para>
 ///         Two items are equal when they have equal values under the same keys, in the same spelling and in any order. Values are
@@ -78,6 +79,14 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     The item without values.
     /// </summary>
     public static Metadata Empty { get; } = new(MetadataDictionary.NoValues);
+
+    /// <summary>
+    ///     The name that the item suggests for its value: <c>metadata</c>.
+    /// </summary>
+    /// <remarks>
+    ///     A package that writes problem details does not use it: it writes each value as a member of the response, under its key.
+    /// </remarks>
+    public static string MemberName => "metadata";
 
     /// <summary>
     ///     The values by their keys, as they were given. A key is found whatever its case.
@@ -115,19 +124,29 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     }
 
     /// <summary>
-    ///     Returns the values as the members of a response: each value under its key, as a plain value. A value of a type that is not
-    ///     written is left out.
+    ///     Returns the values as plain values, each under its key. A value of a type that is not written is left out.
     /// </summary>
+    /// <remarks>
+    ///     A package that writes problem details writes each entry as a member of the response; a library that does not know the type of
+    ///     the item writes the dictionary under the suggested name (<see cref="MemberName" />).
+    /// </remarks>
     /// <returns>
-    ///     The members. A value is <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (a
+    ///     The values. A value is <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (a
     ///     <see cref="long" />, or the first of <see cref="ulong" />, <see cref="decimal" /> and <see cref="double" /> that holds it), a
     ///     read-only list or a read-only dictionary of such values. A character, a date, a time, a duration and an identifier are a
     ///     <see cref="string" /> in one invariant format.
     /// </returns>
-    public IReadOnlyDictionary<string, object?> GetMembers()
+    public IReadOnlyDictionary<string, object?> GetValue()
     {
         return _values.ToPlainMembers();
     }
+
+    /// <inheritdoc />
+    object? IPublicErrorExtension.GetValue()
+    {
+        return GetValue();
+    }
+
     /// <summary>
     ///     Reads an item from the text that <see cref="Write" /> returned.
     /// </summary>
@@ -159,21 +178,20 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     }
 
     /// <summary>
-    ///     Reads an item from the members of a response that no other code has read: each member becomes a plain value (see
+    ///     Reads an item from the value that <see cref="GetValue" /> returned: each entry becomes a plain value (see
     ///     <see cref="TryRead" />).
     /// </summary>
-    /// <param name="members">The members, with plain values or JSON elements.</param>
-    /// <param name="item">The item, or <see langword="null" /> if no member was read.</param>
+    /// <param name="value">
+    ///     A dictionary with text keys of plain values or JSON elements, or a <see cref="System.Text.Json.JsonElement" /> that is an object.
+    /// </param>
+    /// <param name="item">The item, or <see langword="null" /> if no entry was read.</param>
     /// <returns>
-    ///     <see langword="true" /> if at least one member was read; otherwise, <see langword="false" />. A member whose value is of a
-    ///     type that is not written is left out.
+    ///     <see langword="true" /> if at least one entry was read; otherwise, <see langword="false" />. An entry whose value is of a type
+    ///     that is not written is left out. This method never throws.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If <paramref name="members" /> is <see langword="null" />.</exception>
-    public static bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out Metadata? item)
+    public static bool TryReadValue(object? value, [NotNullWhen(true)] out Metadata? item)
     {
-        ArgumentNullException.ThrowIfNull(members);
-
-        item = MetadataDictionary.TryReadMembers(members, out var values)
+        item = MetadataDictionary.TryReadValue(value, out var values)
             ? new Metadata(values)
             : null;
 

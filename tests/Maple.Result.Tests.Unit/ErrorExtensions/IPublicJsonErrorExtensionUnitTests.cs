@@ -17,68 +17,56 @@ namespace Maple.Results.Tests.Unit.ErrorExtensions;
 
 public class IPublicJsonErrorExtensionUnitTests
 {
-    #region GetMembers
+    #region MemberName
 
     [Fact]
-    public void GetMembers_Item_ReturnsOneMemberWithItsJson()
+    public void MemberName_Item_ReturnsTheNameThatTheTypeDeclares()
     {
         // Arrange
         IPublicErrorExtension sut = new QuotaDetails(100, 0);
 
         // Act
-        var result = sut.GetMembers();
+        var result = sut.MemberName;
 
         // Assert
-        result.Count.ShouldBe(1);
-        var element = result["quota"].ShouldBeOfType<JsonElement>();
-        element.GetRawText().ShouldBe("""{"Limit":100,"Remaining":0}""");
-    }
-
-    [Fact]
-    public void GetMembers_ResultCastToDictionary_CannotBeChanged()
-    {
-        // Arrange
-        IPublicErrorExtension sut = new QuotaDetails(100, 0);
-        var members = (IDictionary<string, object?>)sut.GetMembers();
-
-        // Act
-        var exception = Record.Exception(() => members.Add("other", 1));
-
-        // Assert
-        exception.ShouldBeOfType<NotSupportedException>();
+        result.ShouldBe("quota");
     }
 
     #endregion
 
-    #region TryReadMembers
+    #region GetValue
 
     [Fact]
-    public void TryReadMembers_MembersOfTheItem_ReturnsEqualItem()
+    public void GetValue_Item_ReturnsItsJson()
+    {
+        // Arrange
+        IPublicErrorExtension sut = new QuotaDetails(100, 0);
+
+        // Act
+        var result = sut.GetValue();
+
+        // Assert
+        var element = result.ShouldBeOfType<JsonElement>();
+        element.GetRawText().ShouldBe("""{"Limit":100,"Remaining":0}""");
+    }
+
+    #endregion
+
+    #region TryReadValue
+
+    [Fact]
+    public void TryReadValue_ValueOfTheItem_ReturnsEqualItem()
     {
         // Arrange
         var written = new QuotaDetails(100, 0);
-        var members = ((IPublicErrorExtension)written).GetMembers();
+        var value = ((IPublicErrorExtension)written).GetValue();
 
         // Act
-        var result = TryReadMembers<QuotaDetails>(members, out var item);
+        var result = TryReadValue<QuotaDetails>(value, out var item);
 
         // Assert
         result.ShouldBeTrue();
         item.ShouldBe(written);
-    }
-
-    [Fact]
-    public void TryReadMembers_NoMemberOfTheItem_ReturnsFalse()
-    {
-        // Arrange
-        var members = new Dictionary<string, object?> { ["traceId"] = "abc" };
-
-        // Act
-        var result = TryReadMembers<QuotaDetails>(members, out var item);
-
-        // Assert
-        result.ShouldBeFalse();
-        item.ShouldBeNull();
     }
 
     [Theory]
@@ -86,15 +74,15 @@ public class IPublicJsonErrorExtensionUnitTests
     [InlineData("\"text\"")]
     [InlineData("null")]
     [InlineData("{\"Limit\":\"many\"}")]
-    public void TryReadMembers_MemberOfAnotherShape_ReturnsFalse(string json)
+    public void TryReadValue_JsonOfAnotherShape_ReturnsFalse(string json)
     {
         // Arrange
         using var document = JsonDocument.Parse(json);
-        var members = new Dictionary<string, object?> { ["quota"] = document.RootElement };
+        var value = document.RootElement;
 
         // Act
-        var exception = Record.Exception(() => TryReadMembers<QuotaDetails>(members, out _));
-        var result = TryReadMembers<QuotaDetails>(members, out var item);
+        var exception = Record.Exception(() => TryReadValue<QuotaDetails>(value, out _));
+        var result = TryReadValue<QuotaDetails>(value, out var item);
 
         // Assert
         exception.ShouldBeNull();
@@ -102,14 +90,47 @@ public class IPublicJsonErrorExtensionUnitTests
         item.ShouldBeNull();
     }
 
+    [Theory]
+    [InlineData(100)]
+    [InlineData("text")]
+    [InlineData(null)]
+    public void TryReadValue_ValueThatIsNotJson_ReturnsFalse(object? value)
+    {
+        // Act
+        var result = TryReadValue<QuotaDetails>(value, out var item);
+
+        // Assert
+        result.ShouldBeFalse();
+        item.ShouldBeNull();
+    }
+
+    #endregion
+
+    #region TryReadRawMembers
+
     [Fact]
-    public void TryReadMembers_MemberThatIsNotJson_ReturnsFalse()
+    public void TryReadRawMembers_MemberWithTheNameOfTheItem_ReturnsEqualItem()
     {
         // Arrange
-        var members = new Dictionary<string, object?> { ["quota"] = 100 };
+        var written = new QuotaDetails(100, 0);
+        var members = new Dictionary<string, object?> { ["quota"] = ((IPublicErrorExtension)written).GetValue() };
 
         // Act
-        var result = TryReadMembers<QuotaDetails>(members, out var item);
+        var result = TryReadRawMembers<QuotaDetails>(members, out var item);
+
+        // Assert
+        result.ShouldBeTrue();
+        item.ShouldBe(written);
+    }
+
+    [Fact]
+    public void TryReadRawMembers_NoMemberOfTheItem_ReturnsFalse()
+    {
+        // Arrange
+        var members = new Dictionary<string, object?> { ["traceId"] = "abc" };
+
+        // Act
+        var result = TryReadRawMembers<QuotaDetails>(members, out var item);
 
         // Assert
         result.ShouldBeFalse();
@@ -120,10 +141,16 @@ public class IPublicJsonErrorExtensionUnitTests
 
     #region helper methods
 
-    private static bool TryReadMembers<T>(IReadOnlyDictionary<string, object?> members, out T? item)
+    private static bool TryReadRawMembers<T>(IReadOnlyDictionary<string, object?> members, out T? item)
         where T : class, IErrorExtension<T>
     {
-        return T.TryReadMembers(members, out item);
+        return T.TryReadRawMembers(members, out item);
+    }
+
+    private static bool TryReadValue<T>(object? value, out T? item)
+        where T : class, IPublicErrorExtension<T>
+    {
+        return T.TryReadValue(value, out item);
     }
 
     #endregion

@@ -158,12 +158,12 @@ public class ErrorDetailsUnitTests
     }
 
     [Fact]
-    public void Write_ErrorDetails_IsTheJsonOfTheErrorsMember()
+    public void Write_ErrorDetails_IsTheJsonOfItsValue()
     {
         // Arrange
         var template = new TemplatedMessage("t", ("id", Guid.Parse("6f9619ff-8b86-d011-b42d-00c04fc964ff")), ("tags", new[] { "a", "b" }), ("none", null));
         var sut = Sut.Empty.With(Email).With(Name).With(new ErrorDetail("#/id", "D", template));
-        var errors = sut.GetMembers()["errors"];
+        var errors = sut.GetValue();
 
         // Act
         var result = sut.Write();
@@ -269,33 +269,56 @@ public class ErrorDetailsUnitTests
 
     #endregion
 
-    #region GetMembers
+    #region MemberName
 
     [Fact]
-    public void GetMembers_ErrorDetails_ReturnsTheErrorsMemberAsPlainValues()
+    public void MemberName_Always_IsErrors()
+    {
+        // Arrange
+        IPublicErrorExtension sut = Sut.Empty.With(Email);
+
+        // Act
+        var result = sut.MemberName;
+
+        // Assert
+        result.ShouldBe("errors");
+        Sut.MemberName.ShouldBe("errors");
+    }
+
+    #endregion
+
+    #region GetValue
+
+    [Fact]
+    public void GetValue_ErrorDetails_ReturnsThemAsPlainValues()
     {
         // Arrange
         var sut = Sut.Empty.With(Email).With(Name);
 
         // Act
-        var result = sut.GetMembers();
+        var result = sut.GetValue();
 
         // Assert
-        var errors = result.ShouldHaveSingleItem();
-        errors.Key.ShouldBe("errors");
-        var list = errors.Value.ShouldBeAssignableTo<IReadOnlyList<object?>>()!;
-        list.Count.ShouldBe(2);
-        var first = list[0].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
-        first.Count.ShouldBe(2);
-        first["detail"].ShouldBe("The email is required.");
-        first["pointer"].ShouldBe("#/email");
-        var second = list[1].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
-        second.ContainsKey("pointer").ShouldBeFalse();
-        second["detailTemplated"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!["templateId"].ShouldBe("name.tooLong");
+        result.Count.ShouldBe(2);
+        result[0].Count.ShouldBe(2);
+        result[0]["detail"].ShouldBe("The email is required.");
+        result[0]["pointer"].ShouldBe("#/email");
+        result[1].ContainsKey("pointer").ShouldBeFalse();
+        result[1]["detailTemplated"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!["templateId"].ShouldBe("name.tooLong");
     }
 
     [Fact]
-    public void GetMembers_TemplateParameters_ReturnsThemAsPlainValues()
+    public void GetValue_NoErrorDetails_ReturnsAnEmptyList()
+    {
+        // Act
+        var result = Sut.Empty.GetValue();
+
+        // Assert
+        result.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void GetValue_TemplateParameters_ReturnsThemAsPlainValues()
     {
         // Arrange
         var id = Guid.Parse("6f9619ff-8b86-d011-b42d-00c04fc964ff");
@@ -303,12 +326,10 @@ public class ErrorDetailsUnitTests
         var sut = Sut.Empty.With(new ErrorDetail(null, "D", template));
 
         // Act
-        var result = sut.GetMembers();
+        var result = sut.GetValue();
 
         // Assert
-        var errors = result["errors"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!;
-        var detail = errors[0].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
-        var templated = detail["detailTemplated"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
+        var templated = result[0]["detailTemplated"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
         templated["templateId"].ShouldBe("t");
         var parameters = templated["params"].ShouldBeAssignableTo<IReadOnlyDictionary<string, object?>>()!;
         parameters.Count.ShouldBe(5);
@@ -319,35 +340,35 @@ public class ErrorDetailsUnitTests
         parameters["tags"].ShouldBeAssignableTo<IReadOnlyList<object?>>()!.ShouldBe(["a"]);
     }
 
+    // A library that does not know the type of the item gets the same list, as a list of plain values that cannot be changed.
     [Fact]
-    public void GetMembers_ErrorDetails_ReturnsReadOnlyCollections()
+    public void GetValue_ItemOfATypeThatIsNotKnown_ReturnsAReadOnlyListOfReadOnlyDictionaries()
     {
         // Arrange
-        var sut = Sut.Empty.With(Email);
+        IPublicErrorExtension sut = Sut.Empty.With(Email);
 
         // Act
-        var result = sut.GetMembers();
+        var result = sut.GetValue();
 
         // Assert
-        var errors = result["errors"].ShouldBeAssignableTo<IList<object?>>()!;
+        var errors = result.ShouldBeAssignableTo<IReadOnlyList<object?>>()!;
         var detail = errors[0].ShouldBeAssignableTo<IDictionary<string, object?>>()!;
-        errors.IsReadOnly.ShouldBeTrue();
+        result.ShouldBeAssignableTo<System.Collections.IList>()!.IsReadOnly.ShouldBeTrue();
         detail.IsReadOnly.ShouldBeTrue();
     }
 
     #endregion
 
-    #region TryReadMembers
+    #region TryReadValue
 
     [Fact]
-    public void TryReadMembers_ErrorsOfAResponse_ReadsTheErrorDetails()
+    public void TryReadValue_ErrorsOfAResponse_ReadsTheErrorDetails()
     {
         // Arrange
         using var document = JsonDocument.Parse("""[{"detail":"The email is required.","pointer":"#/email"},{"detail":"Other."}]""");
-        var members = new Dictionary<string, object?> { ["errors"] = document.RootElement, ["limit"] = 100 };
 
         // Act
-        var result = Sut.TryReadMembers(members, out var sut);
+        var result = Sut.TryReadValue(document.RootElement, out var sut);
 
         // Assert
         result.ShouldBeTrue();
@@ -355,13 +376,13 @@ public class ErrorDetailsUnitTests
     }
 
     [Fact]
-    public void TryReadMembers_OwnMembers_ReadsTheSameErrorDetails()
+    public void TryReadValue_OwnValue_ReadsTheSameErrorDetails()
     {
         // Arrange
         var written = Sut.Empty.With(Email).With(Name);
 
         // Act
-        var result = Sut.TryReadMembers(written.GetMembers(), out var sut);
+        var result = Sut.TryReadValue(written.GetValue(), out var sut);
 
         // Assert
         result.ShouldBeTrue();
@@ -369,15 +390,14 @@ public class ErrorDetailsUnitTests
     }
 
     [Fact]
-    public void TryReadMembers_EntriesThatAreNoErrorDetails_LeavesThemOut()
+    public void TryReadValue_EntriesThatAreNoErrorDetails_LeavesThemOut()
     {
         // Arrange
         using var document = JsonDocument.Parse(
             """[5,{"detail":""},{"detail":"Kept.","pointer":"no pointer"},{"detail":"Also kept.","detailTemplated":{"templateId":" "}}]""");
-        var members = new Dictionary<string, object?> { ["errors"] = document.RootElement };
 
         // Act
-        var result = Sut.TryReadMembers(members, out var sut);
+        var result = Sut.TryReadValue(document.RootElement, out var sut);
 
         // Assert
         result.ShouldBeTrue();
@@ -385,22 +405,18 @@ public class ErrorDetailsUnitTests
     }
 
     [Theory]
-    [InlineData("""{"other":1}""")]
-    [InlineData("""{"errors":null}""")]
-    [InlineData("""{"errors":"text"}""")]
-    [InlineData("""{"errors":{"email":["The email is required."]}}""")]
-    [InlineData("""{"errors":[]}""")]
-    [InlineData("""{"errors":[5]}""")]
-    public void TryReadMembers_NoErrorDetails_ReturnsFalse(string json)
+    [InlineData("null")]
+    [InlineData("\"text\"")]
+    [InlineData("""{"email":["The email is required."]}""")]
+    [InlineData("[]")]
+    [InlineData("[5]")]
+    public void TryReadValue_NoErrorDetails_ReturnsFalse(string json)
     {
         // Arrange
         using var document = JsonDocument.Parse(json);
-        var members = new Dictionary<string, object?>();
-        foreach (var property in document.RootElement.EnumerateObject())
-            members[property.Name] = property.Value;
 
         // Act
-        var result = Sut.TryReadMembers(members, out var sut);
+        var result = Sut.TryReadValue(document.RootElement, out var sut);
 
         // Assert
         result.ShouldBeFalse();
@@ -408,27 +424,65 @@ public class ErrorDetailsUnitTests
     }
 
     [Fact]
-    public void TryReadMembers_ErrorsOfATypeThatAValueCannotHold_ReturnsFalse()
+    public void TryReadValue_ValueOfATypeThatIsNotRead_ReturnsFalse()
+    {
+        // Act
+        var result = Sut.TryReadValue(new Version(1, 0), out var sut);
+
+        // Assert
+        result.ShouldBeFalse();
+        sut.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryReadValue_Null_ReturnsFalse()
+    {
+        // Act
+        var result = Sut.TryReadValue(null, out var sut);
+
+        // Assert
+        result.ShouldBeFalse();
+        sut.ShouldBeNull();
+    }
+
+    #endregion
+
+    #region reading the raw members of a response
+
+    [Fact]
+    public void TryGet_RawMemberErrorsOfAResponse_ReadsTheErrorDetails()
     {
         // Arrange
-        var members = new Dictionary<string, object?> { ["errors"] = new Version(1, 0) };
+        using var document = JsonDocument.Parse("""[{"detail":"The email is required.","pointer":"#/email"}]""");
+        var error = ErrorBuilder
+            .Validation(ErrorUri.Tag("tag:test.com,2024:Test"), "Test title")
+            .SetRawMember("limit", 100L)
+            .SetRawMember("errors", document.RootElement.Clone())
+            .Build();
 
         // Act
-        var result = Sut.TryReadMembers(members, out var sut);
+        var result = error.TryGet<Sut>(out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        sut!.Items.ShouldBe([Email]);
+    }
+
+    [Fact]
+    public void TryGet_RawMembersWithoutErrors_ReturnsFalse()
+    {
+        // Arrange
+        var error = ErrorBuilder
+            .Validation(ErrorUri.Tag("tag:test.com,2024:Test"), "Test title")
+            .SetRawMember("limit", 100L)
+            .Build();
+
+        // Act
+        var result = error.TryGet<Sut>(out var sut);
 
         // Assert
         result.ShouldBeFalse();
         sut.ShouldBeNull();
-    }
-
-    [Fact]
-    public void TryReadMembers_Null_ThrowsArgumentNullException()
-    {
-        // Act
-        var exception = Record.Exception(() => Sut.TryReadMembers(null!, out _));
-
-        // Assert
-        exception.ShouldBeOfType<ArgumentNullException>().ParamName.ShouldBe("members");
     }
 
     #endregion

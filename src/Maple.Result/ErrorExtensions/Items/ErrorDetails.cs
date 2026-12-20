@@ -23,9 +23,9 @@ namespace Maple.Results;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         This is an extension item (see <see cref="IErrorExtension" />): an error has at most one, which holds the whole list. Because
-///         it is a public item (<see cref="IPublicErrorExtension" />), any package that writes a response writes the list as the member
-///         <c>errors</c> (<see cref="ProblemDetailsMembers.Errors" />).
+///         This is an extension item (see <see cref="IErrorExtension" />): an error has at most one, which holds the whole list. It is
+///         a public item (<see cref="IPublicErrorExtension" />): a library that builds an output from an error gets the list as plain
+///         values under the suggested name <c>errors</c>, or reads <see cref="Items" /> to build its own form of them.
 ///     </para>
 ///     <para>
 ///         The extension members of <see cref="ErrorDetailsExtensions" /> read and change the item of an error, e.g.,
@@ -72,18 +72,31 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     public IReadOnlyList<ErrorDetail> Items => _readOnlyItems;
 
     /// <summary>
-    ///     Returns the error details as the member <c>errors</c> of a response (<see cref="ProblemDetailsMembers.Errors" />).
+    ///     The name that the item suggests for its value: <c>errors</c> (<see cref="ProblemDetailsMembers.Errors" />).
     /// </summary>
-    /// <returns>
-    ///     One member, <c>errors</c>: a read-only list with a read-only dictionary for each error detail, which has its <c>detail</c>, its
-    ///     <c>pointer</c> if it has one, and its <c>detailTemplated</c> (with <c>templateId</c> and <c>params</c>) if it has one.
-    /// </returns>
-    public IReadOnlyDictionary<string, object?> GetMembers()
-    {
-        var errors = ToPlainList();
-        var members = new Dictionary<string, object?>(1, ImmutableStringDictionary.KeyComparer) { [ProblemDetailsMembers.Errors] = errors };
+    public static string MemberName => ProblemDetailsMembers.Errors;
 
-        return new ImmutableStringDictionary(members);
+    /// <summary>
+    ///     Returns the error details as plain values.
+    /// </summary>
+    /// <remarks>
+    ///     A library that builds its own form of the error details (e.g., a dictionary of the messages of each property) reads
+    ///     <see cref="Items" /> instead; one that does not know the type of the item writes this list under the suggested name
+    ///     (<see cref="MemberName" />).
+    /// </remarks>
+    /// <returns>
+    ///     A read-only list with a read-only dictionary for each error detail, which has its <c>detail</c>, its <c>pointer</c> if it has
+    ///     one, and its <c>detailTemplated</c> (with <c>templateId</c> and <c>params</c>) if it has one.
+    /// </returns>
+    public IReadOnlyList<IReadOnlyDictionary<string, object?>> GetValue()
+    {
+        return ToPlainList();
+    }
+
+    /// <inheritdoc />
+    object? IPublicErrorExtension.GetValue()
+    {
+        return GetValue();
     }
 
     /// <summary>
@@ -103,26 +116,22 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     }
 
     /// <summary>
-    ///     Reads an item from the member <c>errors</c> of a response (<see cref="ProblemDetailsMembers.Errors" />).
+    ///     Reads an item from the value that <see cref="GetValue" /> returned, e.g., the member <c>errors</c> of a response.
     /// </summary>
     /// <remarks>
-    ///     The member has to be a list. An entry that has no <c>detail</c> is left out, and so is a <c>pointer</c> or a
+    ///     The value has to be a list. An entry that has no <c>detail</c> is left out, and so is a <c>pointer</c> or a
     ///     <c>detailTemplated</c> that cannot be read: the response of another service is not trusted to follow the format.
     /// </remarks>
-    /// <param name="members">The members of the response, with plain values or JSON elements.</param>
+    /// <param name="value">The list, with plain values or JSON elements, or a <see cref="System.Text.Json.JsonElement" /> that is an array.</param>
     /// <param name="item">The item, or <see langword="null" /> if no error detail was read.</param>
-    /// <returns><see langword="true" /> if at least one error detail was read; otherwise, <see langword="false" />.</returns>
-    /// <exception cref="ArgumentNullException">If <paramref name="members" /> is <see langword="null" />.</exception>
-    public static bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out ErrorDetails? item)
+    /// <returns>
+    ///     <see langword="true" /> if at least one error detail was read; otherwise, <see langword="false" />. This method never throws.
+    /// </returns>
+    public static bool TryReadValue(object? value, [NotNullWhen(true)] out ErrorDetails? item)
     {
-        ArgumentNullException.ThrowIfNull(members);
-
         item = null;
 
-        if (!members.TryGetValue(ProblemDetailsMembers.Errors, out var errors))
-            return false;
-
-        if (!MetadataValue.TryFromObject(errors, out var list))
+        if (!MetadataValue.TryFromObject(value, out var list))
             return false;
 
         if (!TryCreate(list, false, out var read))
@@ -156,10 +165,10 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     ///     Writes the item as a text: a JSON array of the error details, in their order.
     /// </summary>
     /// <remarks>
-    ///     The text is the JSON of the list that <see cref="GetMembers" /> returns as the member <c>errors</c>. An error detail is written
-    ///     with the names of the format (<c>detail</c>, <c>pointer</c>, and <c>detailTemplated</c> with <c>templateId</c> and
-    ///     <c>params</c>). A parameter of a template is written as JSON holds it: a number, a boolean, a text; a value of another type
-    ///     (e.g., an enum) is written as its invariant text, and is a text when it is read back.
+    ///     The text is the JSON of the list that <see cref="GetValue" /> returns. An error detail is written with the names of the
+    ///     format (<c>detail</c>, <c>pointer</c>, and <c>detailTemplated</c> with <c>templateId</c> and <c>params</c>). A parameter of a
+    ///     template is written as JSON holds it: a number, a boolean, a text; a value of another type (e.g., an enum) is written as
+    ///     its invariant text, and is a text when it is read back.
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead" /> reads back.</returns>
     public string Write()
@@ -217,15 +226,15 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
         return new ReadOnlyDictionary<string, object?>(members);
     }
 
-    // The error details as plain values: the member errors of a response, and what the text of the item is the JSON of.
-    private ReadOnlyCollection<object?> ToPlainList()
+    // The error details as plain values: the value of the item, and what its text is the JSON of.
+    private ReadOnlyCollection<IReadOnlyDictionary<string, object?>> ToPlainList()
     {
-        var errors = new object?[_items.Count];
+        var errors = new IReadOnlyDictionary<string, object?>[_items.Count];
 
         for (var index = 0; index < errors.Length; index++)
             errors[index] = ToMembers(_items[index]);
 
-        return new ReadOnlyCollection<object?>(errors);
+        return new ReadOnlyCollection<IReadOnlyDictionary<string, object?>>(errors);
     }
 
     // A parameter is an object of any type. One that a response can have becomes its plain value (e.g., a date becomes its text), and

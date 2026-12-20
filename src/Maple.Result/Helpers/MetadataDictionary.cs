@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 
 namespace Maple.Results.Helpers;
 
@@ -172,6 +173,29 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
             : null;
 
         return dictionary is not null;
+    }
+
+    /// <summary>
+    ///     Reads the values from a dictionary with text keys of plain values or JSON elements, or from a JSON element that is an object
+    ///     (see <see cref="TryReadMembers" />).
+    /// </summary>
+    /// <returns><see langword="false" /> if the value is neither, or if no member was read.</returns>
+    internal static bool TryReadValue(object? value, [NotNullWhen(true)] out MetadataDictionary? dictionary)
+    {
+        dictionary = null;
+
+        if (value is IReadOnlyDictionary<string, object?> members)
+            return TryReadMembers(members, out dictionary);
+
+        if (value is not JsonElement { ValueKind: JsonValueKind.Object } element)
+            return false;
+
+        var properties = new Dictionary<string, object?>(StringComparer.Ordinal);
+
+        foreach (var property in element.EnumerateObject())
+            properties[property.Name] = property.Value;
+
+        return TryReadMembers(properties, out dictionary);
     }
 
     /// <summary>
