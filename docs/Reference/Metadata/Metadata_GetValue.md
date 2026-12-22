@@ -33,7 +33,7 @@ A value of a type that is not written (an object of a type of the application) i
 
 
 ## GetValue(MetadataTypeRegistry, JsonSerializerOptions)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L165" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L167" target="_blank">Metadata.cs</a>
 
 Returns the values as plain values, each under its key, also those of the registered types.
 
@@ -61,7 +61,7 @@ The `registry` is `null`.
 ### Remarks
 * **A value of a type that was registered with its JSON type information** is the plain value of its JSON, e.g., a read-only dictionary for an object.
 * **A value of any other registered type** is its text.
-* **An enum** is written as the `options` say: its number by default, or a text with a [JsonStringEnumConverter](https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonstringenumconverter), in the naming policy of the converter. When the `options` have no information for the type of the enum (e.g., under Native AOT), it is its number. [WriteEnumsAsNumbers](../MetadataTypeRegistry/MetadataTypeRegistry_WriteEnumsAsNumbers.md) does not count here.
+* **An enum** is written as the `options` say: its number by default, or a text with a [JsonStringEnumConverter](https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonstringenumconverter), in the naming policy of the converter. When the `options` have no information for the type of the enum (e.g., under Native AOT), it is its number. Options without a [TypeInfoResolver](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions.typeinforesolver) get the default one and become read-only, as when a [JsonSerializer](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializer) uses them. [WriteEnumsAsNumbers](../MetadataTypeRegistry/MetadataTypeRegistry_WriteEnumsAsNumbers.md) does not count here.
 * **A value of a type that is neither built in nor registered** is left out, and so is a value whose function or converter throws.
 
 ### Examples
@@ -70,7 +70,6 @@ var registry = new MetadataTypeRegistry()
     .Register<Version>(version => version.ToString(), Version.Parse);
 var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
 {
-    TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
     Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
 };
 var item = Metadata.Empty

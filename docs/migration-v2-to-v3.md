@@ -713,7 +713,7 @@ The current (2.x-based) version of `Maple.Result.Extensions.HttpClient` calls an
 * **Mixed LINQ queries** — synchronous and asynchronous `from` clauses can be mixed in one query (e.g., `from user in GetUserAsync(id) from address in GetAddress(user) select …`); the query is then asynchronous and has to be awaited. See [SelectMany](Reference/Extensions/LinqAsyncExtensions_SelectMany.md).
 * **`ResultConfiguration.ContinueOnCapturedContext`** — a global default for the `continueOnCapturedContext` argument of the asynchronous extension methods and for the LINQ query operators; see above.
 * **Short debugger display** — the debugger shows an `Error` as its category and title (e.g., `Validation "Invalid request" (3 details)`) and a failed result as `Error: NotFound "Missing"`; `ToString()` stays complete for the logs.
-* **Native AOT and trimming** — the core package produces no trimming or AOT warnings: its JSON code (e.g., of the metadata) uses no reflection.
+* **Native AOT and trimming** — the core package produces no trimming or AOT warnings: its JSON code (e.g., of the metadata) uses no reflection in such an application.
 
 ## Search-and-replace reference
 | Find (2.x) | Replace with (3.0) |

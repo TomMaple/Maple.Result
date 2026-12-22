@@ -13,7 +13,7 @@ Reads an item from its written text.
 
 
 ## TryRead(String, Metadata)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L203" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L205" target="_blank">Metadata.cs</a>
 
 Reads an item from the text that [Write()](Metadata_Write.md#write) returned.
 
@@ -49,7 +49,7 @@ A text that is not JSON, or JSON that is not an object (e.g., an array), is not 
 
 
 ## TryRead(String, MetadataTypeRegistry, Metadata)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L227" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L229" target="_blank">Metadata.cs</a>
 
 Reads an item from the text that [Write(MetadataTypeRegistry)](Metadata_Write.md#writemetadatatyperegistry) returned, with the values of the registered types.
 
