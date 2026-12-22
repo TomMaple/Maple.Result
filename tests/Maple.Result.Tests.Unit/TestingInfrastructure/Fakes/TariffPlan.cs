@@ -20,5 +20,6 @@ public sealed record TariffPlan(string Name, int Limit);
 /// <summary>
 ///     The type information of the values of the tests that are written as JSON.
 /// </summary>
+[JsonSerializable(typeof(Bracket<TariffPlan>))]
 [JsonSerializable(typeof(TariffPlan))]
 internal sealed partial class MetadataValueJsonContext : JsonSerializerContext;

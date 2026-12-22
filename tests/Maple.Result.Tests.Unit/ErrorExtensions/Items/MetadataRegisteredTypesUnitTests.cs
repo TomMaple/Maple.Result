@@ -12,6 +12,7 @@ using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 using Maple.Results.Tests.Unit.TestingInfrastructure.TestData;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -28,6 +29,7 @@ public class MetadataRegisteredTypesUnitTests
 {
     #region consts
 
+    private const string BracketType = "Maple.Results.Tests.Unit.TestingInfrastructure.Fakes.Bracket`1";
     private const string MoneyType = "Maple.Results.Tests.Unit.TestingInfrastructure.Fakes.Money";
     private const string PlanType = "Maple.Results.Tests.Unit.TestingInfrastructure.Fakes.TariffPlan";
 
@@ -271,6 +273,41 @@ public class MetadataRegisteredTypesUnitTests
     }
 
     [Fact]
+    public void TryRead_GenericAndNestedTypes_GivesAnEqualItem()
+    {
+        // Arrange
+        var registry = CreateGenericRegistry();
+        var item = Sut.Empty
+            .With("limit", new Bracket<int>(5))
+            .With("plan", new Bracket<TariffPlan>(new TariffPlan("basic", 5)))
+            .With("label", new Bracket<int>.Label("low"));
+
+        // Act
+        var isRead = Sut.TryRead(item.Write(registry), registry, out var result);
+
+        // Assert
+        isRead.ShouldBeTrue();
+        result.ShouldBe(item);
+    }
+
+    [Fact]
+    public void TryRead_OtherTypeArgumentThanTheRegisteredOne_KeepsTheTypeNameAndTheText()
+    {
+        // Arrange
+        const string TypeName = $"{BracketType}[System.String]";
+        var text = Member("limit", TypeName, "5");
+
+        // Act
+        var isRead = Sut.TryRead(text, CreateGenericRegistry(), out var result);
+
+        // Assert
+        isRead.ShouldBeTrue();
+        var value = result!.Values["limit"].ShouldBeOfType<UnresolvedMetadataValue>();
+        value.TypeName.ShouldBe(TypeName);
+        value.Text.ShouldBe("5");
+    }
+
+    [Fact]
     public void TryRead_TypeNameThatIsNotRegistered_KeepsTheTypeNameAndTheText()
     {
         // Act
@@ -376,6 +413,45 @@ public class MetadataRegisteredTypesUnitTests
 
         // Act
         var result = sut.Write(registry);
+
+        // Assert
+        result.ShouldBe("{}");
+    }
+
+    [Fact]
+    public void Write_RegisteredGenericType_WritesTheTypeNameWithItsTypeArguments()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", new Bracket<int>(5));
+
+        // Act
+        var result = sut.Write(CreateGenericRegistry());
+
+        // Assert
+        result.ShouldBe(Member("limit", $"{BracketType}[System.Int32]", "5"));
+    }
+
+    [Fact]
+    public void Write_RegisteredNestedType_WritesTheTypeNameWithTheTypeThatContainsIt()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("label", new Bracket<int>.Label("low"));
+
+        // Act
+        var result = sut.Write(CreateGenericRegistry());
+
+        // Assert
+        result.ShouldBe(Member("label", $"{BracketType}+Label[System.Int32]", "low"));
+    }
+
+    [Fact]
+    public void Write_OtherTypeArgumentThanTheRegisteredOne_LeavesTheValueOut()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", new Bracket<string>("5"));
+
+        // Act
+        var result = sut.Write(CreateGenericRegistry());
 
         // Assert
         result.ShouldBe("{}");
@@ -622,6 +698,16 @@ public class MetadataRegisteredTypesUnitTests
     private static Error CreateError()
     {
         return Error.Failure(ErrorUri.None, "Failed.");
+    }
+
+    private static MetadataTypeRegistry CreateGenericRegistry()
+    {
+        return new MetadataTypeRegistry()
+            .Register<Bracket<int>>(
+                static bracket => bracket.Value.ToString(CultureInfo.InvariantCulture),
+                static text => new Bracket<int>(int.Parse(text, CultureInfo.InvariantCulture)))
+            .Register(MetadataValueJsonContext.Default.BracketTariffPlan)
+            .Register<Bracket<int>.Label>(static label => label.Text, static text => new Bracket<int>.Label(text));
     }
 
     private static MetadataTypeRegistry CreateRegistry()
