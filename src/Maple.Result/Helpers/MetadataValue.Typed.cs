@@ -178,6 +178,7 @@ internal readonly partial struct MetadataValue
     {
         var isText = element.TryGetProperty(name, out var property)
             && property.ValueKind == JsonValueKind.String;
+
         text = isText
             ? property.GetString()
             : null;
@@ -258,9 +259,11 @@ internal readonly partial struct MetadataValue
         var isWrapper = hasWrapped
             && element.GetPropertyCount() == 1
             && wrapped.ValueKind == JsonValueKind.Object;
+
         var source = isWrapper
             ? wrapped
             : element;
+
         var count = source.GetPropertyCount();
         var members = new Dictionary<string, object?>(count, StringComparer.Ordinal);
 

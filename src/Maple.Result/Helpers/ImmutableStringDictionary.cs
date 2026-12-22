@@ -19,8 +19,8 @@ namespace Maple.Results.Helpers;
 ///     that no other code holds, so the content never changes and an instance can be shared.
 /// </summary>
 /// <remarks>
-///     Used for <see cref="TemplatedMessage.Parameters" /> and <see cref="ErrorExtensionCollection.RawMembers" />. The copy is exposed internally as <see cref="Items" />,
-///     so that equality, hashing and the text output can enumerate it without allocating.
+///     Used for <see cref="TemplatedMessage.Parameters" /> and <see cref="ErrorExtensionCollection.RawMembers" />. The copy is exposed
+///     internally as <see cref="Items" />, so that equality, hashing and the text output can enumerate it without allocating.
 /// </remarks>
 internal sealed class ImmutableStringDictionary : ReadOnlyDictionary<string, object?>
 {

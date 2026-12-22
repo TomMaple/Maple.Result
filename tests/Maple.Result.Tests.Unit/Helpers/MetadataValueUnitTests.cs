@@ -1497,7 +1497,6 @@ public class MetadataValueUnitTests
     private static Sut Object(params (string Name, Sut Value)[] members)
     {
         var dictionary = members.ToDictionary(static member => member.Name, static member => member.Value, StringComparer.Ordinal);
-
         return Sut.FromMembers(dictionary);
     }
 

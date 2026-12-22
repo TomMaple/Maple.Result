@@ -61,8 +61,11 @@ internal static class MetadataValueComparer
         if (ReferenceEquals(left, right))
             return true;
 
-        if (left is null || right is null)
+        if (left is null
+            || right is null)
+        {
             return false;
+        }
 
         if (depth < MaxDepth)
         {

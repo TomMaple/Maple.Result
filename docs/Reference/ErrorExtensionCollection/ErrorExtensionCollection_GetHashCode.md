@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L174" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L177" target="_blank">ErrorExtensionCollection.cs</a>
 
 Returns a hash code that is consistent with [Equals(ErrorExtensionCollection)](ErrorExtensionCollection_Equals.md#equalserrorextensioncollection).
 

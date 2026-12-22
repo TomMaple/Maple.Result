@@ -22,7 +22,6 @@ internal sealed class CountingMarker(string text) : IErrorExtension<CountingMark
     public string Write()
     {
         WriteCount++;
-
         return text;
     }
 

@@ -174,7 +174,6 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     public string Write()
     {
         var errors = ToPlainList();
-
         return MetadataValue.ToJson(errors);
     }
 
@@ -294,6 +293,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
 
         var isPointerRead = TryGetText(members, ProblemDetailsMembers.ErrorPointer, out var pointer, out var hasPointer)
             && ErrorDetail.IsValidPointer(pointer);
+
         var isTemplateRead = TryGetTemplate(members, out var template, out var hasTemplate);
         var isWhatWasWritten = (isPointerRead || !hasPointer)
             && (isTemplateRead || !hasTemplate);
@@ -307,6 +307,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
         var validPointer = isPointerRead
             ? pointer
             : null;
+
         errorDetail = new ErrorDetail(validPointer, detail!, template);
 
         return true;

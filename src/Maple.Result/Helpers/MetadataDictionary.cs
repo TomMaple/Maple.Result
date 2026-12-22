@@ -54,7 +54,6 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
     internal MetadataDictionary Copy()
     {
         var items = new Dictionary<string, object?>(Items, KeyComparer);
-
         return new MetadataDictionary(items);
     }
 

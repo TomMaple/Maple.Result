@@ -22,7 +22,6 @@ internal sealed record AuditNote(string Text) : IErrorExtension<AuditNote>
     public static bool TryRead(string? value, [NotNullWhen(true)] out AuditNote? item)
     {
         item = JsonItemHelper.Read(value, ErrorExtensionJsonContext.Default.AuditNote);
-
         return item is not null;
     }
 

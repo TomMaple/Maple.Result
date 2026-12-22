@@ -33,6 +33,7 @@ internal sealed record LegacyMarker(int Limit, int Remaining) : IErrorExtension<
 
         var isRead = int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var limit)
             & int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var remaining);
+
         if (!isRead)
             return false;
 

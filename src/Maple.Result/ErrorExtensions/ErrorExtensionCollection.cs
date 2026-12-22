@@ -126,7 +126,10 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
         if (ReferenceEquals(this, other))
             return true;
 
-        if (other is null || EntryCollection.Count != other.EntryCollection.Count)
+        if (other is null)
+            return false;
+
+        if (EntryCollection.Count != other.EntryCollection.Count)
             return false;
 
         // A collection has one entry of a type name, so two collections of the same size are equal when each entry of one is in the other.

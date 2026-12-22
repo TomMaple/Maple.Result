@@ -29,14 +29,12 @@ internal sealed record QuotaDetails(int Limit, int Remaining) : IPublicErrorExte
     public static bool TryRead(string? value, [NotNullWhen(true)] out QuotaDetails? item)
     {
         item = JsonItemHelper.Read(value, ErrorExtensionJsonContext.Default.QuotaDetails);
-
         return item is not null;
     }
 
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out QuotaDetails? item)
     {
         item = JsonItemHelper.ReadValue(value, ErrorExtensionJsonContext.Default.QuotaDetails);
-
         return item is not null;
     }
 

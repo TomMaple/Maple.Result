@@ -111,6 +111,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     {
         return _values.GetValuesHashCode();
     }
+
     /// <summary>
     ///     Reads an item from the text that <see cref="Write" /> returned.
     /// </summary>
@@ -140,6 +141,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
 
         return item is not null;
     }
+
     /// <summary>
     ///     Returns a copy of the item with the <paramref name="value" /> under the <paramref name="key" />.
     /// </summary>
