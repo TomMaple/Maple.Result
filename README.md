@@ -42,7 +42,7 @@ The *Result* pattern returns the outcome of an operation—either successful or 
 
 There are many implementations of the *Result* pattern in C#. This one adds a few things that are missing in others:
 * consistent error categorization (e.g., `Validation`, `NotFound`, `Conflict`), with a default HTTP status code for each category,
-* precise error description: a type *URI*, a title, a detail, an instance *URI*, error details (e.g., one per invalid field) and machine-readable metadata,
+* precise error description: a type *URI*, a title, a detail, an instance *URI*, and typed extension items: error details (e.g., one per invalid field), machine-readable metadata and types of your own,
 * following standards ([RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457)),
 * support for localization (a message template and its parameters next to each message),
 * Native AOT and trimming compatibility (checked by the trim and AOT analyzers in every build), and no dependencies.
@@ -113,7 +113,7 @@ Result sendResult = await GetContactAsync(id)
 
 ## Features
 * **[Results](docs/guides/results.md)** — `Result` and `Result<T>`, the implicit conversions, `TryGetValue` and `TryGetError`, and nullable values.
-* **[Errors](docs/guides/errors.md)** — eleven [categories](docs/guides/errors.md#error-categories) (with their default HTTP status codes), type and instance *URI*s, [error details](docs/guides/errors.md#error-details-validation-errors) for validation errors (with JSON Pointers), [metadata](docs/guides/errors.md#metadata), the [ErrorBuilder](docs/guides/errors.md#errorbuilder) and [localization](docs/guides/errors.md#localization).
+* **[Errors](docs/guides/errors.md)** — eleven [categories](docs/guides/errors.md#error-categories) (with their default HTTP status codes), type and instance *URI*s, [extension items](docs/guides/errors.md#extension-items): [error details](docs/guides/errors.md#error-details-validation-errors) for validation errors (with JSON Pointers), [metadata](docs/guides/errors.md#metadata) and [types of your own](docs/guides/errors.md#defining-an-item); the [ErrorBuilder](docs/guides/errors.md#errorbuilder) and [localization](docs/guides/errors.md#localization).
 * **[Chaining operations](docs/guides/chaining.md)** — `Then`, `Else`, `IfSuccess`, `IfError`, `Match`, `Switch`, their asynchronous versions for `Task` and `ValueTask`, and the LINQ query syntax.
 * **[Turning exceptions into results](docs/guides/chaining.md#turning-exceptions-into-results)** — `Result.Try()` and `Result.TryAsync()` with a mapper from the exception to the `Error`.
 * **[Analyzer](docs/Analyzers/README.md)** — seven rules in the package, with nothing to install, report the calls that compile but lose a task or a failure, or throw: e.g., a task that nobody awaits in `Then()`, a statement that discards a `Result`, or a collection passed as one segment of `ErrorDetail.Pointer`. Most of them have a code fix.
@@ -143,6 +143,7 @@ The problem details that these packages write and read follow one format, descri
 Version 3.0 has breaking changes. The main ones:
 * the namespace is `Maple.Results` (it was `Maple.Result`),
 * `Result`, `Result<T>` and `Error` are immutable: they have no public constructors or setters, `with { … }` no longer changes an error, and `AddDetail()` is replaced by `WithErrorDetail()` and the new `ErrorBuilder`,
+* an `Error` carries typed [extension items](docs/guides/errors.md#extension-items): the error details are read with `GetErrorDetails()` (it was the property `ErrorDetails`), the new metadata with `GetMetadata()`, and an item of any type with the new `With<T>()`, `Without<T>()`, `TryGet<T>()` and `Has<T>()`,
 * the transforming `IfSuccess()` and `IfError()` are `Then()` and `Else()`, and the analyzer of the package reports most of the calls that changed meaning,
 * `IsSuccess` is a property, `IsError` is new, and `Result<T>.Value` throws on a failed result,
 * `IResult` is renamed to `IOperationResult`,
@@ -178,7 +179,7 @@ They are left out on purpose: each would hide an error or make it something a cl
 ## Documentation
 ### Guides
 * [Results](docs/guides/results.md) — returning and reading a `Result` and a `Result<T>`
-* [Errors](docs/guides/errors.md) — categories, properties, *URI*s, error details, metadata, `ErrorBuilder` and localization
+* [Errors](docs/guides/errors.md) — categories, properties, *URI*s, [extension items](docs/guides/errors.md#extension-items) (error details, metadata and types of your own), `ErrorBuilder` and localization
 * [Chaining operations](docs/guides/chaining.md) — extension methods, asynchronous operations, the query syntax and `Result.Try()`
 * [Analyzer](docs/Analyzers/README.md) — the rules MR0001 to MR0007, their code fixes and their configuration
 * [The Result pattern](docs/guides/result-pattern.md) — benefits, a comparison with exceptions, and articles
