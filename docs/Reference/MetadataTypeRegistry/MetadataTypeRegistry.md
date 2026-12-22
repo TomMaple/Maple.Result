@@ -40,7 +40,17 @@ A metadata value of any type is stored as it is. Which values are written depend
 | Any other type | [Register&lt;T&gt;(Func&lt;T, String&gt;, Func&lt;String, T&gt;)](MetadataTypeRegistry_Register.md#registertfunct-string-funcstring-t) | the type and the text | the text |
 | A type that is not registered | | left out | left out |
 
-**A value is matched by its exact type,** not by a base type or an interface: register each type whose values are added.
+**A value is matched by its exact type,** not by a base type or an interface: register each type whose values are added. A generic type is registered once for each type argument that is used: `Register<Box<int>>(…)` does not cover a `Box<string>`, and an open generic type (`Box<>`) cannot be registered. A list or a dictionary with text keys, e.g., a `List<int>`, needs no registration.
+
+**The type is written by its name with its namespace,** without its assembly:
+
+| Type | Name |
+| ---- | ---- |
+| `Money` in the namespace `MyApp` | `MyApp.Money` |
+| `Item`, nested in `Order` | `MyApp.Order+Item` |
+| `Box<int>` | ``MyApp.Box`1[System.Int32]`` |
+
+So a type can move to another assembly, but a value that was written before its type or its namespace was renamed is read as an [UnresolvedMetadataValue](../UnresolvedMetadataValue/UnresolvedMetadataValue.md).
 
 **An enum that another process wrote is an [UnresolvedMetadataValue](../UnresolvedMetadataValue/UnresolvedMetadataValue.md)** unless it is registered; [TryGetMetadata](../MetadataExtensions/MetadataExtensions_TryGetMetadata.md) reads it as the enum in both cases. Register it with the functions (e.g., `Register<Tier>(tier => tier.ToString(), Enum.Parse<Tier>)`) when two errors have to be equal after they were sent to another process.
 
