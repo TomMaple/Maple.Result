@@ -96,13 +96,16 @@ internal readonly partial struct MetadataValue
     ///     The level of the object in what an extension item writes. A value of an item is one level deep; an object that is nested in
     ///     what the item writes is given with its own level, so that the levels above it count too.
     /// </param>
+    /// <param name="conversion">
+    ///     How a value of an enum or of a registered type is converted; <see langword="null" /> if no value is created from it.
+    /// </param>
     /// <returns>
     ///     <see langword="false" /> if the object, or an object in it, is of another type, or if its lists and dictionaries are nested
     ///     deeper than a value is created with.
     /// </returns>
-    internal static bool TryFromObject(object? value, out MetadataValue result, int depth = 1)
+    internal static bool TryFromObject(object? value, out MetadataValue result, int depth = 1, MetadataConversion? conversion = null)
     {
-        var converted = FromObject(value, depth);
+        var converted = FromObject(value, depth, conversion);
         result = converted.GetValueOrDefault();
 
         return converted.HasValue;
@@ -161,7 +164,7 @@ internal readonly partial struct MetadataValue
         return FromItems(items);
     }
 
-    private static MetadataValue? FromDictionary(IDictionary dictionary, int depth)
+    private static MetadataValue? FromDictionary(IDictionary dictionary, int depth, MetadataConversion? conversion)
     {
         if (depth > MaxDepth)
             return null;
@@ -173,7 +176,7 @@ internal readonly partial struct MetadataValue
             if (entry.Key is not string name)
                 return null;
 
-            var value = FromObject(entry.Value, depth + 1);
+            var value = FromObject(entry.Value, depth + 1, conversion);
 
             if (value is null)
                 return null;
@@ -205,8 +208,21 @@ internal readonly partial struct MetadataValue
         return new MetadataValue(MetadataValueKind.Number, text);
     }
 
-    private static MetadataValue? FromObject(object? value, int depth)
+    private static MetadataValue? FromObject(object? value, int depth, MetadataConversion? conversion)
     {
+        var isConverted = false;
+        MetadataValue? converted = null;
+
+        // A registered type is looked for first, as it may be a list or a dictionary too.
+        if (value is not null
+            && conversion is not null)
+        {
+            isConverted = TryConvert(value, depth, conversion, out converted);
+        }
+
+        if (isConverted)
+            return converted;
+
         return value switch
         {
             null => Null,
@@ -230,10 +246,11 @@ internal readonly partial struct MetadataValue
             TimeOnly time => time,
             TimeSpan duration => duration,
             Guid identifier => identifier,
+            UnresolvedMetadataValue unresolved => FromUnresolved(unresolved),
             JsonElement element => FromElement(element, depth),
-            IDictionary dictionary => FromDictionary(dictionary, depth),
-            IEnumerable<KeyValuePair<string, object?>> members => FromPlainMembers(members, depth),
-            IEnumerable items => FromPlainItems(items, depth),
+            IDictionary dictionary => FromDictionary(dictionary, depth, conversion),
+            IEnumerable<KeyValuePair<string, object?>> members => FromPlainMembers(members, depth, conversion),
+            IEnumerable items => FromPlainItems(items, depth, conversion),
             _ => null
         };
     }
@@ -259,7 +276,7 @@ internal readonly partial struct MetadataValue
         return FromMembers(members);
     }
 
-    private static MetadataValue? FromPlainItems(IEnumerable items, int depth)
+    private static MetadataValue? FromPlainItems(IEnumerable items, int depth, MetadataConversion? conversion)
     {
         if (depth > MaxDepth)
             return null;
@@ -268,7 +285,7 @@ internal readonly partial struct MetadataValue
 
         foreach (var item in items)
         {
-            var value = FromObject(item, depth + 1);
+            var value = FromObject(item, depth + 1, conversion);
 
             if (value is null)
                 return null;
@@ -281,7 +298,7 @@ internal readonly partial struct MetadataValue
         return FromItems(array);
     }
 
-    private static MetadataValue? FromPlainMembers(IEnumerable<KeyValuePair<string, object?>> members, int depth)
+    private static MetadataValue? FromPlainMembers(IEnumerable<KeyValuePair<string, object?>> members, int depth, MetadataConversion? conversion)
     {
         if (depth > MaxDepth)
             return null;
@@ -298,7 +315,7 @@ internal readonly partial struct MetadataValue
             if (name is null)
                 return null;
 
-            var value = FromObject(member, depth + 1);
+            var value = FromObject(member, depth + 1, conversion);
 
             if (value is null)
                 return null;
@@ -397,13 +414,13 @@ internal readonly partial struct MetadataValue
 
     private void WriteTo(Utf8JsonWriter writer, bool withTypes)
     {
-        var type = withTypes
-            ? _type
+        var typeName = withTypes
+            ? _typeName
             : null;
 
-        if (type is not null)
+        if (typeName is not null)
         {
-            WriteWithType(writer, type);
+            WriteWithType(writer, typeName);
             return;
         }
 

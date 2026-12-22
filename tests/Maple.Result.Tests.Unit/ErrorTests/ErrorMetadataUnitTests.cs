@@ -650,7 +650,6 @@ public class ErrorMetadataUnitTests
         value.ShouldBe(0);
     }
 
-    // A number or a text is not read as an enum: an enum is read only when the value is one.
     [Fact]
     public void TryGetMetadata_NumberOfAnEnumReadAsInteger_ReturnsValue()
     {
@@ -663,33 +662,6 @@ public class ErrorMetadataUnitTests
         // Assert
         found.ShouldBeTrue();
         ((TestLevel)value).ShouldBe(TestLevel.High);
-    }
-
-    [Fact]
-    public void TryGetMetadata_IntegerReadAsEnum_ReturnsFalse()
-    {
-        // Arrange
-        var sut = CreateError().WithMetadata("level", 2);
-
-        // Act
-        var found = sut.TryGetMetadata<TestLevel>("level", out _);
-
-        // Assert
-        found.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void TryGetMetadata_NameReadAsEnum_ReturnsFalse()
-    {
-        // Arrange
-        var sut = CreateError().WithMetadata("level", nameof(TestLevel.High));
-
-        // Act
-        var found = sut.TryGetMetadata<TestLevel>("level", out var value);
-
-        // Assert
-        found.ShouldBeFalse();
-        value.ShouldBe(default);
     }
 
     [Fact]

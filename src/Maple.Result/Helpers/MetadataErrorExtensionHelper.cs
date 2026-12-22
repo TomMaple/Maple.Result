@@ -115,7 +115,7 @@ internal static class MetadataErrorExtensionHelper
 
         // A value of another type is read as it would be after the error was written and read. Nothing is read from a missing value or
         // from a null, which converts to a value that holds nothing.
-        if (MetadataValue.TryFromObject(stored, out var written))
+        if (MetadataValue.TryFromObject(stored, out var written, conversion: MetadataConversion.Typed))
             return written.TryGet(out value);
 
         value = default;

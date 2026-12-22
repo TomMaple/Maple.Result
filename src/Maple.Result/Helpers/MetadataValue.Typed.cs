@@ -86,15 +86,16 @@ internal readonly partial struct MetadataValue
     ///     Reads named values from a JSON object, as <see cref="ToTypedJson" /> writes them, in the order of the text.
     /// </summary>
     /// <remarks>
-    ///     A value that was written with its type is read as that type; with the name of a type that is not known here, or with a text that
-    ///     the type cannot read, it is read as the text. A value without a type is read as a plain value (see <see cref="ToPlainValue" />),
+    ///     A value that was written with its type is read as that type; with the name of a type that is neither built in nor in the
+    ///     <paramref name="registry" />, or with a text that the type cannot read, it is an <see cref="UnresolvedMetadataValue" />. A value without a type is read as a plain value (see <see cref="ToPlainValue" />),
     ///     a list as a read-only list and an object as a read-only dictionary.
     /// </remarks>
     /// <returns>
     ///     <see langword="false" /> if the text is <see langword="null" />, is not a JSON object, or is nested deeper than a value is created
     ///     with.
     /// </returns>
-    internal static bool TryParseTypedMembers(string? json, [NotNullWhen(true)] out List<KeyValuePair<string, object?>>? members)
+    internal static bool TryParseTypedMembers(string? json, [NotNullWhen(true)] out List<KeyValuePair<string, object?>>? members,
+        MetadataTypeRegistry? registry = null)
     {
         members = null;
 
@@ -115,7 +116,7 @@ internal readonly partial struct MetadataValue
             foreach (var property in root.EnumerateObject())
             {
                 // A value is one level deep in the text of its item.
-                if (!TryReadTyped(property.Value, 1, out var value))
+                if (!TryReadTyped(property.Value, 1, registry, out var value))
                     return false;
 
                 var member = new KeyValuePair<string, object?>(property.Name, value);
@@ -165,13 +166,23 @@ internal readonly partial struct MetadataValue
             : null;
     }
 
-    private static object ReadTypedValue(string typeName, string text)
+    private static object ReadTypedValue(string typeName, string text, MetadataTypeRegistry? registry)
     {
-        // The name of a type that is not known here, or a text that its type cannot read, gives the text: nothing is lost, and nothing throws.
-        if (!TypedReaders.TryGetValue(typeName, out var reader))
-            return text;
+        if (TypedReaders.TryGetValue(typeName, out var reader)
+            && reader(text) is { } builtIn)
+        {
+            return builtIn;
+        }
 
-        return reader(text) ?? text;
+        if (registry is not null
+            && registry.TryGet(typeName, out var registered)
+            && registered.TryParse(text, out var value))
+        {
+            return value;
+        }
+
+        // A type that is not known here, or a text that its type cannot read, is kept: nothing is lost, and nothing throws.
+        return new UnresolvedMetadataValue(typeName, text);
     }
 
     private static bool TryGetText(JsonElement element, string name, [NotNullWhen(true)] out string? text)
@@ -186,15 +197,15 @@ internal readonly partial struct MetadataValue
         return text is not null;
     }
 
-    private static bool TryReadTyped(JsonElement element, int depth, out object? value)
+    private static bool TryReadTyped(JsonElement element, int depth, MetadataTypeRegistry? registry, out object? value)
     {
         switch (element.ValueKind)
         {
             case JsonValueKind.Array:
-                return TryReadTypedList(element, depth, out value);
+                return TryReadTypedList(element, depth, registry, out value);
 
             case JsonValueKind.Object:
-                return TryReadTypedObject(element, depth, out value);
+                return TryReadTypedObject(element, depth, registry, out value);
 
             case JsonValueKind.Number:
                 // A number without a type is the plain value of its digits.
@@ -216,7 +227,7 @@ internal readonly partial struct MetadataValue
         }
     }
 
-    private static bool TryReadTypedList(JsonElement element, int depth, out object? value)
+    private static bool TryReadTypedList(JsonElement element, int depth, MetadataTypeRegistry? registry, out object? value)
     {
         value = null;
 
@@ -229,7 +240,7 @@ internal readonly partial struct MetadataValue
 
         foreach (var item in element.EnumerateArray())
         {
-            if (!TryReadTyped(item, depth + 1, out var read))
+            if (!TryReadTyped(item, depth + 1, registry, out var read))
                 return false;
 
             items[index] = read;
@@ -241,11 +252,11 @@ internal readonly partial struct MetadataValue
         return true;
     }
 
-    private static bool TryReadTypedObject(JsonElement element, int depth, out object? value)
+    private static bool TryReadTypedObject(JsonElement element, int depth, MetadataTypeRegistry? registry, out object? value)
     {
         if (IsTypedValue(element, out var typeName, out var text))
         {
-            value = ReadTypedValue(typeName, text);
+            value = ReadTypedValue(typeName, text, registry);
             return true;
         }
 
@@ -269,7 +280,7 @@ internal readonly partial struct MetadataValue
 
         foreach (var property in source.EnumerateObject())
         {
-            if (!TryReadTyped(property.Value, depth + 1, out var member))
+            if (!TryReadTyped(property.Value, depth + 1, registry, out var member))
                 return false;
 
             members[property.Name] = member;
@@ -298,10 +309,10 @@ internal readonly partial struct MetadataValue
         writer.WriteEndObject();
     }
 
-    private void WriteWithType(Utf8JsonWriter writer, Type type)
+    private void WriteWithType(Utf8JsonWriter writer, string typeName)
     {
         writer.WriteStartObject();
-        writer.WriteString(TypeMember, type.FullName);
+        writer.WriteString(TypeMember, typeName);
         writer.WriteString(TextMember, Text);
         writer.WriteEndObject();
     }
