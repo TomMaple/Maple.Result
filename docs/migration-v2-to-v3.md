@@ -2,7 +2,7 @@
 
 This guide lists the changes between the last 2.x release (`2.8.12`) and `3.0`, explains why they were made, and shows how to update your code.
 
-Version 3.0 makes `Result`, `Result<T>` and `Error` **immutable** and **always valid**: an invalid instance can no longer be created, and an instance cannot change after it was created. It also adds the `LimitExceeded` error category, error metadata and an `ErrorBuilder`.
+Version 3.0 makes `Result`, `Result<T>` and `Error` **immutable** and **always valid**: an invalid instance can no longer be created, and an instance cannot change after it was created. It also adds the `LimitExceeded` error category, typed extension items (e.g., metadata) and an `ErrorBuilder`.
 
 ## Contents
 * [Quick checklist](#quick-checklist)
@@ -13,6 +13,7 @@ Version 3.0 makes `Result`, `Result<T>` and `Error` **immutable** and **always v
   * [`Unauthorized` renamed to `PermissionDenied`](#unauthorized-renamed-to-permissiondenied)
   * [Public constructors removed](#public-constructors-removed)
   * [`AddDetail()` removed](#adddetail-removed)
+  * [`Error.ErrorDetails` replaced by `GetErrorDetails()`](#errorerrordetails-replaced-by-geterrordetails)
   * [`with` expressions no longer change errors](#with-expressions-no-longer-change-errors)
   * [No JSON deserialization without converters](#no-json-deserialization-without-converters)
   * [Changed JSON output](#changed-json-output)
@@ -63,6 +64,7 @@ Version 3.0 makes `Result`, `Result<T>` and `Error` **immutable** and **always v
 19. Fix every error and warning of the analyzer (MR0001 to MR0006), and do not switch the analyzers off: it reports the 2.x calls that still compile but changed their meaning (see [The analyzer reports the calls that compile but changed](#the-analyzer-reports-the-calls-that-compile-but-changed)).
 20. Pass the template ID and the parameters of the `Error` factory methods as one `TemplatedMessage`: `detailTemplated: new("errors.order.notFound", ("orderId", id))` instead of `detailTemplateId: …, detailNamedValues: …` or two positional arguments (see [The factory methods take a `TemplatedMessage`](#the-factory-methods-take-a-templatedmessage)).
 21. Replace `TemplatedMessage.Params` with `Parameters`, and the named argument `namedValues:` of `AddDetail` with `detailParameters:` of `WithErrorDetail` (see [`TemplatedMessage.Params` renamed to `Parameters`](#templatedmessageparams-renamed-to-parameters)).
+22. Replace `error.ErrorDetails` with `error.GetErrorDetails()` (see [`Error.ErrorDetails` replaced by `GetErrorDetails()`](#errorerrordetails-replaced-by-geterrordetails)).
 
 ## Breaking changes
 ### Namespace renamed to `Maple.Results`
@@ -183,6 +185,27 @@ var error = builder.Build();
 
 The 2.x `internal AddDetail(ErrorDetail)` overload is replaced by the public `WithErrorDetail(ErrorDetail)` and `ErrorBuilder.AddErrorDetail(ErrorDetail)`.
 
+### `Error.ErrorDetails` replaced by `GetErrorDetails()`
+In 3.0, the error details are an *extension item* of the error, like its metadata and the types that an application adds (see [Extension items](guides/errors.md#extension-items)). They are read with a method, as an item may have to be read from its written form first:
+
+```csharp
+// 2.x
+foreach (var errorDetail in error.ErrorDetails) { … }
+var copy = error with { ErrorDetails = errorDetails };
+
+// 3.0
+foreach (var errorDetail in error.GetErrorDetails()) { … }
+
+var builder = error.ToBuilder()
+    .WithoutErrorDetails();
+foreach (var errorDetail in errorDetails)
+    builder.AddErrorDetail(errorDetail);
+
+var copy = builder.Build();
+```
+
+`GetErrorDetails()` returns an empty list when the error has no details. A property pattern cannot call a method, so replace `error is { ErrorDetails.Count: > 0 }` with `error.GetErrorDetails().Count > 0`. `ErrorDetails` is now the name of the type of the item.
+
 ### `with` expressions no longer change errors
 All properties of `Error`, `ErrorDetail` and `TemplatedMessage` are now get-only, so `with { Property = … }` does not compile. Use `ToBuilder()` for `Error`:
 
@@ -204,7 +227,7 @@ In 2.x, `Result`, `Result<T>`, `Error` and `ErrorUri` could be read from JSON by
 * the built-in `ResultJsonConverter` and the `[JsonConverter]` attribute on `Result<T>` are gone,
 * the types have no public constructors or setters.
 
-Writing the types as JSON still works with the default settings, except for a failed `Result<T>` (see [`Result<T>.Value` throws on a failed result](#resulttvalue-throws-on-a-failed-result)). **Reading them is not supported**: for `Result`, `Result<T>` and `Error`, *System.Text.Json* throws a `NotSupportedException` and *Newtonsoft.Json* throws a `JsonSerializationException`.
+Writing the types as JSON with the default settings does not throw, except for a failed `Result<T>` (see [`Result<T>.Value` throws on a failed result](#resulttvalue-throws-on-a-failed-result)), but *System.Text.Json* leaves out the error details and the metadata (see [Changed JSON output](#changed-json-output)). **Reading them is not supported**: for `Result`, `Result<T>` and `Error`, *System.Text.Json* throws a `NotSupportedException` and *Newtonsoft.Json* throws a `JsonSerializationException`.
 
 > [!WARNING]
 > `ErrorUri` is a struct, so both serializers can create it without a constructor: an `ErrorUri` that is a member of your own type is silently read as `about:blank`. Do not deserialize it without a dedicated converter; store the *URI* as a `string` in your DTOs instead.
@@ -235,10 +258,13 @@ The JSON written by the default serializers changed as follows, and a failed `Re
 | | 2.x | 3.0 |
 | --- | --- | --- |
 | Failed `Result<T>` | `{"Error":{…}}` | throws (`Value` throws on a failed result) |
-| `Error` | no `Metadata` member | always has `"Metadata":{…}` (`{}` when empty) |
+| The error details of an `Error` | `"ErrorDetails":[…]` | no `ErrorDetails` member, but `"Extensions":[…]` with an element for each extension item (`[]` when there is none): *System.Text.Json* writes each as `{}`, **without its values**; *Newtonsoft.Json* writes the error details as `{"Items":[…]}` |
 | `TypeUri` and `InstanceUri` of an `Error` | a string, e.g., `"TypeUri":"tag:example.com,2026:errors:shop/orders/not-found"` | an object, e.g., `"TypeUri":{"Value":"tag:example.com,2026:errors:shop/orders/not-found"}`; `"InstanceUri":null` when there is none |
 | `DetailTemplated` of an `Error`, and a `TemplatedMessage` | `"Params":{…}` | `"Parameters":{…}` (see [`TemplatedMessage.Params` renamed to `Parameters`](#templatedmessageparams-renamed-to-parameters)) |
 | `Result` and `Result<T>` | no `IsSuccess` member | always has `"IsSuccess":…,"IsError":…`, e.g., `{"Value":128,"Error":null,"IsSuccess":true,"IsError":false}` |
+
+> [!WARNING]
+> With *System.Text.Json* and no converter, the error details and the metadata are lost without an exception. Write them with a dedicated converter, or map `error.GetErrorDetails()` and `error.GetMetadata()` to a DTO of your own.
 
 Writing a failed `Result<T>` needs a dedicated converter, or a DTO of your own; see [`Result<T>.Value` throws on a failed result](#resulttvalue-throws-on-a-failed-result). Update any snapshot tests or contract tests that compare the JSON.
 
@@ -277,9 +303,6 @@ The parameters of templated messages are now `object?` instead of `object`:
 Existing calls still compile. With nullable reference types enabled, passing a `Dictionary<string, object>` produces warning CS8620; declare it as `Dictionary<string, object?>` instead. Code that reads `Parameters[...]` may get nullable warnings (CS8602) and should handle `null` values.
 
 `TemplatedMessage` now copies the parameters into its own read-only dictionary, whose comparer ignores case (`Parameters["MIN"]` finds `min`, whatever the comparer of the source), so changing the source dictionary later no longer changes the message.
-
-> [!NOTE]
-> Code written against 3.0.0-rc.2: metadata keys and template parameter names are compared ignoring case ([#349](https://github.com/TomMaple/Maple.Result/issues/349)). `WithMetadata` no longer throws for a key that differs only in case from an existing key or from another key of the same call: it replaces the entry, with the spelling of the call. `WithoutMetadata(key)`, `TryGetMetadata<T>()` and the lookups in `Error.Metadata` and `TemplatedMessage.Parameters` ignore the case. `TemplatedMessage` still throws for two names that differ only in case, and `Equals` still compares the spelling of the keys.
 
 `Parameters` is `null` whenever a message has no parameters: an empty dictionary, an empty collection (`[]`) or no parameters at all. In 2.x an empty dictionary was kept, so a message with an empty dictionary did not equal the same message without parameters; now they are equal. Code that told an empty dictionary apart from `null` only needs the `null` check.
 
@@ -323,9 +346,6 @@ if (error.DetailTemplated?.Parameters is { } values) { … }
 error = error.WithErrorDetail("/name", "Too short.", detailTemplateId: "errors.length", detailParameters: ("min", 3));
 ```
 
-> [!NOTE]
-> Code written against 3.0.0-rc.1: the parameters `namedValues` of `ErrorBuilder.WithDetailTemplated(String, ReadOnlySpan<(String, Object)>)`, and `detailNamedValues` of `WithErrorDetail` and `ErrorBuilder.AddErrorDetail`, are renamed to `parameters` and `detailParameters`. Only calls with named arguments are affected.
-
 ### The factory methods take a `TemplatedMessage`
 Each `Error` factory method (e.g., `Error.NotFound`) had two overloads with a template ID and parameters (`detailTemplateId`, and `detailNamedValues` as tuples or as key-value pairs). There is now one per category, which takes the templated detail as one `TemplatedMessage`:
 
@@ -357,9 +377,9 @@ Calls that pass a template ID or parameters to a factory method, by position or 
 ### Other behaviour changes
 * **`Result.Success()`** returns the same, shared instance on every call. It is immutable, so this is safe; only code that relied on reference inequality of two successful results is affected.
 * **`ToString()`** of `Result` and `Result<T>` prints only the `Value` of a successful result or the `Error` of a failed one (e.g., `Result { Value = 42 }`, `Result { Error = Error { … } }`); 2.x printed every property, including the default `Value` of a failed result.
-* **`ToString()`** of `Error` and `TemplatedMessage` now prints the contents of `ErrorDetails`, `Metadata` and `Parameters` (instead of their type names), and `ErrorUri.ToString()` returns just the *URI* (instead of `ErrorUri { Value = … }`). Update tests or log parsers that depend on the old text.
+* **`ToString()`** of `Error` and `TemplatedMessage` now prints the contents of the extension items (e.g., the error details, in `Extensions`) and of `Parameters` (instead of their type names), and `ErrorUri.ToString()` returns just the *URI* (instead of `ErrorUri { Value = … }`). Update tests or log parsers that depend on the old text.
 * **`GetHashCode()`** of an `Error` never changes, because the error cannot change. An `Error` can be used safely as a dictionary key or in a `HashSet<T>`.
-* **`ErrorDetails`** is a read-only collection; casting it to `IList<ErrorDetail>` and modifying it throws a `NotSupportedException`.
+* **The error details** (`GetErrorDetails()`) are a read-only collection; casting them to `IList<ErrorDetail>` and modifying that list throws a `NotSupportedException`.
 * **`ErrorCategory.Timeout`** is now documented as `408` (Request Timeout) when the client did not send the complete request in time, or `504` (Gateway Timeout) when an upstream server or a dependency did not respond in time; 2.x documented only `408`. The `ErrorCategory` members now have explicit values, equal to the 2.x ones, so stored and serialized values do not change.
 
 ### `continueOnCapturedContext` is `bool?`
@@ -673,6 +693,7 @@ The current (2.x-based) version of `Maple.Result.Extensions.HttpClient` calls an
 ## New features
 * **An analyzer in the package** — seven rules (MR0001 to MR0007) report the calls that compile but lose a task or a failure, or throw, e.g., `result.Then(x => SaveAsync(x))`, whose task nobody awaits, or `await SaveAsync(order);`, which drops a failed `Result`; most of them have a code fix. The analyzer comes with the `Maple.Result` package. See [Analyzer](Analyzers/README.md) and [The analyzer reports the calls that compile but changed](#the-analyzer-reports-the-calls-that-compile-but-changed).
 * **`ErrorBuilder`** — a mutable builder of an immutable `Error`. Create it with `new ErrorBuilder(category, typeUri, title)`, a static method per category (e.g., `ErrorBuilder.Validation(...)`) or `error.ToBuilder()`; set the members with `With…` / `AddErrorDetail` methods; call `Build()`. Every argument is validated when it is passed, so `Build()` never throws. See [ErrorBuilder](Reference/ErrorBuilder/ErrorBuilder.md).
+* **Extension items** — an `Error` holds objects of types of their own, at most one of each type: `error.With(item)`, `Without<T>()`, `TryGet<T>(out var item)` and `Has<T>()`, and `Set()`, `TryAdd()`, `Remove<T>()` and `Update<T>()` of an `ErrorBuilder`. The error details, the metadata and the internal metadata are such items, and an application defines its own with `IErrorExtension<TSelf>` (never in a response) or `IPublicErrorExtension<TSelf>`. See [Extension items](guides/errors.md#extension-items).
 * **Error metadata** — machine-readable, response-level values (RFC 9457 *extension members*): `error.WithMetadata("limit", 100)`, `WithoutMetadata()` (one key or all), `GetMetadata()` and `TryGetMetadata<T>()`. A value of any type is stored as it is; a response carries a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and lists and dictionaries of them, and leaves out a value of another type. Keys are compared ignoring case: a key in another case (e.g., `retryAfter` next to `RetryAfter`) replaces the value, with the spelling of the call. No key is rejected, so that adding a value never throws while a failure is handled; a package that writes a response leaves out a value whose key the response cannot have. `TryGetMetadata<T>()` returns a value of the type that is asked for as it is, and reads a number as any numeric type that holds it (a stored `int` is read as a `long`). See [MetadataExtensions](Reference/MetadataExtensions/MetadataExtensions.md) and [Metadata](problem-details.md#metadata).
 * **Internal metadata** — values for the code and the logs of the application that never reach a response: `error.WithInternalMetadata("upstreamStatus", 502)` and `TryGetInternalMetadata<T>()`. See [InternalMetadataExtensions](Reference/InternalMetadataExtensions/InternalMetadataExtensions.md).
 * **`WithMetadata` with tuples** — `error.WithMetadata(("limit", 100), ("remaining", 0))` on `Error` and `ErrorBuilder` adds several values in one call.
@@ -699,6 +720,8 @@ The current (2.x-based) version of `Maple.Result.Extensions.HttpClient` calls an
 | --- | --- |
 | `error.AddDetail(…);` | `error = error.WithErrorDetail(…);` |
 | `Error.X(…).AddDetail(…).AddDetail(…)` | `Error.X(…).WithErrorDetail(…).WithErrorDetail(…)` or `ErrorBuilder.X(…).AddErrorDetail(…).AddErrorDetail(…).Build()` |
+| `error.ErrorDetails` | `error.GetErrorDetails()` |
+| `error with { ErrorDetails = d }` | `error.ToBuilder().WithoutErrorDetails()`, `AddErrorDetail(…)` for each detail, and `Build()` |
 | `error with { Title = t }` | `error.ToBuilder().WithTitle(t).Build()` |
 | `error with { Detail = d }` | `error.ToBuilder().WithDetail(d).Build()` |
 | `error with { Category = c }` | `error.ToBuilder().WithCategory(c).Build()` |
