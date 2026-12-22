@@ -357,6 +357,31 @@ public class InternalMetadataUnitTests
     }
 
     [Theory]
+    [InlineData(60)]
+    [InlineData(0)]
+    [InlineData(-300)]
+    [InlineData(330)]
+    [InlineData(-210)]
+    [InlineData(840)]
+    [InlineData(-720)]
+    public void Write_DateTimeOffsetWithAnOffset_IsReadBackWithItsOffset(int offsetMinutes)
+    {
+        // Arrange
+        var offset = TimeSpan.FromMinutes(offsetMinutes);
+        var moment = new DateTimeOffset(2026, 12, 18, 9, 30, 15, 250, offset);
+        var sut = Sut.Empty.With("moment", moment);
+
+        // Act
+        var result = Sut.TryRead(sut.Write(), out var read);
+
+        // Assert
+        result.ShouldBeTrue();
+        var readMoment = read!.Values["moment"].ShouldBeOfType<DateTimeOffset>();
+        readMoment.ShouldBe(moment);
+        readMoment.Offset.ShouldBe(offset);
+    }
+
+    [Theory]
     [InlineData("$type")]
     [InlineData("$members")]
     public void Write_DictionaryWithAKeyOfTheFormat_WritesItSoThatItIsReadBackAsADictionary(string key)
@@ -587,6 +612,22 @@ public class InternalMetadataUnitTests
         var read = sut!.Values["value"];
         read.ShouldBe(value);
         read?.GetType().ShouldBe(value?.GetType());
+    }
+
+    [Fact]
+    public void TryRead_DateTimeOffsetWrittenWithZ_ReadsItAsUtc()
+    {
+        // Arrange
+        var text = "{\"moment\":" + MetadataValueTestData.Typed("System.DateTimeOffset", "2026-12-18T09:30:15Z") + "}";
+
+        // Act
+        var result = Sut.TryRead(text, out var sut);
+
+        // Assert
+        result.ShouldBeTrue();
+        var moment = sut!.Values["moment"].ShouldBeOfType<DateTimeOffset>();
+        moment.ShouldBe(new DateTimeOffset(2026, 12, 18, 9, 30, 15, TimeSpan.Zero));
+        moment.Offset.ShouldBe(TimeSpan.Zero);
     }
 
     [Fact]

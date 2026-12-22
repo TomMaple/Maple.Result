@@ -213,6 +213,29 @@ public class MetadataValueUnitTests
         value.Offset.ShouldBe(TimeSpan.FromHours(1));
     }
 
+    [Theory]
+    [InlineData(0, "2026-12-18T09:30:15+00:00")]
+    [InlineData(-300, "2026-12-18T09:30:15-05:00")]
+    [InlineData(330, "2026-12-18T09:30:15+05:30")]
+    [InlineData(-210, "2026-12-18T09:30:15-03:30")]
+    [InlineData(840, "2026-12-18T09:30:15+14:00")]
+    [InlineData(-720, "2026-12-18T09:30:15-12:00")]
+    public void ImplicitOperator_DateTimeOffsetWithAnOffset_HoldsTheOffsetAndReadsItBack(int offsetMinutes, string expectedText)
+    {
+        // Arrange
+        var offset = TimeSpan.FromMinutes(offsetMinutes);
+        var moment = new DateTimeOffset(2026, 12, 18, 9, 30, 15, offset);
+
+        // Act
+        Sut sut = moment;
+
+        // Assert
+        sut.ShouldBe((Sut)expectedText);
+        sut.TryGet<DateTimeOffset>(out var value).ShouldBeTrue();
+        value.ShouldBe(moment);
+        value.Offset.ShouldBe(offset);
+    }
+
     [Fact]
     public void ImplicitOperator_UtcDateTime_HoldsTheIsoTextWithZ()
     {
@@ -622,6 +645,7 @@ public class MetadataValueUnitTests
         // Assert
         result.ShouldBeTrue();
         value.ShouldBe(new DateTimeOffset(2026, 12, 18, 9, 30, 15, TimeSpan.Zero));
+        value.Offset.ShouldBe(TimeSpan.Zero);
     }
 
     [Fact]
