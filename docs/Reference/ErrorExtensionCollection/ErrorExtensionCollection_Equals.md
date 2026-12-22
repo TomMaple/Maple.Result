@@ -41,7 +41,7 @@ The value of an item is written for the comparison (once, see [ErrorExtensionEnt
 
 
 ## Equals(Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L149" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L152" target="_blank">ErrorExtensionCollection.cs</a>
 
 Determines whether the specified object is an [ErrorExtensionCollection](ErrorExtensionCollection.md) that is equal to the current one.
 
