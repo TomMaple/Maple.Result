@@ -41,7 +41,10 @@ var error = Error.Validation(
     .WithErrorDetail("/firstName", "At least 3 characters are required.", "errors.signup.validation.firstName.minLength", ("minLength", 3));
 ```
 
-`Error` is immutable: the `With…()` methods return a copy. To assemble an error step by step, use an [ErrorBuilder](#errorbuilder).
+`Error` is immutable: the `With…()` methods return a copy.
+
+> [!NOTE]
+> Each `With…()` or `Without…()` call on an `Error` copies the error with what it holds so far (e.g., all its error details). That is fine for a value or two, as above. To assemble an error step by step, or to add values in a loop, use an [ErrorBuilder](#errorbuilder): it changes the values in place and builds the error once.
 
 ## Error categories
 The error categories are based on the HTTP status codes—that’s why those have been included in the table. Mapping to HTTP responses is not part of this library, though, and can be done differently.
@@ -74,10 +77,19 @@ See more: [ErrorCategory](../Reference/ErrorCategory.md)
 | `Detail` | `string` | The human-readable explanation specific to this occurrence of the problem. | No | Special character `/` is not allowed in the email address. |
 | `DetailTemplated` | `TemplatedMessage` | A structure to generate a localized detail message. | No | `{ "templateId": "errors.signup.email.specialcharacters", "params": { "invalidCharacter": "/" }}` |
 | `InstanceUri` | `ErrorUri?` | A *URI* that identifies the specific occurrence of the problem. | No | `https://api.example.com/errors/8783927589734857/details` |
-| `ErrorDetails` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details. | No | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
-| `Metadata` | `IReadOnlyDictionary<string, object?>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*). | No | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
 
 See more: [Error](../Reference/Error/Error.md)
+
+### Extension items
+The error details and the metadata are not properties: they are *extension items* of the error ([Extensions](../Reference/Error/Error_Extensions.md)), and each is read with a method. An error holds any number of such items, each of a type of its own, and a package or an application can add its own types.
+
+| Method | Returns | Description | Example |
+| ------ | ------- | ----------- | ------- |
+| `GetErrorDetails()` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details; empty if the error has none. | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
+| `GetMetadata()` | `IReadOnlyDictionary<string, object?>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*); empty if the error has none. | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
+| `GetInternalMetadata()` | `IReadOnlyDictionary<string, object?>` | Values that stay inside the service: no response carries them. Empty if the error has none. | `{ "upstreamStatus": 502 }` |
+
+See more: [Error details](#error-details-validation-errors), [Metadata](#metadata)
 
 ## Type URI
 It is the URI that identifies the type of the problem. Every error of this library has one: each factory method takes it. RFC 9457 (section 3.1.1) does not require the `type` member, and reads a missing one as `about:blank`. It can be:
@@ -196,14 +208,14 @@ where the parameters are:
 | `detailTemplateId` | `string` | A message template ID. | no | `errors.signup.validation.firstName.minLength` |
 | `detailParameters` | `(string, object?)[]` | The parameters for the message template; names must be unique and must not differ only in case (e.g., `Min` and `min`), and values require `detailTemplateId`. | no | `("minLength", 5)` |
 
-To add a single detail to an existing error, use `error.WithErrorDetail(…)`, which returns a copy. To remove all details, e.g., from an error read from another service before it is passed on, use `error.WithoutErrorDetails()`, which returns a copy too, or `WithoutErrorDetails()` of an `ErrorBuilder`.
+To add a single detail to an existing error, use `error.WithErrorDetail(…)`, which returns a copy; to add several, e.g., one for each invalid property, use `AddErrorDetail(…)` of an [ErrorBuilder](#errorbuilder), which does not copy the error for each one. To remove all details, e.g., from an error read from another service before it is passed on, use `error.WithoutErrorDetails()`, which returns a copy too, or `WithoutErrorDetails()` of an `ErrorBuilder`.
 
 The `propertyPointer` is a JSON Pointer. For a name taken from the input (a dictionary key, a form field), build it with `ErrorDetail.Pointer("items", 0, name)`: it escapes `~` and `/` in the names, so the pointer is always valid. A path collected while walking the input is passed as it is (a `List<object>` or a `List<string>`), or spread into a collection expression (`ErrorDetail.Pointer(["items", .. indexes])`); the analyzer reports a collection passed as one segment ([MR0007](../Analyzers/MR0007.md)).
 
 See more: [ErrorDetail](../Reference/ErrorDetail/ErrorDetail.md)
 
 ## Metadata
-`Metadata` holds machine-readable, response-level values—the *extension members* of [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457#section-3.2)—that a client can read instead of parsing the `Detail` text. The library does not define any well-known keys.
+The metadata of an error holds machine-readable, response-level values—the *extension members* of [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457#section-3.2)—that a client can read instead of parsing the `Detail` text. The library does not define any well-known keys.
 
 ```csharp
 var error = Error.LimitExceeded(
@@ -211,21 +223,36 @@ var error = Error.LimitExceeded(
         "Cannot generate the report.",
         "The monthly limit of 100 reports has been reached.")
     .WithMetadata("limit", 100)
-    .WithMetadata("resetAt", "2026-12-01T00:00:00Z");
+    .WithMetadata("resetAt", new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero));
 
-// Reads the value only if it is an int (no conversion).
+// Reads the number as the type that is asked for, if it holds it.
 if (error.TryGetMetadata<int>("limit", out var limit))
 {
     // ...
 }
 ```
 
-* `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Several entries can be added in one call: `WithMetadata(("limit", 100), ("remaining", 0))`.
-* Keys must not match the standard members `type`, `title`, `status`, `detail`, `instance`, `errors` and `detailTemplated` (case-insensitive); `WithMetadata()` throws an `ArgumentException` for them. Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., `retryAfter` next to `RetryAfter`) replaces the entry, with the spelling of the call, and lookups (`TryGetMetadata<T>()`, `Metadata["retryafter"]`) find a key in any case. Each entry becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).
+* `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Each call copies the error and its metadata, so add several values in one call, `WithMetadata(("limit", 100), ("remaining", 0))`, or with an [ErrorBuilder](#errorbuilder).
+* A value of **any type** is stored as it is, and `TryGetMetadata<T>()` returns it as its own type (e.g., an object of a type of the application). A response carries the values of these types: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and a list or a dictionary with text keys of them (e.g., `new[] { 1, 2 }`). A value of another type (e.g., an enum or a `Uri`) stays in the service and is left out of the response: to send it, add its name, its number or its text. See the [problem details format](../problem-details.md#metadata).
+* **No key is rejected** (only `null` throws), so that adding a value never throws while a failure is handled. A package that writes a response leaves out a value whose key the response cannot have: the name of a member of the format (`type`, `title`, `status`, `detail`, `instance`, `errors` or `detailTemplated`, in any case), or a key that is empty or starts or ends with white space. Each other value becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).
+* Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., `retryAfter` next to `RetryAfter`) replaces the value, with the spelling of the call, and lookups (`TryGetMetadata<T>()`, `GetMetadata()["retryafter"]`) find a key in any case.
 * Keys should start with a letter, use letters, digits and `_`, and be at least 3 characters long (RFC 9457 recommendation, not enforced).
-* Values can be `null`. `TryGetMetadata<T>()` is strict: it returns `true` only when the stored value is a `T` (a stored `int` is not read as `long`), and never for a `null` value.
+* `TryGetMetadata<T>()` returns a value of the type that is asked for as it is. Otherwise it reads a number as any numeric type that holds it (a stored `int` is read as a `long`, but `300` not as a `byte`), and a text also as the type whose format it has (e.g., a `DateTimeOffset` or a `Guid`). It is the same for an error that was read from a response, where a number is a `long` and a date is its text. A number is not read as a text.
+* Between .NET services (e.g., an error in a queue message, written by a serializer package), the values keep their types: an `int` comes back as an `int` and a `DateOnly` as a `DateOnly`. A list comes back as a read-only list, and a dictionary as a read-only dictionary.
+* Two errors are equal when their metadata values are equal by `Equals()`; lists and dictionaries are compared by their content. The same number of another type is another value: `100` is not equal to `100L`.
 
-See more: [Metadata](../Reference/Error/Error_Metadata.md)
+A value that must stay inside the service (e.g., the status code of an upstream call, for the logs) goes to the **internal metadata**, which no response carries:
+
+```csharp
+error = error.WithInternalMetadata("upstreamStatus", 502);
+
+if (error.TryGetInternalMetadata<int>("upstreamStatus", out var upstreamStatus))
+{
+    // ...
+}
+```
+
+See more: [MetadataExtensions](../Reference/MetadataExtensions/MetadataExtensions.md), [InternalMetadataExtensions](../Reference/InternalMetadataExtensions/InternalMetadataExtensions.md), [Metadata](../problem-details.md#metadata)
 
 ## ErrorBuilder
 `Error` is immutable. Use an `ErrorBuilder` to assemble an error step by step, and `Build()` to get it:
@@ -247,6 +274,7 @@ var publicError = error.ToBuilder()
 ```
 
 * Create a builder with `new ErrorBuilder(category, typeUri, title)`, a static method per category (e.g., `ErrorBuilder.Validation(…)`), or `error.ToBuilder()`.
+* The builder changes its values in place: adding many values (e.g., an error detail for each invalid property) costs one copy, at `Build()`, while each `With…()` call on an `Error` copies the error.
 * Every argument is validated when it is passed, so `Build()` never throws. `Build()` takes a snapshot; the builder stays usable.
 * The builder is not thread-safe.
 

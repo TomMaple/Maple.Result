@@ -37,8 +37,8 @@ public sealed partial record Result
     ///     </para>
     ///     <para>
     ///         The library does not copy the exception message or stack trace into the error, because the error is meant to be sent to
-    ///         clients; the <paramref name="mapException" /> function decides what the error contains (e.g., the exception type in
-    ///         <see cref="Error.Metadata" />).
+    ///         clients; the <paramref name="mapException" /> function decides what the error contains (e.g., the exception type in an
+    ///         extension item, <see cref="Error.Extensions" />).
     ///     </para>
     ///     <para>
     ///         For an action that returns a task, use <see cref="TryAsync(Func{Task}, Func{Exception, Error}, bool?)" />.

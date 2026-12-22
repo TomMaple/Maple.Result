@@ -19,7 +19,7 @@ namespace Maple.Results.Helpers;
 ///     that no other code holds, so the content never changes and an instance can be shared.
 /// </summary>
 /// <remarks>
-///     Used for <see cref="TemplatedMessage.Parameters" /> and <see cref="Error.Metadata" />. The copy is exposed internally as <see cref="Items" />,
+///     Used for <see cref="TemplatedMessage.Parameters" /> and <see cref="ErrorExtensionCollection.RawMembers" />. The copy is exposed internally as <see cref="Items" />,
 ///     so that equality, hashing and the text output can enumerate it without allocating.
 /// </remarks>
 internal sealed class ImmutableStringDictionary : ReadOnlyDictionary<string, object?>
@@ -27,8 +27,8 @@ internal sealed class ImmutableStringDictionary : ReadOnlyDictionary<string, obj
     #region consts
 
     /// <summary>
-    ///     The comparer of the keys: every dictionary wrapped by this class, and every dictionary that is later wrapped (the pending metadata of
-    ///     an <see cref="ErrorBuilder" />, the parameters of a <see cref="TemplatedMessage" /> being validated), is created with it.
+    ///     The comparer of the keys: every dictionary wrapped by this class, and every dictionary that is later wrapped (the pending raw members
+    ///     of an <see cref="ErrorBuilder" />, the parameters of a <see cref="TemplatedMessage" /> being validated), is created with it.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -37,8 +37,8 @@ internal sealed class ImmutableStringDictionary : ReadOnlyDictionary<string, obj
     ///         stored spelling of a key is the one that is enumerated and serialized.
     ///     </para>
     ///     <para>
-    ///         The parameters of a message can be the metadata of an error, shared without a copy, so both use the same comparer. Equality
-    ///         stays strict about the spelling (<see cref="DictionaryHelper.Equal" />).
+    ///         Every dictionary of the library uses the same comparer. Equality stays strict about the spelling
+    ///         (<see cref="DictionaryHelper.Equal" />).
     ///     </para>
     /// </remarks>
     internal static readonly StringComparer KeyComparer = StringComparer.OrdinalIgnoreCase;

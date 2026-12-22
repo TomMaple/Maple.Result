@@ -20,7 +20,7 @@ A new instance of the [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) class with
 
 It replaces the `with` expression of earlier versions (e.g., `error with { Title = "…" }`), which no longer compiles because the properties of [Error](Error.md) are get-only.
 
-The builder shares the [ErrorDetails](Error_ErrorDetails.md) and [Metadata](Error_Metadata.md) collections of the current error until the first change to each of them, so `error.ToBuilder().Build()` does not copy them.
+The builder shares the [Extensions](Error_Extensions.md) of the current error until the first change to them, so `error.ToBuilder().Build()` does not copy them.
 
 ## Examples
 ```csharp
@@ -36,5 +36,5 @@ var localizedError = error.ToBuilder()
 
 ## See Also
 * [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md)
-* [WithErrorDetail](Error_WithErrorDetail.md)
-* [WithMetadata](Error_WithMetadata.md)
+* [With&lt;T&gt;(T)](Error_With.md)
+* [Without&lt;T&gt;()](Error_Without.md)

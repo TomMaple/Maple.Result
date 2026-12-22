@@ -53,7 +53,7 @@ It relates to `422` HTTP status code (Unprocessable Content), but can also be us
 The template identifier and the parameters are validated by the [TemplatedMessage](../TemplatedMessage/TemplatedMessage.md) constructor (see [TemplatedMessage constructors](../TemplatedMessage/TemplatedMessage_constructors.md)), so an invalid one throws before the factory is called.
 
 > [!NOTE]
-> To add individual error details, use [WithErrorDetail](Error_WithErrorDetail.md), which returns a copy, or build the error with an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) when adding several.
+> To add extension items, use [With&lt;T&gt;(T)](Error_With.md), which returns a copy, or build the error with an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) when adding several.
 
 ## Examples
 ```csharp

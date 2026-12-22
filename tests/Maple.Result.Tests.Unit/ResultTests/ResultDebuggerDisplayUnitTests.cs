@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 using System.Diagnostics;
 using System.Reflection;
 
@@ -89,10 +90,10 @@ public class ResultDebuggerDisplayUnitTests
     public void DebuggerDisplay_ResultTFailure_ReturnsTheShortErrorDisplay()
     {
         // Arrange
-        const string Expected = "Error: Validation \"Invalid request\" (2 details)";
+        const string Expected = "Error: Validation \"Invalid request\" (2 extensions)";
         var error = Error.Validation(ErrorUri.None, "Invalid request")
-            .WithErrorDetail("/name", "The name is required.")
-            .WithErrorDetail("/email", "The email is required.");
+            .With(new LegacyMarker(100, 0))
+            .With(new AuditNote("Note."));
 
         var sut = Result<int>.FromError(error);
 

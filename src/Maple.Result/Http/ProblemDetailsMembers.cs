@@ -21,9 +21,11 @@ namespace Maple.Results.Http;
 ///     </para>
 ///     <para>
 ///         The top-level members (<see cref="Type" />, <see cref="Title" />, <see cref="Status" />, <see cref="Detail" />,
-///         <see cref="Instance" />, <see cref="Errors" /> and <see cref="DetailTemplated" />) are reserved: they cannot be used
-///         (case-insensitively) as <see cref="Error.Metadata" /> keys, because each metadata entry becomes a top-level extension member.
-///         The names inside an <see cref="Errors" /> item or a <see cref="DetailTemplated" /> object are not reserved.
+///         <see cref="Instance" />, <see cref="Errors" /> and <see cref="DetailTemplated" />) are written from the properties and the
+///         error details of the error. An extension item can still have a member with one of these names (e.g., a value of the
+///         <see cref="Metadata" /> under the key <c>type</c>), as no key is rejected while an error is built: the package that writes the
+///         response leaves that member out, whatever its case. The names inside an <see cref="Errors" /> item or a
+///         <see cref="DetailTemplated" /> object are free.
 ///     </para>
 /// </remarks>
 public static class ProblemDetailsMembers
@@ -54,7 +56,7 @@ public static class ProblemDetailsMembers
     public const string Instance = "instance";
 
     /// <summary>
-    ///     The <c>errors</c> extension member: an array with one object per <see cref="Error.ErrorDetails" /> item.
+    ///     The <c>errors</c> extension member: an array with one object per <see cref="ErrorDetail" />.
     /// </summary>
     /// <remarks>
     ///     Each item has the <see cref="ErrorPointer" />, <see cref="ErrorDetail" /> and <see cref="ErrorDetailTemplated" /> members.

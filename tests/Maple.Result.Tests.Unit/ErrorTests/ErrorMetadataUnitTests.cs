@@ -26,8 +26,8 @@ public class ErrorMetadataUnitTests
         var sut = CreateError();
 
         // Assert
-        sut.Metadata.ShouldNotBeNull();
-        sut.Metadata.ShouldBeEmpty();
+        sut.GetMetadata().ShouldNotBeNull();
+        sut.GetMetadata().ShouldBeEmpty();
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public class ErrorMetadataUnitTests
         source["added"] = true;
 
         // Assert
-        sut.Metadata.Count.ShouldBe(1);
-        sut.Metadata["limit"].ShouldBe(100);
+        sut.GetMetadata().Count.ShouldBe(1);
+        sut.GetMetadata()["limit"].ShouldBe(100);
     }
 
     // Lookups ignore the case, as keys that differ only in case are one entry (ErrorMetadataKeyCaseUnitTests, #349).
@@ -54,7 +54,7 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata("limit", 100);
 
         // Act
-        var result = sut.Metadata.ContainsKey("Limit");
+        var result = sut.GetMetadata().ContainsKey("Limit");
 
         // Assert
         result.ShouldBeTrue();
@@ -70,8 +70,8 @@ public class ErrorMetadataUnitTests
         var copy = original.ToBuilder().WithTitle("Changed title").Build();
 
         // Assert
-        copy.Metadata.ShouldBeSameAs(original.Metadata);
-        copy.Metadata["limit"].ShouldBe(100);
+        copy.GetMetadata().ShouldBeSameAs(original.GetMetadata());
+        copy.GetMetadata()["limit"].ShouldBe(100);
     }
 
     [Fact]
@@ -81,16 +81,18 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata("limit", 100);
 
         // Act & Assert
-        sut.Metadata.ShouldNotBeAssignableTo<Dictionary<string, object?>>();
-        var dictionary = sut.Metadata.ShouldBeAssignableTo<IDictionary<string, object?>>();
+        sut.GetMetadata().ShouldNotBeAssignableTo<Dictionary<string, object?>>();
+        var dictionary = sut.GetMetadata().ShouldBeAssignableTo<IDictionary<string, object?>>();
         dictionary.ShouldNotBeNull();
         dictionary.IsReadOnly.ShouldBeTrue();
         Should.Throw<NotSupportedException>(() => dictionary["limit"] = 200);
-        sut.Metadata["limit"].ShouldBe(100);
+        sut.GetMetadata()["limit"].ShouldBe(100);
     }
 
+    // An extension item is written by the converter packages (Maple.Result.Serialization.SystemTextJson and NewtonsoftJson). A serializer
+    // without them sees an item only through its interface (no values) or its properties (the values as they are stored).
     [Fact]
-    public void Metadata_SerializedWithMicrosoftSerializer_WritesAllEntries()
+    public void Metadata_SerializedWithMicrosoftSerializerWithoutAConverter_WritesNoValues()
     {
         // Arrange
         var sut = CreateError().WithMetadata("zeta", 1).WithMetadata("alpha", 2);
@@ -99,13 +101,11 @@ public class ErrorMetadataUnitTests
         var result = SerializationHelper.SerializeWithMicrosoft(sut);
 
         // Assert
-        result.ShouldContain("\"Metadata\":{");
-        result.ShouldContain("\"zeta\":1");
-        result.ShouldContain("\"alpha\":2");
+        result.ShouldEndWith("\"Extensions\":[{}]}");
     }
 
     [Fact]
-    public void Metadata_SerializedWithNewtonsoftSerializer_WritesAllEntries()
+    public void Metadata_SerializedWithNewtonsoftSerializerWithoutAConverter_WritesTheValuesProperty()
     {
         // Arrange
         var sut = CreateError().WithMetadata("zeta", 1).WithMetadata("alpha", 2);
@@ -114,9 +114,7 @@ public class ErrorMetadataUnitTests
         var result = SerializationHelper.SerializeWithNewtonsoft(sut);
 
         // Assert
-        result.ShouldContain("\"Metadata\":{");
-        result.ShouldContain("\"zeta\":1");
-        result.ShouldContain("\"alpha\":2");
+        result.ShouldEndWith("\"Extensions\":[{\"Values\":{\"zeta\":1,\"alpha\":2}}]}");
     }
 
     #endregion
@@ -134,9 +132,9 @@ public class ErrorMetadataUnitTests
 
         // Assert
         sut.ShouldNotBeSameAs(original);
-        sut.Metadata.Count.ShouldBe(1);
-        sut.Metadata["limit"].ShouldBe(100);
-        original.Metadata.ShouldBeEmpty();
+        sut.GetMetadata().Count.ShouldBe(1);
+        sut.GetMetadata()["limit"].ShouldBe(100);
+        original.GetMetadata().ShouldBeEmpty();
     }
 
     [Fact]
@@ -149,9 +147,9 @@ public class ErrorMetadataUnitTests
         var sut = original.WithMetadata("limit", 200);
 
         // Assert
-        sut.Metadata.Count.ShouldBe(1);
-        sut.Metadata["limit"].ShouldBe(200);
-        original.Metadata["limit"].ShouldBe(100);
+        sut.GetMetadata().Count.ShouldBe(1);
+        sut.GetMetadata()["limit"].ShouldBe(200);
+        original.GetMetadata()["limit"].ShouldBe(100);
     }
 
     [Fact]
@@ -161,9 +159,9 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata("traceId", null);
 
         // Assert
-        sut.Metadata.Count.ShouldBe(1);
-        sut.Metadata.ShouldContainKey("traceId");
-        sut.Metadata["traceId"].ShouldBeNull();
+        sut.GetMetadata().Count.ShouldBe(1);
+        sut.GetMetadata().ShouldContainKey("traceId");
+        sut.GetMetadata()["traceId"].ShouldBeNull();
     }
 
     [Fact]
@@ -176,12 +174,12 @@ public class ErrorMetadataUnitTests
         var sut = original.WithMetadata(new Dictionary<string, object?> { ["remaining"] = 0, ["resetAt"] = "tomorrow" });
 
         // Assert
-        sut.Metadata.Count.ShouldBe(3);
-        sut.Metadata["limit"].ShouldBe(100);
-        sut.Metadata["remaining"].ShouldBe(0);
-        sut.Metadata["resetAt"].ShouldBe("tomorrow");
-        original.Metadata.Count.ShouldBe(2);
-        original.Metadata["remaining"].ShouldBe(5);
+        sut.GetMetadata().Count.ShouldBe(3);
+        sut.GetMetadata()["limit"].ShouldBe(100);
+        sut.GetMetadata()["remaining"].ShouldBe(0);
+        sut.GetMetadata()["resetAt"].ShouldBe("tomorrow");
+        original.GetMetadata().Count.ShouldBe(2);
+        original.GetMetadata()["remaining"].ShouldBe(5);
     }
 
     [Fact]
@@ -194,11 +192,11 @@ public class ErrorMetadataUnitTests
         var sut = original.WithMetadata(("limit", 200), ("remaining", 0));
 
         // Assert
-        sut.Metadata.Count.ShouldBe(2);
-        sut.Metadata["limit"].ShouldBe(200);
-        sut.Metadata["remaining"].ShouldBe(0);
-        original.Metadata.Count.ShouldBe(1);
-        original.Metadata["limit"].ShouldBe(100);
+        sut.GetMetadata().Count.ShouldBe(2);
+        sut.GetMetadata()["limit"].ShouldBe(200);
+        sut.GetMetadata()["remaining"].ShouldBe(0);
+        original.GetMetadata().Count.ShouldBe(1);
+        original.GetMetadata()["limit"].ShouldBe(100);
     }
 
     [Fact]
@@ -210,6 +208,7 @@ public class ErrorMetadataUnitTests
         // Act & Assert
         Should.Throw<ArgumentNullException>(() => sut.WithMetadata(null!));
     }
+
     [Fact]
     public void WithMetadata_SequenceWithNullValue_AddsEntryWithNullValue()
     {
@@ -217,20 +216,22 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata([new KeyValuePair<string, object?>("limit", null)]);
 
         // Assert
-        sut.Metadata.ShouldContainKey("limit");
-        sut.Metadata["limit"].ShouldBeNull();
+        sut.GetMetadata().ShouldContainKey("limit");
+        sut.GetMetadata()["limit"].ShouldBeNull();
     }
 
+    // No key is rejected: adding a value never throws while a failure is handled, and a package that writes a response leaves out a member
+    // that the response cannot have (#393).
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
-    public void WithMetadata_EmptyOrWhitespaceKey_ThrowsArgumentException(string key)
+    public void WithMetadata_EmptyOrWhitespaceKey_AddsEntry(string key)
     {
-        // Arrange
-        var sut = CreateError();
+        // Act
+        var sut = CreateError().WithMetadata(key, 1);
 
-        // Act & Assert
-        Should.Throw<ArgumentException>(() => sut.WithMetadata(key, 1));
+        // Assert
+        sut.GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>(key, 1));
     }
 
     [Fact]
@@ -254,15 +255,13 @@ public class ErrorMetadataUnitTests
     [InlineData("Title")]
     [InlineData("STATUS")]
     [InlineData("DetailTemplated")]
-    public void WithMetadata_ReservedKey_ThrowsArgumentException(string key)
+    public void WithMetadata_NameOfAStandardMember_AddsEntry(string key)
     {
-        // Arrange
-        var sut = CreateError();
+        // Act
+        var sut = CreateError().WithMetadata(key, 1);
 
-        // Act & Assert
-        var exception = Should.Throw<ArgumentException>(() => sut.WithMetadata(key, 1));
-        exception.ShouldNotBeOfType<ArgumentNullException>();
-        exception.ParamName.ShouldBe("key");
+        // Assert
+        sut.GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>(key, 1));
     }
 
     [Theory]
@@ -277,18 +276,19 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata(key, 1);
 
         // Assert
-        sut.Metadata[key].ShouldBe(1);
+        sut.GetMetadata()[key].ShouldBe(1);
     }
 
     [Fact]
-    public void WithMetadata_SequenceWithReservedKey_ThrowsArgumentException()
+    public void WithMetadata_SequenceWithNameOfAStandardMember_AddsEntries()
     {
-        // Arrange
-        var sut = CreateError();
+        // Act
+        var sut = CreateError()
+            .WithMetadata([new KeyValuePair<string, object?>("limit", 1), new KeyValuePair<string, object?>("Type", 2)]);
 
-        // Act & Assert
-        Should.Throw<ArgumentException>(()
-            => sut.WithMetadata([new KeyValuePair<string, object?>("limit", 1), new KeyValuePair<string, object?>("Type", 1)]));
+        // Assert
+        sut.GetMetadata().Count.ShouldBe(2);
+        sut.GetMetadata()["Type"].ShouldBe(2);
     }
 
     [Fact]
@@ -302,14 +302,13 @@ public class ErrorMetadataUnitTests
     }
 
     [Fact]
-    public void WithMetadata_SequenceWithWhitespaceKey_ThrowsArgumentException()
+    public void WithMetadata_SequenceWithWhitespaceKey_AddsEntry()
     {
-        // Arrange
-        var sut = CreateError();
+        // Act
+        var sut = CreateError().WithMetadata([new KeyValuePair<string, object?>(" ", 1)]);
 
-        // Act & Assert
-        Should.Throw<ArgumentException>(()
-            => sut.WithMetadata([new KeyValuePair<string, object?>(" ", 1)]));
+        // Assert
+        sut.GetMetadata().ShouldHaveSingleItem().Key.ShouldBe(" ");
     }
 
     #endregion
@@ -326,9 +325,9 @@ public class ErrorMetadataUnitTests
         var sut = original.WithoutMetadata("limit");
 
         // Assert
-        sut.Metadata.Count.ShouldBe(1);
-        sut.Metadata.ContainsKey("limit").ShouldBeFalse();
-        original.Metadata.Count.ShouldBe(2);
+        sut.GetMetadata().Count.ShouldBe(1);
+        sut.GetMetadata().ContainsKey("limit").ShouldBeFalse();
+        original.GetMetadata().Count.ShouldBe(2);
     }
 
     [Fact]
@@ -342,7 +341,7 @@ public class ErrorMetadataUnitTests
 
         // Assert
         sut.ShouldBe(original);
-        sut.Metadata.Count.ShouldBe(1);
+        sut.GetMetadata().Count.ShouldBe(1);
     }
 
     [Fact]
@@ -366,7 +365,7 @@ public class ErrorMetadataUnitTests
     [InlineData(" ")]
     [InlineData(" limit ")]
     [InlineData("type")]
-    public void WithoutMetadata_KeyThatCannotBeStored_ReturnsEqualCopy(string key)
+    public void WithoutMetadata_KeyThatIsNotStored_ReturnsEqualCopy(string key)
     {
         // Arrange
         var original = CreateError().WithMetadata("limit", 100);
@@ -376,7 +375,7 @@ public class ErrorMetadataUnitTests
 
         // Assert
         sut.ShouldBe(original);
-        sut.Metadata.Count.ShouldBe(1);
+        sut.GetMetadata().Count.ShouldBe(1);
     }
 
     [Fact]
@@ -389,9 +388,9 @@ public class ErrorMetadataUnitTests
         var sut = original.WithoutMetadata();
 
         // Assert
-        sut.Metadata.ShouldBeEmpty();
+        sut.GetMetadata().ShouldBeEmpty();
         sut.Title.ShouldBe(original.Title);
-        original.Metadata.Count.ShouldBe(2);
+        original.GetMetadata().Count.ShouldBe(2);
     }
 
     [Fact]
@@ -405,7 +404,7 @@ public class ErrorMetadataUnitTests
 
         // Assert
         sut.ShouldBe(original);
-        sut.Metadata.ShouldBeEmpty();
+        sut.GetMetadata().ShouldBeEmpty();
     }
 
     #endregion
@@ -441,7 +440,7 @@ public class ErrorMetadataUnitTests
     }
 
     [Fact]
-    public void TryGetMetadata_BaseTypeOrInterface_ReturnsValue()
+    public void TryGetMetadata_BaseTypeOrInterfaceOfTheValue_ReturnsTheValue()
     {
         // Arrange
         var sut = CreateError().WithMetadata("policy", "monthly");
@@ -458,7 +457,145 @@ public class ErrorMetadataUnitTests
     }
 
     [Fact]
-    public void TryGetMetadata_IntegerReadAsLong_ReturnsFalse()
+    public void TryGetMetadata_ValueOfATypeThatIsNotBuiltIn_ReturnsTheSameInstance()
+    {
+        // Arrange
+        var version = new Version(1, 2);
+        var sut = CreateError().WithMetadata("version", version);
+
+        // Act
+        var found = sut.TryGetMetadata<Version>("version", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBeSameAs(version);
+        sut.GetMetadata()["version"].ShouldBeSameAs(version);
+    }
+
+    [Fact]
+    public void TryGetMetadata_ValueOfATypeThatIsNotBuiltInReadAsAnotherType_ReturnsFalse()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("version", new Version(1, 2));
+
+        // Act
+        var found = sut.TryGetMetadata<string>("version", out var value);
+
+        // Assert
+        found.ShouldBeFalse();
+        value.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryGetMetadata_EnumValue_ReturnsItAsTheEnumOnly()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("level", TestLevel.High);
+
+        // Act
+        var enumFound = sut.TryGetMetadata<TestLevel>("level", out var level);
+        var numberFound = sut.TryGetMetadata<int>("level", out _);
+
+        // Assert
+        enumFound.ShouldBeTrue();
+        level.ShouldBe(TestLevel.High);
+        numberFound.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void TryGetMetadata_TextReadAsAGuidOrADate_ReturnsValue()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("id", "6f9619ff-8b86-d011-b42d-00c04fc964ff").WithMetadata("when", "2026-12-18");
+
+        // Act
+        var guidFound = sut.TryGetMetadata<Guid>("id", out var id);
+        var dateFound = sut.TryGetMetadata<DateOnly>("when", out var when);
+
+        // Assert
+        guidFound.ShouldBeTrue();
+        id.ShouldBe(Guid.Parse("6f9619ff-8b86-d011-b42d-00c04fc964ff"));
+        dateFound.ShouldBeTrue();
+        when.ShouldBe(new DateOnly(2026, 12, 18));
+    }
+
+    [Fact]
+    public void TryGetMetadata_DateReadAsText_ReturnsItsText()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("when", new DateOnly(2026, 12, 18));
+
+        // Act
+        var found = sut.TryGetMetadata<string>("when", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBe("2026-12-18");
+    }
+
+    [Fact]
+    public void TryGetMetadata_ArrayOfNumbersReadAsAList_ReturnsPlainValues()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("ids", new[] { 1, 2 });
+
+        // Act
+        var found = sut.TryGetMetadata<IReadOnlyList<object?>>("ids", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBe([1L, 2L]);
+    }
+
+    [Fact]
+    public void TryGetMetadata_ListOfObjectsReadAsAList_ReturnsTheSameInstance()
+    {
+        // Arrange
+        var list = new List<object?> { 1, "a" };
+        var sut = CreateError().WithMetadata("values", list);
+
+        // Act
+        var found = sut.TryGetMetadata<IReadOnlyList<object?>>("values", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBeSameAs(list);
+    }
+
+    [Fact]
+    public void TryGetMetadata_DictionaryOfNumbersReadAsADictionary_ReturnsPlainValues()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("counts", new Dictionary<string, int> { ["a"] = 1 });
+
+        // Act
+        var found = sut.TryGetMetadata<IReadOnlyDictionary<string, object?>>("counts", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>("a", 1L));
+    }
+
+    [Fact]
+    public void TryGetMetadata_NumberReadAsAList_ReturnsFalse()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("limit", 100);
+
+        // Act
+        var listFound = sut.TryGetMetadata<IReadOnlyList<object?>>("limit", out var list);
+        var dictionaryFound = sut.TryGetMetadata<IReadOnlyDictionary<string, object?>>("limit", out var dictionary);
+
+        // Assert
+        listFound.ShouldBeFalse();
+        list.ShouldBeNull();
+        dictionaryFound.ShouldBeFalse();
+        dictionary.ShouldBeNull();
+    }
+
+    // A number is read as any numeric type that holds it, as it is the same number after the error was written and read (#393).
+    [Fact]
+    public void TryGetMetadata_IntegerReadAsLong_ReturnsValue()
     {
         // Arrange
         var sut = CreateError().WithMetadata("limit", 100);
@@ -467,21 +604,36 @@ public class ErrorMetadataUnitTests
         var found = sut.TryGetMetadata<long>("limit", out var value);
 
         // Assert
-        found.ShouldBeFalse();
-        value.ShouldBe(0L);
+        found.ShouldBeTrue();
+        value.ShouldBe(100L);
     }
 
     [Fact]
-    public void TryGetMetadata_LongReadAsInteger_ReturnsFalse()
+    public void TryGetMetadata_LongReadAsInteger_ReturnsValue()
     {
         // Arrange
         var sut = CreateError().WithMetadata("limit", 100L);
 
         // Act
-        var found = sut.TryGetMetadata<int>("limit", out _);
+        var found = sut.TryGetMetadata<int>("limit", out var value);
+
+        // Assert
+        found.ShouldBeTrue();
+        value.ShouldBe(100);
+    }
+
+    [Fact]
+    public void TryGetMetadata_LongOutOfTheRangeOfInteger_ReturnsFalse()
+    {
+        // Arrange
+        var sut = CreateError().WithMetadata("limit", long.MaxValue);
+
+        // Act
+        var found = sut.TryGetMetadata<int>("limit", out var value);
 
         // Assert
         found.ShouldBeFalse();
+        value.ShouldBe(0);
     }
 
     [Fact]
@@ -498,17 +650,19 @@ public class ErrorMetadataUnitTests
         value.ShouldBe(0);
     }
 
+    // A number or a text is not read as an enum: an enum is read only when the value is one.
     [Fact]
-    public void TryGetMetadata_EnumReadAsInteger_ReturnsFalse()
+    public void TryGetMetadata_NumberOfAnEnumReadAsInteger_ReturnsValue()
     {
         // Arrange
-        var sut = CreateError().WithMetadata("level", TestLevel.High);
+        var sut = CreateError().WithMetadata("level", (int)TestLevel.High);
 
         // Act
-        var found = sut.TryGetMetadata<int>("level", out _);
+        var found = sut.TryGetMetadata<int>("level", out var value);
 
         // Assert
-        found.ShouldBeFalse();
+        found.ShouldBeTrue();
+        ((TestLevel)value).ShouldBe(TestLevel.High);
     }
 
     [Fact]
@@ -525,17 +679,17 @@ public class ErrorMetadataUnitTests
     }
 
     [Fact]
-    public void TryGetMetadata_EnumReadAsEnum_ReturnsValue()
+    public void TryGetMetadata_NameReadAsEnum_ReturnsFalse()
     {
         // Arrange
-        var sut = CreateError().WithMetadata("level", TestLevel.High);
+        var sut = CreateError().WithMetadata("level", nameof(TestLevel.High));
 
         // Act
         var found = sut.TryGetMetadata<TestLevel>("level", out var value);
 
         // Assert
-        found.ShouldBeTrue();
-        value.ShouldBe(TestLevel.High);
+        found.ShouldBeFalse();
+        value.ShouldBe(default);
     }
 
     [Fact]
@@ -589,10 +743,10 @@ public class ErrorMetadataUnitTests
     }
 
     [Fact]
-    public void TryGetMetadata_ObjectOfOtherType_ReturnsFalse()
+    public void TryGetMetadata_ListReadAsInteger_ReturnsFalse()
     {
         // Arrange
-        var sut = CreateError().WithMetadata("limit", new object());
+        var sut = CreateError().WithMetadata("limit", new[] { 100 });
 
         // Act
         var found = sut.TryGetMetadata<int>("limit", out _);
@@ -617,63 +771,42 @@ public class ErrorMetadataUnitTests
 
     #region padded keys
 
-    // See issue #203.
+    // See issue #203: a key is not trimmed. Since #393 a padded key is stored as it is, and the package that writes a response leaves it out.
 
     [Theory]
     [InlineData(" type")]
     [InlineData("type ")]
     [InlineData("\tlimit")]
     [InlineData(" limit ")]
-    public void WithMetadata_PaddedKey_ThrowsArgumentExceptionAndKeepsError(string key)
+    public void WithMetadata_PaddedKey_AddsEntryWithTheKeyAsItIs(string key)
     {
-        // Arrange
-        var sut = CreateError();
-
         // Act
-        var exception = Record.Exception(() => sut.WithMetadata(key, 1));
+        var sut = CreateError().WithMetadata(key, 1);
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
-        var argumentException = exception as ArgumentException;
-        argumentException.ShouldNotBeNull();
-        argumentException.ParamName.ShouldBe("key");
-        sut.Metadata.ShouldBeEmpty();
+        sut.GetMetadata().ShouldHaveSingleItem().Key.ShouldBe(key);
+        sut.GetMetadata().ContainsKey(key.Trim()).ShouldBeFalse();
     }
 
     [Fact]
-    public void WithMetadata_SequenceWithPaddedKey_ThrowsArgumentException()
+    public void WithMetadata_SequenceWithPaddedKey_AddsEntries()
     {
-        // Arrange
-        var sut = CreateError();
-
         // Act
-        var exception = Record.Exception(()
-            => sut.WithMetadata([new KeyValuePair<string, object?>("limit", 1), new KeyValuePair<string, object?>("type ", 1)]));
+        var sut = CreateError()
+            .WithMetadata([new KeyValuePair<string, object?>("limit", 1), new KeyValuePair<string, object?>("type ", 1)]);
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
-        var argumentException = exception as ArgumentException;
-        argumentException.ShouldNotBeNull();
-        argumentException.ParamName.ShouldBe("metadata");
+        sut.GetMetadata().Keys.ShouldBe(["limit", "type "]);
     }
 
     [Fact]
-    public void WithMetadata_TuplesWithPaddedKey_ThrowsArgumentException()
+    public void WithMetadata_TuplesWithPaddedKey_AddsEntries()
     {
-        // Arrange
-        var sut = CreateError();
-
         // Act
-        var exception = Record.Exception(() => sut.WithMetadata(("limit", 1), (" type", 1)));
+        var sut = CreateError().WithMetadata(("limit", 1), (" type", 1));
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
-        var argumentException = exception as ArgumentException;
-        argumentException.ShouldNotBeNull();
-        argumentException.ParamName.ShouldBe("metadata");
+        sut.GetMetadata().Keys.ShouldBe(["limit", " type"]);
     }
 
     [Fact]
@@ -683,7 +816,7 @@ public class ErrorMetadataUnitTests
         var sut = CreateError().WithMetadata("retry after", 30);
 
         // Assert
-        sut.Metadata["retry after"].ShouldBe(30);
+        sut.GetMetadata()["retry after"].ShouldBe(30);
     }
 
     #endregion

@@ -39,6 +39,29 @@ public class NamespaceUnitTests
         result.ShouldBe("Maple.Results");
     }
 
+    // The folders ErrorExtensions and ErrorExtensions/Items only group files: their types are in the namespace of Error.
+    [Theory]
+    [InlineData(typeof(IErrorExtension))]
+    [InlineData(typeof(IErrorExtension<>))]
+    [InlineData(typeof(IPublicErrorExtension))]
+    [InlineData(typeof(IPublicErrorExtension<>))]
+    [InlineData(typeof(ErrorExtensionCollection))]
+    [InlineData(typeof(ErrorExtensionEntry))]
+    [InlineData(typeof(ErrorDetails))]
+    [InlineData(typeof(ErrorDetailsExtensions))]
+    [InlineData(typeof(Metadata))]
+    [InlineData(typeof(MetadataExtensions))]
+    [InlineData(typeof(InternalMetadata))]
+    [InlineData(typeof(InternalMetadataExtensions))]
+    public void Namespace_TypeOfAGroupingFolder_IsMapleResults(Type type)
+    {
+        // Act
+        var result = type.Namespace;
+
+        // Assert
+        result.ShouldBe("Maple.Results");
+    }
+
     // The HTTP definitions are opt-in: a separate namespace, so that using them is an explicit choice.
     [Theory]
     [InlineData(typeof(HttpErrorTitles))]

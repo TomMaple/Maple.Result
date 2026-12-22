@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.5/src/Maple.Result/ErrorDetail.cs#L71" target="_blank">ErrorDetail.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetail.cs#L69" target="_blank">ErrorDetail.cs</a>
 
 A templated version of a human-readable explanation of the specific problem detail.
 
@@ -19,7 +19,7 @@ A record that contains details of a templated version of the problem detail.
 This is an optional property that allows to generate a proper, localized human-readable explanation of the specific problem detail.
 
 > [!NOTE]
-> [ErrorDetail](ErrorDetail.md) is immutable, so this property is set by the [constructor](ErrorDetail_constructors.md). It is usually created through [Error.WithErrorDetail](../Error/Error_WithErrorDetail.md) or [ErrorBuilder.AddErrorDetail](../ErrorBuilder/ErrorBuilder_AddErrorDetail.md).
+> [ErrorDetail](ErrorDetail.md) is immutable, so this property is set by the [constructor](ErrorDetail_constructors.md).
 
 ## See Also
 * [Error](../Error/Error.md)

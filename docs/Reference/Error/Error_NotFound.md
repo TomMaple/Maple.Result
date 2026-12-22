@@ -53,7 +53,7 @@ It relates to `404` HTTP status code (Not Found), but can also be used in other 
 The template identifier and the parameters are validated by the [TemplatedMessage](../TemplatedMessage/TemplatedMessage.md) constructor (see [TemplatedMessage constructors](../TemplatedMessage/TemplatedMessage_constructors.md)), so an invalid one throws before the factory is called.
 
 > [!NOTE]
-> To add individual error details, use [WithErrorDetail](Error_WithErrorDetail.md), which returns a copy, or build the error with an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) when adding several.
+> To add extension items, use [With&lt;T&gt;(T)](Error_With.md), which returns a copy, or build the error with an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) when adding several.
 
 ## Examples
 ```csharp
@@ -63,12 +63,6 @@ var error = Error.NotFound(
                 "The account with the provided ID has not been found.",
                 ErrorUri.Locator("https://api.example.com/errors/8783927589734857/details"),
                 new TemplatedMessage("errors.account.notFound", ("accountId", "D12345"), ("action", "account:update")));
-
-error = error.WithErrorDetail(
-    null,
-    "The account has been deleted.",
-    "error:account:deleted",
-    ("deletedDate", "2025-03-08T18:33:58+00:00"));
 ```
 
 ## See Also

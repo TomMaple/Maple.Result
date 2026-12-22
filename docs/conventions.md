@@ -23,6 +23,11 @@ and wins over both; a shared rule is changed there, not here.
 1. The extension methods of the library are still classic ones, with a `this` parameter. The shared conventions ask for
    extension blocks everywhere, so these methods are still to be migrated.
 
+1. A folder of `src/Maple.Result` is a namespace (e.g., `Http` is `Maple.Results.Http`), except `ErrorExtensions` and its
+   `Items`, which only group files: their types are in `Maple.Results`, like `Error`, so that the calling code needs no
+   `using` directive. A grouping folder is not named like a type: the tests mirror the folders and their namespaces
+   follow them, so a folder `Metadata` would hide the `Metadata` type in the tests.
+
 ## Not used, and why
 Tools that were considered for this repository and left out, besides those of the shared conventions.
 

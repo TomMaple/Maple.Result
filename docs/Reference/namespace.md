@@ -15,12 +15,24 @@ Provides records and interfaces with the types to use as a returned value of an 
 | Name | Description |
 | ---- | ----------- |
 | [ErrorBuilder](ErrorBuilder/ErrorBuilder.md) | A mutable builder of an immutable [Error](Error/Error.md), for assembling an error step by step. |
+| [ErrorDetails](ErrorDetails/ErrorDetails.md) | The error details of an [Error](Error/Error.md): the occurrences of the error, e.g., one for each property that failed a validation. |
+| [ErrorDetailsExtensions](ErrorDetailsExtensions/ErrorDetailsExtensions.md) | Extension methods of [Error](Error/Error.md) and [ErrorBuilder](ErrorBuilder/ErrorBuilder.md) that read and change the error details of an error. |
+| [ErrorExtensionCollection](ErrorExtensionCollection/ErrorExtensionCollection.md) | The extension items of an [Error](Error/Error.md): at most one item of a type, in the order in which they were added. |
+| [ErrorExtensionEntry](ErrorExtensionEntry/ErrorExtensionEntry.md) | An entry of an [ErrorExtensionCollection](ErrorExtensionCollection/ErrorExtensionCollection.md): an extension item with the name of its type and its written value. |
+| [InternalMetadata](InternalMetadata/InternalMetadata.md) | The internal metadata of an [Error](Error/Error.md): values under keys of the application, for its own code and its logs, that never reach a response. |
+| [InternalMetadataExtensions](InternalMetadataExtensions/InternalMetadataExtensions.md) | Extension methods of [Error](Error/Error.md) and [ErrorBuilder](ErrorBuilder/ErrorBuilder.md) that read and change the internal metadata of an error. |
+| [Metadata](Metadata/Metadata.md) | The metadata of an [Error](Error/Error.md): values under keys of the application that are part of the response that tells a client about the error. |
+| [MetadataExtensions](MetadataExtensions/MetadataExtensions.md) | Extension methods of [Error](Error/Error.md) and [ErrorBuilder](ErrorBuilder/ErrorBuilder.md) that read and change the metadata of an error. |
 | [ResultConfiguration](ResultConfiguration/ResultConfiguration.md) | Global settings of the library, e.g., the default context of the asynchronous extension methods. |
 
 ## Interfaces
 | Name | Description |
 | ---- | ----------- |
+| [IErrorExtension](IErrorExtension/IErrorExtension.md) | An extension item of an [Error](Error/Error.md): data of a type of its own that the error carries. |
+| [IErrorExtension&lt;TSelf&gt;](IErrorExtensionT/IErrorExtensionT.md) | An extension item of the type `TSelf`, which can be read back from its written value. |
 | [IOperationResult](IOperationResult/IOperationResult.md) | Represents the result of an operation (with or without a value) that can either be successful or failed. |
+| [IPublicErrorExtension](IPublicErrorExtension/IPublicErrorExtension.md) | An extension item that the output of a service may carry: it gives a suggested name and a value. |
+| [IPublicErrorExtension&lt;TSelf&gt;](IPublicErrorExtensionT/IPublicErrorExtensionT.md) | An extension item of the type `TSelf` that the output of a service may carry, which can be read back from its value. |
 
 ## Enums
 | Name | Description |

@@ -8,6 +8,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
+using System;
 using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
@@ -242,7 +244,107 @@ public class ErrorEqualityUnitTests
         // Act & Assert
         first.Equals(second).ShouldBeFalse();
         (first == second).ShouldBeFalse();
-        first.GetHashCode().ShouldNotBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithEqualMetadataValuesOfATypeThatIsNotWritten_AreEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("version", new Version(1, 2));
+        var second = CreateError().WithMetadata("version", new Version(1, 2));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithDifferentMetadataValuesOfATypeThatIsNotWritten_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("version", new Version(1, 2));
+        var second = CreateError().WithMetadata("version", new Version(1, 3));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithDifferentInternalMetadataValuesOfATypeThatIsNotWritten_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithInternalMetadata("version", new Version(1, 2));
+        var second = CreateError().WithInternalMetadata("version", new Version(1, 3));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+    }
+
+    // Equal values may be written differently (1.0 and 1.00), so the hash code of an error does not cover the text of its metadata.
+    [Fact]
+    public void Equals_ErrorsWithEqualMetadataValuesThatAreWrittenDifferently_AreEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("price", 1.0m);
+        var second = CreateError().WithMetadata("price", 1.00m);
+
+        // Act & Assert
+        first.Equals(second).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithTheSameMetadataNumberOfAnotherType_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("limit", 100);
+        var second = CreateError().WithMetadata("limit", 100L);
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+    }
+
+    // An error that was read in another process holds the text of the item, which is compared with the text of the values.
+    [Fact]
+    public void Equals_ErrorWithMetadataAndErrorWithTheTextOfTheItem_AreEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("limit", 100).WithMetadata("when", new DateOnly(2026, 12, 18));
+        var typeName = ErrorExtensionCollection.GetTypeName<Metadata>();
+        var text = """{"limit":{"$type":"System.Int32","$text":"100"},"when":{"$type":"System.DateOnly","$text":"2026-12-18"}}""";
+        var second = CreateError().ToBuilder().SetUnresolved(typeName, text).Build();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeTrue();
+        second.Equals(first).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorWithMetadataAndErrorWithAnotherTextOfTheItem_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("limit", 100);
+        var typeName = ErrorExtensionCollection.GetTypeName<Metadata>();
+        var second = CreateError().ToBuilder().SetUnresolved(typeName, """{"limit":{"$type":"System.Int32","$text":"200"}}""").Build();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+        second.Equals(first).ShouldBeFalse();
+    }
+
+    // The text has the type of a number, so the same number of another type is another value here too.
+    [Fact]
+    public void Equals_ErrorWithMetadataAndErrorWithTheTextOfTheSameNumberOfAnotherType_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().WithMetadata("limit", 100);
+        var typeName = ErrorExtensionCollection.GetTypeName<Metadata>();
+        var second = CreateError().ToBuilder().SetUnresolved(typeName, """{"limit":{"$type":"System.Int64","$text":"100"}}""").Build();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+        second.Equals(first).ShouldBeFalse();
     }
 
     [Fact]
@@ -323,9 +425,9 @@ public class ErrorEqualityUnitTests
             .Build();
 
         // Assert
-        original.ErrorDetails.Count.ShouldBe(1);
+        original.GetErrorDetails().Count.ShouldBe(1);
         original.Title.ShouldBe("Test title");
-        copy.ErrorDetails.Count.ShouldBe(2);
+        copy.GetErrorDetails().Count.ShouldBe(2);
         copy.Title.ShouldBe("Changed title");
     }
 
@@ -340,23 +442,95 @@ public class ErrorEqualityUnitTests
         var changed = original.WithErrorDetail("#/added", "Added to the original only");
 
         // Assert
-        changed.ErrorDetails.Count.ShouldBe(2);
-        original.ErrorDetails.Count.ShouldBe(1);
-        copy.ErrorDetails.Count.ShouldBe(1);
+        changed.GetErrorDetails().Count.ShouldBe(2);
+        original.GetErrorDetails().Count.ShouldBe(1);
+        copy.GetErrorDetails().Count.ShouldBe(1);
     }
 
     [Fact]
     public void With_EmptyWithExpression_ReturnsEqualCopy()
     {
         // Arrange
-        var original = CreateError().WithErrorDetail("#/original", "Original detail");
+        var original = CreateError().With(new LegacyMarker(100, 0));
 
         // Act
         var copy = original with { };
 
         // Assert
-        copy.ErrorDetails.Count.ShouldBe(1);
+        copy.Extensions.ShouldBeSameAs(original.Extensions);
         (copy == original).ShouldBeTrue();
+    }
+
+    #endregion
+
+    #region extension items
+
+    [Fact]
+    public void Equals_SameExtensionItems_AreEqual()
+    {
+        // Arrange
+        var first = CreateError()
+            .With(new LegacyMarker(100, 0))
+            .With(new AuditNote("Note."));
+
+        var second = CreateError()
+            .With(new AuditNote("Note."))
+            .With(new LegacyMarker(100, 0));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeTrue();
+        (first == second).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ExtensionItemWithAnotherValue_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().With(new LegacyMarker(100, 0));
+        var second = CreateError().With(new LegacyMarker(100, 1));
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+        (first != second).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Equals_OneWithAnExtensionItem_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().With(new LegacyMarker(100, 0));
+        var second = CreateError();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_ExtensionItemAndUnresolvedEntryWithItsWrittenValue_AreEqual()
+    {
+        // Arrange
+        var typed = CreateError().With(new AuditNote("Note."));
+        var read = CreateError()
+            .ToBuilder()
+            .SetUnresolved(ErrorExtensionCollection.GetTypeName<AuditNote>(), """{"Text":"Note."}""")
+            .Build();
+
+        // Act & Assert
+        typed.Equals(read).ShouldBeTrue();
+        read.Equals(typed).ShouldBeTrue();
+        typed.GetHashCode().ShouldBe(read.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_AnotherRawMember_AreNotEqual()
+    {
+        // Arrange
+        var first = CreateError().ToBuilder().SetRawMember("traceId", "abc").Build();
+        var second = CreateError().ToBuilder().SetRawMember("traceId", "def").Build();
+
+        // Act & Assert
+        first.Equals(second).ShouldBeFalse();
     }
 
     #endregion

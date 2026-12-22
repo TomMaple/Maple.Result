@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 using System.Diagnostics;
 using System.Reflection;
 using Sut = Maple.Results.Error;
@@ -28,7 +29,7 @@ public class ErrorDebuggerDisplayUnitTests
     }
 
     [Fact]
-    public void DebuggerDisplay_NoErrorDetails_ReturnsCategoryAndTitle()
+    public void DebuggerDisplay_NoExtensions_ReturnsCategoryAndTitle()
     {
         // Arrange
         const string Expected = "NotFound \"Missing\"";
@@ -42,12 +43,11 @@ public class ErrorDebuggerDisplayUnitTests
     }
 
     [Fact]
-    public void DebuggerDisplay_OneErrorDetail_ReturnsCategoryTitleAndOneDetail()
+    public void DebuggerDisplay_OneExtension_ReturnsCategoryTitleAndOneExtension()
     {
         // Arrange
-        const string Expected = "Validation \"Invalid request\" (1 detail)";
-        var sut = Sut.Validation(ErrorUri.None, "Invalid request")
-            .WithErrorDetail("/name", "The name is required.");
+        const string Expected = "Validation \"Invalid request\" (1 extension)";
+        var sut = Sut.Validation(ErrorUri.None, "Invalid request").With(new LegacyMarker(100, 0));
 
         // Act
         var result = sut.DebuggerDisplay;
@@ -57,14 +57,15 @@ public class ErrorDebuggerDisplayUnitTests
     }
 
     [Fact]
-    public void DebuggerDisplay_SeveralErrorDetails_ReturnsCategoryTitleAndDetailCount()
+    public void DebuggerDisplay_SeveralExtensions_ReturnsCategoryTitleAndExtensionCount()
     {
         // Arrange
-        const string Expected = "Validation \"Invalid request\" (3 details)";
-        var sut = Sut.Validation(ErrorUri.None, "Invalid request")
-            .WithErrorDetail("/name", "The name is required.")
-            .WithErrorDetail("/email", "The email is required.")
-            .WithErrorDetail("/age", "The age must be at least 18.");
+        const string Expected = "Validation \"Invalid request\" (3 extensions)";
+        var sut = Sut.Validation(ErrorUri.None, "Invalid request").ToBuilder()
+            .Set(new LegacyMarker(100, 0))
+            .Set(new AuditNote("Note."))
+            .SetUnresolved("MyApp.Unknown", "payload")
+            .Build();
 
         // Act
         var result = sut.DebuggerDisplay;
@@ -74,12 +75,13 @@ public class ErrorDebuggerDisplayUnitTests
     }
 
     [Fact]
-    public void DebuggerDisplay_DetailAndMetadata_AreNotIncluded()
+    public void DebuggerDisplay_DetailAndRawMembers_AreNotIncluded()
     {
         // Arrange
         const string Expected = "Conflict \"Already exists\"";
-        var sut = Sut.Conflict(ErrorUri.None, "Already exists", "The user already exists.")
-            .WithMetadata("userId", 42);
+        var sut = Sut.Conflict(ErrorUri.None, "Already exists", "The user already exists.").ToBuilder()
+            .SetRawMember("userId", 42)
+            .Build();
 
         // Act
         var result = sut.DebuggerDisplay;

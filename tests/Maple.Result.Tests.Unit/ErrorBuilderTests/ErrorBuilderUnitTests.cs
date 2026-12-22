@@ -34,8 +34,7 @@ public class ErrorBuilderUnitTests
         result.Detail.ShouldBeNull();
         result.DetailTemplated.ShouldBeNull();
         result.InstanceUri.ShouldBeNull();
-        result.ErrorDetails.ShouldBeEmpty();
-        result.Metadata.ShouldBeEmpty();
+        result.Extensions.ShouldBeEmpty();
     }
 
     [Fact]
@@ -397,8 +396,8 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.ErrorDetails[0].DetailTemplated.ShouldNotBeNull();
-        result.ErrorDetails[0].DetailTemplated!.Parameters.ShouldBeNull();
+        result.GetErrorDetails()[0].DetailTemplated.ShouldNotBeNull();
+        result.GetErrorDetails()[0].DetailTemplated!.Parameters.ShouldBeNull();
     }
 
     [Fact]
@@ -414,10 +413,10 @@ public class ErrorBuilderUnitTests
         var result = sut.Build();
 
         // Assert
-        result.ErrorDetails.Count.ShouldBe(3);
-        result.ErrorDetails[0].PropertyPointer.ShouldBe("#/name");
-        result.ErrorDetails[1].PropertyPointer.ShouldBe("#/email");
-        result.ErrorDetails[2].PropertyPointer.ShouldBe("#/age");
+        result.GetErrorDetails().Count.ShouldBe(3);
+        result.GetErrorDetails()[0].PropertyPointer.ShouldBe("#/name");
+        result.GetErrorDetails()[1].PropertyPointer.ShouldBe("#/email");
+        result.GetErrorDetails()[2].PropertyPointer.ShouldBe("#/age");
     }
 
     [Fact]
@@ -430,7 +429,7 @@ public class ErrorBuilderUnitTests
         var result = Sut.Validation(ErrorUri.None, "Test title").AddErrorDetail(detail).Build();
 
         // Assert
-        var errorDetail = result.ErrorDetails.ShouldHaveSingleItem();
+        var errorDetail = result.GetErrorDetails().ShouldHaveSingleItem();
         errorDetail.ShouldBeSameAs(detail);
     }
 
@@ -443,7 +442,7 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        var detail = result.ErrorDetails.ShouldHaveSingleItem();
+        var detail = result.GetErrorDetails().ShouldHaveSingleItem();
         detail.PropertyPointer.ShouldBe("#/name");
         detail.Detail.ShouldBe("Too short.");
         detail.DetailTemplated.ShouldNotBeNull();
@@ -468,7 +467,7 @@ public class ErrorBuilderUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detailParameters");
-        sut.Build().ErrorDetails.ShouldBeEmpty();
+        sut.Build().GetErrorDetails().ShouldBeEmpty();
     }
 
     [Fact]
@@ -480,7 +479,7 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        var errorDetail = result.ErrorDetails.ShouldHaveSingleItem();
+        var errorDetail = result.GetErrorDetails().ShouldHaveSingleItem();
         errorDetail.DetailTemplated.ShouldBeNull();
     }
 
@@ -532,7 +531,7 @@ public class ErrorBuilderUnitTests
         var argumentNullException = exception as ArgumentNullException;
         argumentNullException.ShouldNotBeNull();
         argumentNullException.ParamName.ShouldBe("detail");
-        sut.Build().ErrorDetails.ShouldBeEmpty();
+        sut.Build().GetErrorDetails().ShouldBeEmpty();
     }
 
     [Fact]
@@ -550,7 +549,7 @@ public class ErrorBuilderUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("propertyPointer");
-        sut.Build().ErrorDetails.ShouldBeEmpty();
+        sut.Build().GetErrorDetails().ShouldBeEmpty();
     }
 
     #endregion
@@ -571,7 +570,7 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.ErrorDetails.ShouldBeEmpty();
+        result.GetErrorDetails().ShouldBeEmpty();
     }
 
     [Fact]
@@ -585,7 +584,7 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        var errorDetail = result.ErrorDetails.ShouldHaveSingleItem();
+        var errorDetail = result.GetErrorDetails().ShouldHaveSingleItem();
         errorDetail.PropertyPointer.ShouldBe("#/second");
     }
 
@@ -601,8 +600,8 @@ public class ErrorBuilderUnitTests
         var result = sut.WithoutErrorDetails().Build();
 
         // Assert
-        result.ErrorDetails.ShouldBeEmpty();
-        built.ErrorDetails.Count.ShouldBe(1);
+        result.GetErrorDetails().ShouldBeEmpty();
+        built.GetErrorDetails().Count.ShouldBe(1);
     }
 
     [Fact]
@@ -618,8 +617,8 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.ErrorDetails.ShouldBeEmpty();
-        error.ErrorDetails.Count.ShouldBe(1);
+        result.GetErrorDetails().ShouldBeEmpty();
+        error.GetErrorDetails().Count.ShouldBe(1);
     }
 
     #endregion
@@ -638,10 +637,10 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.Metadata.Count.ShouldBe(3);
-        result.Metadata["limit"].ShouldBe(100);
-        result.Metadata["remaining"].ShouldBe(0);
-        result.Metadata["traceId"].ShouldBeNull();
+        result.GetMetadata().Count.ShouldBe(3);
+        result.GetMetadata()["limit"].ShouldBe(100);
+        result.GetMetadata()["remaining"].ShouldBe(0);
+        result.GetMetadata()["traceId"].ShouldBeNull();
     }
 
     [Fact]
@@ -654,27 +653,28 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.Metadata.Count.ShouldBe(2);
-        result.Metadata["limit"].ShouldBe(200);
-        result.Metadata["policy"].ShouldBe("monthly");
+        result.GetMetadata().Count.ShouldBe(2);
+        result.GetMetadata()["limit"].ShouldBe(200);
+        result.GetMetadata()["policy"].ShouldBe("monthly");
     }
 
+    // No key is rejected: adding a value never throws while a failure is handled, and a package that writes a response leaves out a member
+    // that the response cannot have (#393).
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("type")]
     [InlineData("Title")]
-    public void WithMetadata_InvalidKey_ThrowsArgumentException(string key)
+    public void WithMetadata_KeyThatAResponseCannotHave_AddsEntry(string key)
     {
         // Arrange
         var sut = Sut.LimitExceeded(ErrorUri.None, "Test title");
 
         // Act
-        var exception = Record.Exception(() => sut.WithMetadata(key, 1));
+        sut.WithMetadata(key, 1);
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
+        sut.Build().GetMetadata().ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, object?>(key, 1));
     }
 
     [Fact]
@@ -706,7 +706,7 @@ public class ErrorBuilderUnitTests
     }
 
     [Fact]
-    public void WithMetadata_SequenceWithInvalidKey_ThrowsAndAppliesNoEntry()
+    public void WithMetadata_SequenceWithNullKeyAfterOtherKeys_ThrowsAndAppliesNoEntry()
     {
         // Arrange
         var sut = Sut.LimitExceeded(ErrorUri.None, "Test title").WithMetadata("limit", 100);
@@ -715,15 +715,14 @@ public class ErrorBuilderUnitTests
         var exception = Record.Exception(() => sut.WithMetadata([
             new KeyValuePair<string, object?>("limit", 200),
             new KeyValuePair<string, object?>("policy", "monthly"),
-            new KeyValuePair<string, object?>("status", 429)
+            new KeyValuePair<string, object?>(null!, 429)
         ]));
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
+        exception.ShouldBeOfType<ArgumentNullException>();
         var result = sut.Build();
-        result.Metadata.Count.ShouldBe(1);
-        result.Metadata["limit"].ShouldBe(100);
+        result.GetMetadata().Count.ShouldBe(1);
+        result.GetMetadata()["limit"].ShouldBe(100);
     }
 
     [Fact]
@@ -736,10 +735,10 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.Metadata.Count.ShouldBe(3);
-        result.Metadata["limit"].ShouldBe(200);
-        result.Metadata["remaining"].ShouldBe(0);
-        result.Metadata["traceId"].ShouldBeNull();
+        result.GetMetadata().Count.ShouldBe(3);
+        result.GetMetadata()["limit"].ShouldBe(200);
+        result.GetMetadata()["remaining"].ShouldBe(0);
+        result.GetMetadata()["traceId"].ShouldBeNull();
     }
 
     [Fact]
@@ -751,25 +750,24 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        var entry = result.Metadata.ShouldHaveSingleItem();
+        var entry = result.GetMetadata().ShouldHaveSingleItem();
         entry.Value.ShouldBe(200);
     }
 
     [Fact]
-    public void WithMetadata_TuplesWithInvalidKey_ThrowsAndAppliesNoEntry()
+    public void WithMetadata_TuplesWithNullKeyAfterOtherKeys_ThrowsAndAppliesNoEntry()
     {
         // Arrange
         var sut = Sut.LimitExceeded(ErrorUri.None, "Test title").WithMetadata("limit", 100);
 
         // Act
-        var exception = Record.Exception(() => sut.WithMetadata(("limit", 200), ("policy", "monthly"), ("status", 429)));
+        var exception = Record.Exception(() => sut.WithMetadata(("limit", 200), ("policy", "monthly"), (null!, 429)));
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
+        exception.ShouldBeOfType<ArgumentNullException>();
         var result = sut.Build();
-        result.Metadata.Count.ShouldBe(1);
-        result.Metadata["limit"].ShouldBe(100);
+        result.GetMetadata().Count.ShouldBe(1);
+        result.GetMetadata()["limit"].ShouldBe(100);
     }
 
     [Fact]
@@ -796,7 +794,7 @@ public class ErrorBuilderUnitTests
         var result = sut.WithMetadata([]).Build();
 
         // Assert
-        var entry = result.Metadata.ShouldHaveSingleItem();
+        var entry = result.GetMetadata().ShouldHaveSingleItem();
         entry.Key.ShouldBe("limit");
     }
 
@@ -810,7 +808,7 @@ public class ErrorBuilderUnitTests
         var result = sut.WithMetadata().Build();
 
         // Assert
-        var entry = result.Metadata.ShouldHaveSingleItem();
+        var entry = result.GetMetadata().ShouldHaveSingleItem();
         entry.Key.ShouldBe("limit");
     }
 
@@ -826,8 +824,8 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.Metadata.Count.ShouldBe(1);
-        result.Metadata.ShouldContainKey("remaining");
+        result.GetMetadata().Count.ShouldBe(1);
+        result.GetMetadata().ShouldContainKey("remaining");
     }
 
     [Fact]
@@ -860,8 +858,8 @@ public class ErrorBuilderUnitTests
         var result = sut.WithoutMetadata(key).Build();
 
         // Assert
-        result.Metadata.Count.ShouldBe(1);
-        result.Metadata.ShouldContainKey("limit");
+        result.GetMetadata().Count.ShouldBe(1);
+        result.GetMetadata().ShouldContainKey("limit");
     }
 
     [Fact]
@@ -875,7 +873,7 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.Metadata.ShouldBeEmpty();
+        result.GetMetadata().ShouldBeEmpty();
     }
 
     [Fact]
@@ -889,8 +887,8 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.Metadata.Count.ShouldBe(1);
-        result.Metadata["policy"].ShouldBe("monthly");
+        result.GetMetadata().Count.ShouldBe(1);
+        result.GetMetadata()["policy"].ShouldBe("monthly");
     }
 
     #endregion
@@ -915,9 +913,9 @@ public class ErrorBuilderUnitTests
 
         // Assert
         built.Title.ShouldBe("Test title");
-        built.ErrorDetails.Count.ShouldBe(1);
-        built.Metadata.Count.ShouldBe(1);
-        built.Metadata["limit"].ShouldBe(100);
+        built.GetErrorDetails().Count.ShouldBe(1);
+        built.GetMetadata().Count.ShouldBe(1);
+        built.GetMetadata()["limit"].ShouldBe(100);
     }
 
     [Fact]
@@ -931,10 +929,10 @@ public class ErrorBuilderUnitTests
         var second = sut.AddErrorDetail("#/second", "Second detail").Build();
 
         // Assert
-        first.ErrorDetails.Count.ShouldBe(1);
-        second.ErrorDetails.Count.ShouldBe(2);
-        second.ErrorDetails[0].PropertyPointer.ShouldBe("#/first");
-        second.ErrorDetails[1].PropertyPointer.ShouldBe("#/second");
+        first.GetErrorDetails().Count.ShouldBe(1);
+        second.GetErrorDetails().Count.ShouldBe(2);
+        second.GetErrorDetails()[0].PropertyPointer.ShouldBe("#/first");
+        second.GetErrorDetails()[1].PropertyPointer.ShouldBe("#/second");
     }
 
     [Fact]
@@ -952,8 +950,8 @@ public class ErrorBuilderUnitTests
         // Assert
         second.ShouldBe(first);
         second.ShouldNotBeSameAs(first);
-        second.ErrorDetails.ShouldBeSameAs(first.ErrorDetails);
-        second.Metadata.ShouldBeSameAs(first.Metadata);
+        second.GetErrorDetails().ShouldBeSameAs(first.GetErrorDetails());
+        second.GetMetadata().ShouldBeSameAs(first.GetMetadata());
     }
 
     [Fact]
@@ -968,8 +966,8 @@ public class ErrorBuilderUnitTests
         var result = error.ToBuilder().WithDetail("Changed detail").Build();
 
         // Assert
-        result.ErrorDetails.ShouldBeSameAs(error.ErrorDetails);
-        result.Metadata.ShouldBeSameAs(error.Metadata);
+        result.GetErrorDetails().ShouldBeSameAs(error.GetErrorDetails());
+        result.GetMetadata().ShouldBeSameAs(error.GetMetadata());
     }
 
     [Fact]
@@ -987,10 +985,10 @@ public class ErrorBuilderUnitTests
             .Build();
 
         // Assert
-        result.ErrorDetails.Count.ShouldBe(2);
-        result.Metadata.ShouldBeEmpty();
-        error.ErrorDetails.Count.ShouldBe(1);
-        error.Metadata.Count.ShouldBe(1);
+        result.GetErrorDetails().Count.ShouldBe(2);
+        result.GetMetadata().ShouldBeEmpty();
+        error.GetErrorDetails().Count.ShouldBe(1);
+        error.GetMetadata().Count.ShouldBe(1);
     }
 
     [Fact]
@@ -1131,7 +1129,7 @@ public class ErrorBuilderUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detail");
-        sut.Build().ErrorDetails.ShouldBeEmpty();
+        sut.Build().GetErrorDetails().ShouldBeEmpty();
     }
 
     [Theory]
@@ -1154,7 +1152,7 @@ public class ErrorBuilderUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detailParameters");
-        sut.Build().ErrorDetails.ShouldBeEmpty();
+        sut.Build().GetErrorDetails().ShouldBeEmpty();
     }
 
     [Theory]
@@ -1175,60 +1173,51 @@ public class ErrorBuilderUnitTests
         var argumentException = exception as ArgumentException;
         argumentException.ShouldNotBeNull();
         argumentException.ParamName.ShouldBe("detailTemplateId");
-        sut.Build().ErrorDetails.ShouldBeEmpty();
+        sut.Build().GetErrorDetails().ShouldBeEmpty();
     }
 
+    // A key is not trimmed (#203); since #393 a padded key is stored as it is.
     [Theory]
     [InlineData(" type")]
     [InlineData("type ")]
     [InlineData("\tlimit")]
     [InlineData(" limit ")]
-    public void WithMetadata_PaddedKey_ThrowsArgumentExceptionAndKeepsMetadata(string key)
+    public void WithMetadata_PaddedKey_AddsEntryWithTheKeyAsItIs(string key)
     {
         // Arrange
         var sut = Sut.LimitExceeded(ErrorUri.None, "Test title").WithMetadata("limit", 100);
 
         // Act
-        var exception = Record.Exception(() => sut.WithMetadata(key, 1));
+        sut.WithMetadata(key, 1);
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
-        var argumentException = exception as ArgumentException;
-        argumentException.ShouldNotBeNull();
-        argumentException.ParamName.ShouldBe("key");
-        sut.Build().Metadata.Keys.ShouldBe(["limit"]);
+        sut.Build().GetMetadata().Keys.ShouldBe(["limit", key]);
     }
 
     [Fact]
-    public void WithMetadata_SequenceWithPaddedKey_ThrowsArgumentExceptionAndAddsNothing()
+    public void WithMetadata_SequenceWithPaddedKey_AddsEntries()
     {
         // Arrange
         var sut = Sut.LimitExceeded(ErrorUri.None, "Test title").WithMetadata("limit", 100);
 
         // Act
-        var exception = Record.Exception(()
-            => sut.WithMetadata([new KeyValuePair<string, object?>("remaining", 0), new KeyValuePair<string, object?>("type ", 1)]));
+        sut.WithMetadata([new KeyValuePair<string, object?>("remaining", 0), new KeyValuePair<string, object?>("type ", 1)]);
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
-        sut.Build().Metadata.Keys.ShouldBe(["limit"]);
+        sut.Build().GetMetadata().Keys.ShouldBe(["limit", "remaining", "type "]);
     }
 
     [Fact]
-    public void WithMetadata_TuplesWithPaddedKey_ThrowsArgumentExceptionAndAddsNothing()
+    public void WithMetadata_TuplesWithPaddedKey_AddsEntries()
     {
         // Arrange
         var sut = Sut.LimitExceeded(ErrorUri.None, "Test title").WithMetadata("limit", 100);
 
         // Act
-        var exception = Record.Exception(() => sut.WithMetadata(("remaining", 0), (" type", 1)));
+        sut.WithMetadata(("remaining", 0), (" type", 1));
 
         // Assert
-        exception.ShouldNotBeNull();
-        exception.ShouldBeOfType<ArgumentException>();
-        sut.Build().Metadata.Keys.ShouldBe(["limit"]);
+        sut.Build().GetMetadata().Keys.ShouldBe(["limit", "remaining", " type"]);
     }
 
     #endregion

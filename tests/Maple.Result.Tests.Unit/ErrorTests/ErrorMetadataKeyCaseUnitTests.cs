@@ -28,8 +28,8 @@ public class ErrorMetadataKeyCaseUnitTests
         var result = sut.WithMetadata("retryAfter", 60);
 
         // Assert
-        result.Metadata.Keys.ShouldBe(["retryAfter"]);
-        result.Metadata["retryAfter"].ShouldBe(60);
+        result.GetMetadata().Keys.ShouldBe(["retryAfter"]);
+        result.GetMetadata()["retryAfter"].ShouldBe(60);
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public class ErrorMetadataKeyCaseUnitTests
         _ = sut.WithMetadata("retryAfter", 60);
 
         // Assert
-        sut.Metadata.Keys.ShouldBe(["RetryAfter"]);
-        sut.Metadata["RetryAfter"].ShouldBe(30);
+        sut.GetMetadata().Keys.ShouldBe(["RetryAfter"]);
+        sut.GetMetadata()["RetryAfter"].ShouldBe(30);
     }
 
     [Fact]
@@ -56,8 +56,8 @@ public class ErrorMetadataKeyCaseUnitTests
         var result = sut.WithMetadata(("Limit", 100), ("limit", 200));
 
         // Assert
-        result.Metadata.Keys.ShouldBe(["limit"]);
-        result.Metadata["limit"].ShouldBe(200);
+        result.GetMetadata().Keys.ShouldBe(["limit"]);
+        result.GetMetadata()["limit"].ShouldBe(200);
     }
 
     [Fact]
@@ -71,8 +71,8 @@ public class ErrorMetadataKeyCaseUnitTests
         var result = sut.WithMetadata(metadata);
 
         // Assert
-        result.Metadata.Keys.ShouldBe(["retryAfter"]);
-        result.Metadata["retryAfter"].ShouldBe(60);
+        result.GetMetadata().Keys.ShouldBe(["retryAfter"]);
+        result.GetMetadata()["retryAfter"].ShouldBe(60);
     }
 
     [Fact]
@@ -85,8 +85,8 @@ public class ErrorMetadataKeyCaseUnitTests
         var result = sut.WithMetadata("RetryAfter", 60);
 
         // Assert
-        result.Metadata.Count.ShouldBe(1);
-        result.Metadata["RetryAfter"].ShouldBe(60);
+        result.GetMetadata().Count.ShouldBe(1);
+        result.GetMetadata()["RetryAfter"].ShouldBe(60);
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class ErrorMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.Metadata["RETRYAFTER"];
+        var result = sut.GetMetadata()["RETRYAFTER"];
 
         // Assert
         result.ShouldBe(30);
@@ -123,7 +123,7 @@ public class ErrorMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.Metadata.ContainsKey("retryafter");
+        var result = sut.GetMetadata().ContainsKey("retryafter");
 
         // Assert
         result.ShouldBeTrue();
@@ -136,7 +136,7 @@ public class ErrorMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.Metadata.TryGetValue("retryAfter", out var value);
+        var result = sut.GetMetadata().TryGetValue("retryAfter", out var value);
 
         // Assert
         result.ShouldBeTrue();
@@ -150,7 +150,7 @@ public class ErrorMetadataKeyCaseUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.Metadata.Keys.Contains("retryAfter");
+        var result = sut.GetMetadata().Keys.Contains("retryAfter");
 
         // Assert
         result.ShouldBeTrue();
@@ -166,7 +166,7 @@ public class ErrorMetadataKeyCaseUnitTests
         var result = sut.WithoutMetadata("retryAfter");
 
         // Assert
-        result.Metadata.ShouldBeEmpty();
+        result.GetMetadata().ShouldBeEmpty();
     }
 
     #region helper methods

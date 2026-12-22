@@ -46,7 +46,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
 
         // Assert
         stopwatch.Elapsed.ShouldBeLessThan(Maximum);
-        sut.Build().Metadata.Count.ShouldBe(HostileKeyCount);
+        sut.Build().GetMetadata().Count.ShouldBe(HostileKeyCount);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
 
         // Assert
         stopwatch.Elapsed.ShouldBeLessThan(Maximum);
-        sut.Build().Metadata.Count.ShouldBe(HostileKeyCount);
+        sut.Build().GetMetadata().Count.ShouldBe(HostileKeyCount);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
 
         // Assert
         stopwatch.Elapsed.ShouldBeLessThan(Maximum);
-        sut.Build().Metadata.Count.ShouldBe(HostileKeyCount);
+        sut.Build().GetMetadata().Count.ShouldBe(HostileKeyCount);
     }
 
     #endregion
@@ -92,7 +92,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithMetadata("KEY50", -1).Build().Metadata;
+        var result = sut.WithMetadata("KEY50", -1).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(ManyKeys);
@@ -107,7 +107,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithMetadata("key50", -1).Build().Metadata;
+        var result = sut.WithMetadata("key50", -1).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(ManyKeys);
@@ -121,7 +121,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
         var sut = CreateSut();
 
         // Act
-        var result = sut.WithoutMetadata("KEY50").Build().Metadata;
+        var result = sut.WithoutMetadata("KEY50").Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(ManyKeys - 1);
@@ -143,7 +143,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
         var sut = ErrorBuilder.NotFound(ErrorUri.None, "Missing");
 
         // Act
-        var result = sut.WithMetadata(metadata).Build().Metadata;
+        var result = sut.WithMetadata(metadata).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(ManyKeys);
@@ -161,7 +161,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
         var sut = ErrorBuilder.NotFound(ErrorUri.None, "Missing");
 
         // Act
-        var result = sut.WithMetadata(metadata).Build().Metadata;
+        var result = sut.WithMetadata(metadata).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(ManyKeys);
@@ -180,7 +180,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
         var sut = CreateSut().Build().ToBuilder();
 
         // Act
-        var result = sut.WithMetadata("KEY50", -1).Build().Metadata;
+        var result = sut.WithMetadata("KEY50", -1).Build().GetMetadata();
 
         // Assert
         result.Count.ShouldBe(ManyKeys);
@@ -193,7 +193,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
     {
         // Arrange
         var sut = CreateSut();
-        var result = sut.Build().Metadata;
+        var result = sut.Build().GetMetadata();
 
         // Act
         _ = sut.WithMetadata("KEY50", -1);
@@ -211,7 +211,7 @@ public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
         var sut = CreateSut().Build();
 
         // Act
-        var result = sut.WithMetadata("KEY50", -1).Metadata;
+        var result = sut.WithMetadata("KEY50", -1).GetMetadata();
 
         // Assert
         result.Count.ShouldBe(ManyKeys);
