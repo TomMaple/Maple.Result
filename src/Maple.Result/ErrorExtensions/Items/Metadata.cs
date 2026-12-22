@@ -155,7 +155,9 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     <para>
     ///         An enum is written as the <paramref name="options" /> say, e.g., as a text with a
     ///         <see cref="System.Text.Json.Serialization.JsonStringEnumConverter" />. It is its number when there are no options, or when
-    ///         they have no information for its type (e.g., under Native AOT).
+    ///         they have no information for its type (e.g., under Native AOT). Options without a
+    ///         <see cref="JsonSerializerOptions.TypeInfoResolver" /> get the default one and become read-only, as when a
+    ///         <see cref="JsonSerializer" /> uses them.
     ///     </para>
     /// </remarks>
     /// <param name="registry">The registered types. The registry becomes read-only.</param>

@@ -166,6 +166,34 @@ public class MetadataRegisteredTypesUnitTests
     }
 
     [Fact]
+    public void GetValue_EnumWhoseConverterCannotBeCreated_LeavesTheValueOut()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limit", 1).With("day", DayOfWeek.Friday);
+        var options = new JsonSerializerOptions { TypeInfoResolver = new DefaultJsonTypeInfoResolver(), Converters = { new EmptyConverterFactory() } };
+
+        // Act
+        var result = sut.GetValue(CreateRegistry(), options);
+
+        // Assert
+        result.Keys.ShouldBe(["limit"]);
+    }
+
+    [Fact]
+    public void GetValue_EnumWithOptionsWithoutAResolver_GivesTheTextOfTheOptions()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("day", DayOfWeek.Friday);
+        var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } };
+
+        // Act
+        var result = sut.GetValue(CreateRegistry(), options);
+
+        // Assert
+        result["day"].ShouldBe("friday");
+    }
+
+    [Fact]
     public void GetValue_WriteEnumsAsNumbers_DoesNotChangeTheResponse()
     {
         // Arrange
@@ -731,6 +759,19 @@ public class MetadataRegisteredTypesUnitTests
     #endregion
 
     #region nested types
+
+    private sealed class EmptyConverterFactory : JsonConverterFactory
+    {
+        public override bool CanConvert(Type typeToConvert)
+        {
+            return typeToConvert.IsEnum;
+        }
+
+        public override JsonConverter? CreateConverter(Type typeToConvert, JsonSerializerOptions options)
+        {
+            return null;
+        }
+    }
 
     private sealed class ThrowingDayConverter : JsonConverter<DayOfWeek>
     {
