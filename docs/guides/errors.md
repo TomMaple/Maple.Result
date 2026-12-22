@@ -1,6 +1,6 @@
 # Errors
 
-How to create an `Error`: its categories and properties, the type and instance URIs, error details for validation, metadata, the `ErrorBuilder` and localized messages. An `Error` follows [RFC 9457: Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457); see [Problem details format](../problem-details.md) for how it is written and read as JSON.
+How to create an `Error`: its categories and properties, the type and instance URIs, the extension items (error details for validation, metadata and types of your own), the `ErrorBuilder` and localized messages. An `Error` follows [RFC 9457: Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457); see [Problem details format](../problem-details.md) for how it is written and read as JSON.
 
 ## Contents
 * [Creating an error](#creating-an-error)
@@ -8,8 +8,11 @@ How to create an `Error`: its categories and properties, the type and instance U
 * [Error properties](#error-properties)
 * [Type URI](#type-uri)
 * [Instance URI](#instance-uri)
-* [Error details (validation errors)](#error-details-validation-errors)
-* [Metadata](#metadata)
+* [Extension items](#extension-items)
+  * [Error details (validation errors)](#error-details-validation-errors)
+  * [Metadata](#metadata)
+  * [Internal metadata](#internal-metadata)
+  * [Defining an item](#defining-an-item)
 * [ErrorBuilder](#errorbuilder)
 * [Localization](#localization)
 
@@ -80,16 +83,7 @@ See more: [ErrorCategory](../Reference/ErrorCategory.md)
 
 See more: [Error](../Reference/Error/Error.md)
 
-### Extension items
-The error details and the metadata are not properties: they are *extension items* of the error ([Extensions](../Reference/Error/Error_Extensions.md)), and each is read with a method. An error holds any number of such items, each of a type of its own, and a package or an application can add its own types.
-
-| Method | Returns | Description | Example |
-| ------ | ------- | ----------- | ------- |
-| `GetErrorDetails()` | `IReadOnlyList<ErrorDetail>` | The collection of additional error details; empty if the error has none. | `[{ "pointer": "/email", "detail": "Invalid format", "detailTemplated": { "templateId": "errors.signup.email.invalidFormat" }}]` |
-| `GetMetadata()` | `IReadOnlyDictionary<string, object?>` | Additional, machine-readable members of the problem (RFC 9457 *extension members*); empty if the error has none. | `{ "limit": 100, "resetAt": "2026-12-01T00:00:00Z" }` |
-| `GetInternalMetadata()` | `IReadOnlyDictionary<string, object?>` | Values that stay inside the service: no response carries them. Empty if the error has none. | `{ "upstreamStatus": 502 }` |
-
-See more: [Error details](#error-details-validation-errors), [Metadata](#metadata)
+Everything else that an error carries, e.g., its error details and its metadata, is an [extension item](#extension-items).
 
 ## Type URI
 It is the URI that identifies the type of the problem. Every error of this library has one: each factory method takes it. RFC 9457 (section 3.1.1) does not require the `type` member, and reads a missing one as `about:blank`. It can be:
@@ -173,7 +167,35 @@ It is an optional URI that identifies the specific occurrence of the problem. It
 
 `about:blank` (`ErrorUri.None`) is not allowed as an instance; pass `null` when there is no instance.
 
-## Error details (validation errors)
+## Extension items
+Besides the properties above, an error holds *extension items*: objects of types of their own, at most one of each type. The library has three, and a package or an application can [define its own](#defining-an-item):
+
+| Item | Holds | In a response | Read with | Changed with |
+| ---- | ----- | ------------- | --------- | ------------ |
+| [`ErrorDetails`](#error-details-validation-errors) | A list of error details, e.g., one per invalid field. | Yes, as `errors` | `GetErrorDetails()` | `WithErrorDetail()`, `WithoutErrorDetails()` |
+| [`Metadata`](#metadata) | Values by their keys, for the clients. | Yes, each value as a member of its own | `GetMetadata()`, `TryGetMetadata<T>()` | `WithMetadata()`, `WithoutMetadata()` |
+| [`InternalMetadata`](#internal-metadata) | Values by their keys, for the code and the logs of the service. | **No** | `GetInternalMetadata()`, `TryGetInternalMetadata<T>()` | `WithInternalMetadata()`, `WithoutInternalMetadata()` |
+
+The methods that read all the values return an empty collection when the error has none.
+
+An item of any type is added, read and removed by its type:
+```csharp
+error = error.With(new QuotaDetails(Limit: 100, Remaining: 0));  // replaces an item of the same type
+
+if (error.TryGet<QuotaDetails>(out var quota))
+{
+    logger.LogInformation("{Remaining} of {Limit} left", quota.Remaining, quota.Limit);
+}
+
+var hasQuota = error.Has<QuotaDetails>();
+error = error.Without<QuotaDetails>();
+```
+
+`With()` and `Without()` return a copy of the error. An [ErrorBuilder](#errorbuilder) has `Set()`, `TryAdd()`, `Remove()` and `Update()`, which change the builder in place.
+
+See more: [Error.Extensions](../Reference/Error/Error_Extensions.md), [ErrorExtensionCollection](../Reference/ErrorExtensionCollection/ErrorExtensionCollection.md), [Extension items in the problem details format](../problem-details.md#extension-items-extension-members)
+
+### Error details (validation errors)
 An error can carry several error details, e.g., one per invalid field of a form. Add them with an `ErrorBuilder`:
 ```csharp
 var builder = ErrorBuilder.Validation(
@@ -214,7 +236,7 @@ The `propertyPointer` is a JSON Pointer. For a name taken from the input (a dict
 
 See more: [ErrorDetail](../Reference/ErrorDetail/ErrorDetail.md)
 
-## Metadata
+### Metadata
 The metadata of an error holds machine-readable, response-level values—the *extension members* of [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457#section-3.2)—that a client can read instead of parsing the `Detail` text. The library does not define any well-known keys.
 
 ```csharp
@@ -241,6 +263,9 @@ if (error.TryGetMetadata<int>("limit", out var limit))
 * Between .NET services (e.g., an error in a queue message, written by a serializer package), the values keep their types: an `int` comes back as an `int` and a `DateOnly` as a `DateOnly`. A list comes back as a read-only list, and a dictionary as a read-only dictionary.
 * Two errors are equal when their metadata values are equal by `Equals()`; lists and dictionaries are compared by their content. The same number of another type is another value: `100` is not equal to `100L`.
 
+See more: [MetadataExtensions](../Reference/MetadataExtensions/MetadataExtensions.md), [Metadata in the problem details format](../problem-details.md#metadata)
+
+### Internal metadata
 A value that must stay inside the service (e.g., the status code of an upstream call, for the logs) goes to the **internal metadata**, which no response carries:
 
 ```csharp
@@ -252,7 +277,114 @@ if (error.TryGetInternalMetadata<int>("upstreamStatus", out var upstreamStatus))
 }
 ```
 
-See more: [MetadataExtensions](../Reference/MetadataExtensions/MetadataExtensions.md), [InternalMetadataExtensions](../Reference/InternalMetadataExtensions/InternalMetadataExtensions.md), [Metadata](../problem-details.md#metadata)
+Its keys and values follow the same rules as those of the [metadata](#metadata), except those about a response. It is still part of the error that a serializer package writes for another .NET service, so it is not a place for secrets.
+
+See more: [InternalMetadataExtensions](../Reference/InternalMetadataExtensions/InternalMetadataExtensions.md)
+
+### Defining an item
+Metadata is enough for a value or two. Define an item when the values belong together, or when several places read them: the code then reads an object of a known type, without keys and conversions.
+
+The interface that the type implements decides who sees the item:
+
+| Interface | Item | Written to a response |
+| --------- | ---- | --------------------- |
+| `IErrorExtension<TSelf>` | internal | never |
+| `IPublicErrorExtension<TSelf>` | public | one member: the name that the item suggests, with its value |
+
+An item is a class, best a sealed record with read-only members: it must not change once it is part of an error.
+
+#### An internal item
+An internal item writes itself as a text, in any format, and reads itself back from it. The text is what another .NET service gets, and two items are equal when their texts are equal:
+
+```csharp
+public sealed record UpstreamCall(string Service, int StatusCode) : IErrorExtension<UpstreamCall>
+{
+    public static bool TryRead(string? value, [NotNullWhen(true)] out UpstreamCall? item)
+    {
+        item = null;
+        var parts = value?.Split(';', 2);
+        if (parts is not [var code, var service]
+            || !int.TryParse(code, NumberStyles.None, CultureInfo.InvariantCulture, out var statusCode))
+            return false;
+
+        item = new UpstreamCall(service, statusCode);
+
+        return true;
+    }
+
+    public string Write()
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"{StatusCode};{Service}");
+    }
+}
+```
+
+#### A public item
+A public item also has a name (`MemberName`) and a value for the response (`GetValue()`), and reads itself back from that value (`TryReadValue()`). This one writes both its text and its value as JSON. The type information comes from a source-generated context, so the item works in a trimmed and in a Native AOT application:
+
+```csharp
+public sealed record QuotaDetails(int Limit, int Remaining) : IPublicErrorExtension<QuotaDetails>
+{
+    public static string MemberName => "quota";
+
+    public object? GetValue()
+    {
+        return JsonSerializer.SerializeToElement(this, AppJsonContext.Default.QuotaDetails);
+    }
+
+    public static bool TryRead(string? value, [NotNullWhen(true)] out QuotaDetails? item)
+    {
+        item = null;
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        try
+        {
+            item = JsonSerializer.Deserialize(value, AppJsonContext.Default.QuotaDetails);
+        }
+        catch (JsonException)
+        {
+            // Not the JSON of the item: reading does not throw.
+        }
+
+        return item is not null;
+    }
+
+    public static bool TryReadValue(object? value, [NotNullWhen(true)] out QuotaDetails? item)
+    {
+        item = null;
+        if (value is not JsonElement element)
+            return false;
+
+        try
+        {
+            item = element.Deserialize(AppJsonContext.Default.QuotaDetails);
+        }
+        catch (JsonException)
+        {
+            // Not the JSON of the item: reading does not throw.
+        }
+
+        return item is not null;
+    }
+
+    public string Write()
+    {
+        return JsonSerializer.Serialize(this, AppJsonContext.Default.QuotaDetails);
+    }
+}
+
+[JsonSerializable(typeof(QuotaDetails))]
+internal sealed partial class AppJsonContext : JsonSerializerContext;
+```
+
+A response with this item has the member `"quota": { "Limit": 100, "Remaining": 0 }`.
+
+* **Reading does not throw:** `TryRead()` and `TryReadValue()` return `false` for a value that they cannot read, e.g., one that another version of the type wrote. The error keeps such a value as it is.
+* **`GetValue()` returns a plain value:** `null`, a boolean, a text, a number, a read-only list or a read-only dictionary with text keys of such values, or a `JsonElement`.
+* **The member name is a contract with the clients,** so do not rename it. Between .NET services, an item is found by the full name of its type: after the type is renamed or moved to another namespace, an item that was written before is not found.
+
+See more: [IErrorExtension&lt;TSelf&gt;](../Reference/IErrorExtensionT/IErrorExtensionT.md), [IPublicErrorExtension&lt;TSelf&gt;](../Reference/IPublicErrorExtensionT/IPublicErrorExtensionT.md), [the design decisions](../design-decisions.md#typed-extension-items-not-a-bag-of-values)
 
 ## ErrorBuilder
 `Error` is immutable. Use an `ErrorBuilder` to assemble an error step by step, and `Build()` to get it:

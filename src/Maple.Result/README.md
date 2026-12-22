@@ -2,7 +2,7 @@
 The *Result* pattern for .NET: an operation returns a `Result` or a `Result<T>`, which is either successful (with or without a value) or failed (with an `Error` that follows [RFC 9457: Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457)).
 
 * Consistent error categories (e.g., `Validation`, `NotFound`, `Conflict`), with a default HTTP status code for each category.
-* Precise errors: a type *URI*, a title, a detail, an instance *URI*, error details (e.g., one per invalid field) and machine-readable metadata.
+* Precise errors: a type *URI*, a title, a detail, an instance *URI*, and typed extension items: error details (e.g., one per invalid field), machine-readable metadata and types of your own.
 * Localization: a message template and its parameters next to each message.
 * Chaining with `Then`, `Else`, `IfSuccess`, `IfError`, `Match`, `Switch`, their asynchronous versions for `Task` and `ValueTask`, and the LINQ query syntax.
 * An [analyzer](https://github.com/TomMaple/Maple.Result/blob/main/docs/Analyzers/README.md) in the package, with nothing to install: it reports the calls that compile but lose a task or a failure (e.g., a task that nobody awaits in `Then`, or a statement that discards a `Result`).
@@ -70,7 +70,7 @@ Result sendResult = await GetContactAsync(id)
 
 ## Additional documentation
 * [Results](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/results.md) — returning and reading a `Result` and a `Result<T>`
-* [Errors](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/errors.md) — categories, properties, *URI*s, error details, metadata, `ErrorBuilder` and localization
+* [Errors](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/errors.md) — categories, properties, *URI*s, [extension items](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/errors.md#extension-items) (error details, metadata and types of your own), `ErrorBuilder` and localization
 * [Chaining operations](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/chaining.md) — extension methods, asynchronous operations, the query syntax and `Result.Try()`
 * [Analyzer](https://github.com/TomMaple/Maple.Result/blob/main/docs/Analyzers/README.md) — the rules MR0001 to MR0007, their code fixes and their configuration
 * [The Result pattern](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/result-pattern.md) — benefits, a comparison with exceptions, and articles
