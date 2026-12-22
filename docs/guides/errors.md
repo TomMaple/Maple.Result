@@ -255,15 +255,27 @@ if (error.TryGetMetadata<int>("limit", out var limit))
 ```
 
 * `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Each call copies the error and its metadata, so add several values in one call, `WithMetadata(("limit", 100), ("remaining", 0))`, or with an [ErrorBuilder](#errorbuilder).
-* A value of **any type** is stored as it is, and `TryGetMetadata<T>()` returns it as its own type (e.g., an object of a type of the application). A response carries the values of these types: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and a list or a dictionary with text keys of them (e.g., `new[] { 1, 2 }`). A value of another type (e.g., an enum or a `Uri`) stays in the service and is left out of the response: to send it, add its name, its number or its text. See the [problem details format](../problem-details.md#metadata).
+* A value of **any type** is stored as it is, and `TryGetMetadata<T>()` returns it as its own type (e.g., an object of a type of the application). A response carries the values of these types: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, an enum (as the JSON options of the host say), and a list or a dictionary with text keys of them (e.g., `new[] { 1, 2 }`). A value of another type (e.g., a `Uri` or a type of the application) is written when its type is [registered](#values-of-your-own-types); otherwise it stays in the service and is left out of the response. See the [problem details format](../problem-details.md#metadata).
 * **No key is rejected** (only `null` throws), so that adding a value never throws while a failure is handled. A package that writes a response leaves out a value whose key the response cannot have: the name of a member of the format (`type`, `title`, `status`, `detail`, `instance`, `errors` or `detailTemplated`, in any case), or a key that is empty or starts or ends with white space. Each other value becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).
 * Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., `retryAfter` next to `RetryAfter`) replaces the value, with the spelling of the call, and lookups (`TryGetMetadata<T>()`, `GetMetadata()["retryafter"]`) find a key in any case.
 * Keys should start with a letter, use letters, digits and `_`, and be at least 3 characters long (RFC 9457 recommendation, not enforced).
-* `TryGetMetadata<T>()` returns a value of the type that is asked for as it is. Otherwise it reads a number as any numeric type that holds it (a stored `int` is read as a `long`, but `300` not as a `byte`), and a text also as the type whose format it has (e.g., a `DateTimeOffset` or a `Guid`). It is the same for an error that was read from a response, where a number is a `long` and a date is its text. A number is not read as a text.
-* Between .NET services (e.g., an error in a queue message, written by a serializer package), the values keep their types: an `int` comes back as an `int` and a `DateOnly` as a `DateOnly`. A list comes back as a read-only list, and a dictionary as a read-only dictionary.
+* `TryGetMetadata<T>()` returns a value of the type that is asked for as it is. Otherwise it reads a number as any numeric type that holds it (a stored `int` is read as a `long`, but `300` not as a `byte`), and a text also as the type whose format it has (e.g., a `DateTimeOffset` or a `Guid`). It is the same for an error that was read from a response, where a number is a `long` and a date is its text. A number is not read as a text. An enum is read from its name, in any case, and from its number.
+* Between .NET services (e.g., an error in a queue message, written by a serializer package), the values keep their types: an `int` comes back as an `int` and a `DateOnly` as a `DateOnly`. A list comes back as a read-only list, and a dictionary as a read-only dictionary. An enum is written by its name, and a value whose type the reading service does not know is an `UnresolvedMetadataValue`, which it writes back unchanged.
 * Two errors are equal when their metadata values are equal by `Equals()`; lists and dictionaries are compared by their content. The same number of another type is another value: `100` is not equal to `100L`.
 
-See more: [MetadataExtensions](../Reference/MetadataExtensions/MetadataExtensions.md), [Metadata in the problem details format](../problem-details.md#metadata)
+#### Values of your own types
+A `MetadataTypeRegistry` names the types of your application whose values are written, to a response and for another .NET service, and read back:
+
+```csharp
+var registry = new MetadataTypeRegistry()
+    .Register<Money>()                              // a type with IParsable<T> and IFormattable
+    .Register(AppJsonContext.Default.Plan)          // a type that is written as JSON
+    .Register<Uri>(uri => uri.OriginalString, text => new Uri(text));
+```
+
+The packages that serialize errors and write responses take the registry in their options. Inside one service, no registration is needed: `TryGetMetadata<Money>()` returns the value that was added.
+
+See more: [MetadataTypeRegistry](../Reference/MetadataTypeRegistry/MetadataTypeRegistry.md), [MetadataExtensions](../Reference/MetadataExtensions/MetadataExtensions.md), [Metadata in the problem details format](../problem-details.md#metadata)
 
 ### Internal metadata
 A value that must stay inside the service (e.g., the status code of an upstream call, for the logs) goes to the **internal metadata**, which no response carries:

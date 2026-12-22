@@ -154,10 +154,14 @@ The package that writes the response knows the [Metadata](Reference/Metadata/Met
 | a list of such values (any `IEnumerable`, e.g., an array or a `List<T>`) | an array |
 | a dictionary with text keys of such values (any `IDictionary`, e.g., a `Dictionary<String, Int32>`) | an object |
 | a `JsonElement` | its JSON |
+| an enum | as the JSON options of the host say: its number by default, or a string (e.g., with a `JsonStringEnumConverter`); its number when the options have no information for its type |
+| a value of a type that is registered with its JSON type information | its JSON |
+| a value of any other registered type | its text, as a string |
+| an `UnresolvedMetadataValue` (a value of a type that is not known here, from another .NET process) | its text, as a string |
 
 A number that is not finite (`NaN`, `Infinity`, `-Infinity`) is a string, as JSON has no number for it.
 
-**A value of another type is not written.** Any object can be a metadata value, and the code of the service reads it back as it is (`TryGetMetadata<T>()`). A response has no member for a value of a type that is not in the table (e.g., an enum, a `Uri`, or an object of a type of the application), nor for a list or a dictionary that holds such a value or is nested deeper than 64 levels. Nothing throws: to send such a value, add what the client should see (e.g., the name of an enum, or the text of a `Uri`).
+**A value of another type is not written.** Any object can be a metadata value, and the code of the service reads it back as it is (`TryGetMetadata<T>()`). A response has no member for a value of a type that is not in the table (e.g., a `Uri`, or an object of a type of the application, that is not registered), nor for a list or a dictionary that holds such a value or is nested deeper than 64 levels. Nothing throws. To send such a value, register its type in the [MetadataTypeRegistry](Reference/MetadataTypeRegistry/MetadataTypeRegistry.md) of the options of the package, or add what the client should see (e.g., the text of a `Uri`).
 
 **No key is rejected when a value is added:** an error is built while a failure is handled, and an exception there would replace the failure. `WithMetadata()` throws only for a `null` key. Instead, the package that writes the response leaves out a value that the response cannot have:
 

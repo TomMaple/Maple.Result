@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L80" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L83" target="_blank">InternalMetadataExtensions.cs</a>
 
 Reads the value of a key of the internal metadata as the specified type.
 
@@ -42,9 +42,11 @@ A value of another type is converted, so the code that reads a value does not de
 * a number as any numeric type that holds it without a loss, e.g., the `Int32` `100` as an `Int64` or a `Decimal`, but `2.5` not as an `Int32`;
 * a text as the type whose invariant format it has: a `Char`, a `DateTimeOffset`, a `DateTime`, a `DateOnly`, a `TimeOnly`, a `TimeSpan` or a `Guid`; and a value of one of these types as its text (a `String`);
 * a list as an `IReadOnlyList<Object>`, and a dictionary with text keys as an `IReadOnlyDictionary<String, Object>`, both with plain values (see [InternalMetadata.TryRead](../InternalMetadata/InternalMetadata_TryRead.md));
+* a text and a number as an enum, by the name of a member in any case (or several names, for flags) or by its number; and an enum as its name (a `String`);
+* an [UnresolvedMetadataValue](../UnresolvedMetadataValue/UnresolvedMetadataValue.md) as its text is;
 * a value type also as its nullable form, e.g., an `Int32` as a `Nullable<Int32>`.
 
-A number is not read as a text, nor a text of digits as a number, and neither of them as an enum: an enum is read only when the value is one. A `null` is not read.
+A number is not read as a text, nor a text of digits as a number. A `null` is not read.
 
 ## Examples
 ```csharp

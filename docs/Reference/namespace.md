@@ -10,6 +10,7 @@ Provides records and interfaces with the types to use as a returned value of an 
 | [Result](Result/Result.md) | Represents the result of an operation without a value that can either be successful or failed. |
 | [Result&lt;T&gt;](ResultT/ResultT.md) | Represents the result of an operation with a value that can either be successful (with the value) or failed (with an error). |
 | [TemplatedMessage](TemplatedMessage/TemplatedMessage.md) | Represents a message template with parameters to be used for rendering a localized message. |
+| [UnresolvedMetadataValue](UnresolvedMetadataValue/UnresolvedMetadataValue.md) | A metadata value that was read from another .NET process and whose type is not known here. |
 
 ## Classes
 | Name | Description |
@@ -23,6 +24,7 @@ Provides records and interfaces with the types to use as a returned value of an 
 | [InternalMetadataExtensions](InternalMetadataExtensions/InternalMetadataExtensions.md) | Extension methods of [Error](Error/Error.md) and [ErrorBuilder](ErrorBuilder/ErrorBuilder.md) that read and change the internal metadata of an error. |
 | [Metadata](Metadata/Metadata.md) | The metadata of an [Error](Error/Error.md): values under keys of the application that are part of the response that tells a client about the error. |
 | [MetadataExtensions](MetadataExtensions/MetadataExtensions.md) | Extension methods of [Error](Error/Error.md) and [ErrorBuilder](ErrorBuilder/ErrorBuilder.md) that read and change the metadata of an error. |
+| [MetadataTypeRegistry](MetadataTypeRegistry/MetadataTypeRegistry.md) | The types of an application whose values are written when they are metadata of an [Error](Error/Error.md). |
 | [ResultConfiguration](ResultConfiguration/ResultConfiguration.md) | Global settings of the library, e.g., the default context of the asynchronous extension methods. |
 
 ## Interfaces

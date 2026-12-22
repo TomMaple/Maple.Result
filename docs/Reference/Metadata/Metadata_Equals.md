@@ -13,7 +13,7 @@ Determines whether an item is equal to the current [Metadata](Metadata.md): whet
 
 
 ## Equals(Metadata)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L101" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L103" target="_blank">Metadata.cs</a>
 
 Determines whether the specified item has equal values under the same keys.
 
@@ -59,7 +59,7 @@ Console.WriteLine(number.Equals(longNumber)); // False
 
 
 ## Equals(Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L112" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L114" target="_blank">Metadata.cs</a>
 
 Determines whether the specified object is a [Metadata](Metadata.md) that is equal to the current one.
 
