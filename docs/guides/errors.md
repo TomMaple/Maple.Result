@@ -273,7 +273,7 @@ var registry = new MetadataTypeRegistry()
     .Register<Uri>(uri => uri.OriginalString, text => new Uri(text));
 ```
 
-The packages that serialize errors and write responses take the registry in their options. Inside one service, no registration is needed: `TryGetMetadata<Money>()` returns the value that was added.
+The packages that serialize errors and write responses take the registry in their options. In a project that registers types, the analyzer reports a value of any other type that is not written ([MR0009](../Analyzers/MR0009.md)). Inside one service, no registration is needed: `TryGetMetadata<Money>()` returns the value that was added.
 
 See more: [MetadataTypeRegistry](../Reference/MetadataTypeRegistry/MetadataTypeRegistry.md), [MetadataExtensions](../Reference/MetadataExtensions/MetadataExtensions.md), [Metadata in the problem details format](../problem-details.md#metadata)
 

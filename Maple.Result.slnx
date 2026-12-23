@@ -42,6 +42,7 @@
     <File Path="docs/Analyzers/MR0006.md" />
     <File Path="docs/Analyzers/MR0007.md" />
     <File Path="docs/Analyzers/MR0008.md" />
+    <File Path="docs/Analyzers/MR0009.md" />
     <File Path="docs/Analyzers/README.md" />
   </Folder>
   <Folder Name="/docs/guides/">
