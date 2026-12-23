@@ -13,7 +13,7 @@ Reads an item from its written text.
 
 
 ## TryRead(String, InternalMetadata)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L138" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L138" target="_blank">InternalMetadata.cs</a>
 
 Reads an item from the text that [Write()](InternalMetadata_Write.md#write) returned.
 
@@ -49,7 +49,7 @@ A text that is not JSON, or JSON that is not an object (e.g., an array), is not 
 
 
 ## TryRead(String, MetadataTypeRegistry, InternalMetadata)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L162" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L162" target="_blank">InternalMetadata.cs</a>
 
 Reads an item from the text that [Write(MetadataTypeRegistry)](InternalMetadata_Write.md#writemetadatatyperegistry) returned, with the values of the registered types.
 

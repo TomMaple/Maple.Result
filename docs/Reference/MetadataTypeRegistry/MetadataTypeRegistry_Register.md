@@ -14,7 +14,7 @@ Registers a type, so that its values are written and read back. A type that is r
 
 
 ## Register&lt;T&gt;()
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataTypeRegistry.cs#L95" target="_blank">MetadataTypeRegistry.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataTypeRegistry.cs#L95" target="_blank">MetadataTypeRegistry.cs</a>
 
 Registers a type that formats and parses itself. Its text, in the invariant culture, is what is written.
 
@@ -43,7 +43,7 @@ The registry is read-only.
 
 
 ## Register&lt;T&gt;(Func&lt;T, String&gt;, Func&lt;String, T&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataTypeRegistry.cs#L145" target="_blank">MetadataTypeRegistry.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataTypeRegistry.cs#L145" target="_blank">MetadataTypeRegistry.cs</a>
 
 Registers a type with the functions that write a value as a text and read it back.
 
@@ -86,7 +86,7 @@ An exception of a function is not passed on, as an error is written while a fail
 
 
 ## Register&lt;T&gt;(JsonTypeInfo&lt;T&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataTypeRegistry.cs#L115" target="_blank">MetadataTypeRegistry.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataTypeRegistry.cs#L115" target="_blank">MetadataTypeRegistry.cs</a>
 
 Registers a type that is written as JSON: its JSON is a part of a response, and the text of the value for another .NET process.
 
