@@ -72,7 +72,7 @@ Result sendResult = await GetContactAsync(id)
 * [Results](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/results.md) — returning and reading a `Result` and a `Result<T>`
 * [Errors](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/errors.md) — categories, properties, *URI*s, [extension items](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/errors.md#extension-items) (error details, metadata and types of your own), `ErrorBuilder` and localization
 * [Chaining operations](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/chaining.md) — extension methods, asynchronous operations, the query syntax and `Result.Try()`
-* [Analyzer](https://github.com/TomMaple/Maple.Result/blob/main/docs/Analyzers/README.md) — the rules MR0001 to MR0008, their code fixes and their configuration
+* [Analyzer](https://github.com/TomMaple/Maple.Result/blob/main/docs/Analyzers/README.md) — the rules MR0001 to MR0009, their code fixes and their configuration
 * [The Result pattern](https://github.com/TomMaple/Maple.Result/blob/main/docs/guides/result-pattern.md) — benefits, a comparison with exceptions, and articles
 * [Problem details format](https://github.com/TomMaple/Maple.Result/blob/main/docs/problem-details.md) — how an `Error` is written as an RFC 9457 problem details object and read back
 * [Design decisions](https://github.com/TomMaple/Maple.Result/blob/main/docs/design-decisions.md) — what the library leaves out on purpose, and why

@@ -42,6 +42,8 @@ A metadata value of any type is stored as it is. Which values are written depend
 
 **A value is matched by its exact type,** not by a base type or an interface: register each type whose values are added. A generic type is registered once for each type argument that is used: `Register<Box<int>>(…)` does not cover a `Box<string>`, and an open generic type (`Box<>`) cannot be registered. A list or a dictionary with text keys, e.g., a `List<int>`, needs no registration.
 
+**The analyzer reports a value of a type that is not registered,** in a project that registers other types: see [MR0009](../../Analyzers/MR0009.md).
+
 **The type is written by its name with its namespace,** without its assembly:
 
 | Type | Name |

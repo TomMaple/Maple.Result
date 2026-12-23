@@ -59,6 +59,11 @@ public static partial class Rules
     /// </summary>
     public const string UnwritableMetadataKeyId = "MR0008";
 
+    /// <summary>
+    ///     MR0009: a metadata value is of a type that is not written.
+    /// </summary>
+    public const string UnwritableMetadataValueId = "MR0009";
+
     #endregion
 
     #region properties
@@ -203,6 +208,21 @@ public static partial class Rules
         description: "Each metadata value is a member of its own in a problem details response. A value whose key is the name of a member of the format "
                      + "(e.g., title), is empty, or starts or ends with white space stays in the error and is left out of the response, without an exception.",
         helpLinkUri: HelpLinkBase + UnwritableMetadataKeyId + ".md");
+
+    internal static readonly DiagnosticDescriptor UnwritableMetadataValue = new(
+        UnwritableMetadataValueId,
+        "A metadata value is of a type that is not written",
+        // {0}: the declared type of the value; {1}: why it is not written.
+        "The metadata value of type {0} is left out when the error is written, as {1}. Register the type in the MetadataTypeRegistry, or add a value of a "
+        + "type that is written.",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "A metadata value of any type is stored, but only a value of a built-in type, an enum, a registered type, or a list or a dictionary of "
+                     + "them is written to a response and for another process. Any other value is left out, without an exception. The rule is active in "
+                     + "a project that registers a type, and needs all its registrations, so it reports when the project is built.",
+        helpLinkUri: HelpLinkBase + UnwritableMetadataValueId + ".md",
+        customTags: WellKnownDiagnosticTags.CompilationEnd);
 
     #endregion
 }

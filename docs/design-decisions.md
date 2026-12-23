@@ -115,7 +115,7 @@ The earlier design gave the values a type of their own, `MetadataValue`, which h
 ### The types of an application are registered with methods
 A `MetadataTypeRegistry` has the types of an application whose values are written, each with the way to write a value and to read it back: a type with `IParsable<T>` and `IFormattable`, a type with its `JsonTypeInfo<T>`, or any type with two functions.
 
-* **There is no fallback that finds types by reflection,** no attribute and no parameter that takes assemblies: all three forms work under Native AOT, and what an error can carry to a client is written in one place.
+* **There is no fallback that finds types by reflection,** no attribute and no parameter that takes assemblies: all three forms work under Native AOT, and what an error can carry to a client is written in one place. A type that was forgotten is reported at build time ([MR0009](Analyzers/MR0009.md)).
 * **The registry is not static.** Its instances are in the options of the packages that serialize errors and write responses, so two hosts in one process, or two tests, do not share one. It becomes read-only when it is first used, as `JsonSerializerOptions` does.
 * **It is passed to the two metadata items, not to the contract of every item:** `Write(registry)`, `TryRead(text, registry, out item)` and `GetValue(registry, options)`. Any other item writes itself, so it needs no registry.
 * **The JSON of a registered type is a text between processes** (`"$text":"{…}"`), as the text of any other type is. A store that reorders or reformats JSON does not change it, and the format has one form. In a response, it is JSON.

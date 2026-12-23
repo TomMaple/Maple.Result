@@ -78,6 +78,7 @@ internal static class AnalyzerRunner
         new IgnoredValueAnalyzer(),
         new InferredResultValueAnalyzer(),
         new MetadataKeyAnalyzer(),
+        new MetadataValueAnalyzer(),
         new PointerSegmentAnalyzer(),
         new UnawaitedTaskAnalyzer(),
     ];
@@ -117,8 +118,25 @@ internal static class AnalyzerRunner
         ImmutableArray<DiagnosticAnalyzer> analyzers,
         bool referenceLibrary = true,
         params string[] suppressedIds)
+        => RunSources([source], analyzers, referenceLibrary, suppressedIds);
+
+    /// <summary>
+    ///     Compiles the <paramref name="sources" /> as the files of one project and runs the <paramref name="analyzers" /> on them. The
+    ///     diagnostics of a test are expected in the first one.
+    /// </summary>
+    /// <param name="sources">Whole source files.</param>
+    /// <param name="analyzers">The analyzers to run.</param>
+    /// <param name="referenceLibrary"><see langword="false" /> to compile without a reference to the library.</param>
+    /// <param name="suppressedIds">The identifiers that the compilation suppresses, as <c>NoWarn</c> of a project does.</param>
+    public static AnalysisResult RunSources(
+        string[] sources,
+        ImmutableArray<DiagnosticAnalyzer> analyzers,
+        bool referenceLibrary = true,
+        params string[] suppressedIds)
     {
-        var tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
+        var trees = sources
+            .Select(source => CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest)))
+            .ToArray();
         var references = referenceLibrary
             ? References
             : References.RemoveAt(References.Length - 1);
@@ -127,7 +145,7 @@ internal static class AnalyzerRunner
             .WithAllowUnsafe(true)
             .WithSpecificDiagnosticOptions(suppressedIds.ToDictionary(id => id, _ => ReportDiagnostic.Suppress));
 
-        var compilation = CSharpCompilation.Create("Snippet", [tree], references, options);
+        var compilation = CSharpCompilation.Create("Snippet", trees, references, options);
 
         var errors = compilation.GetDiagnostics()
             .Where(d => d.Severity == DiagnosticSeverity.Error)
@@ -140,7 +158,7 @@ internal static class AnalyzerRunner
             .OrderBy(d => d.Location.SourceSpan.Start)
             .ToArray();
 
-        return new AnalysisResult(tree, errors, diagnostics);
+        return new AnalysisResult(trees[0], errors, diagnostics);
     }
 
     #region helper methods

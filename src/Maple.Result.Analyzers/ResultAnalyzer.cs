@@ -23,16 +23,23 @@ namespace Maple.Results.Analyzers;
 /// </summary>
 /// <remarks>
 ///     A rule that is an error replaces a compile error of the library, so it is also reported in generated code, as a compile error would
-///     be; a rule that is a warning is not.
+///     be; a rule that is a warning is not, also when it looks at generated code (see <see cref="NeedsGeneratedCode" />).
 /// </remarks>
 public abstract class ResultAnalyzer : DiagnosticAnalyzer
 {
+    /// <summary>
+    ///     Whether a rule that is a warning looks at generated code, to know what it declares; nothing is reported there.
+    /// </summary>
+    private protected virtual bool NeedsGeneratedCode => false;
+
     /// <inheritdoc />
     public sealed override void Initialize(AnalysisContext context)
     {
         var generatedCode = SupportedDiagnostics[0].DefaultSeverity == DiagnosticSeverity.Error
             ? GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics
-            : GeneratedCodeAnalysisFlags.None;
+            : NeedsGeneratedCode
+                ? GeneratedCodeAnalysisFlags.Analyze
+                : GeneratedCodeAnalysisFlags.None;
 
         context.EnableConcurrentExecution();
         context.ConfigureGeneratedCodeAnalysis(generatedCode);
