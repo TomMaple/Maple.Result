@@ -77,6 +77,7 @@ internal static class AnalyzerRunner
         new DroppedResultAnalyzer(),
         new IgnoredValueAnalyzer(),
         new InferredResultValueAnalyzer(),
+        new MetadataKeyAnalyzer(),
         new PointerSegmentAnalyzer(),
         new UnawaitedTaskAnalyzer(),
     ];
