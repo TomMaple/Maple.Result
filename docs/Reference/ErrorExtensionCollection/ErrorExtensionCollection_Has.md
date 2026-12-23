@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L212" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L212" target="_blank">ErrorExtensionCollection.cs</a>
 
 Determines whether [TryGet&lt;T&gt;(T)](ErrorExtensionCollection_TryGet.md) returns an item of the type `T`.
 

@@ -2,8 +2,8 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs" target="_blank">InternalMetadata.cs</a><br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.Internal.cs" target="_blank">InternalMetadata.Internal.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs" target="_blank">InternalMetadata.cs</a><br>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.Internal.cs" target="_blank">InternalMetadata.Internal.cs</a>
 
 
 The internal metadata of an [Error](../Error/Error.md): values that an application adds under keys of its choice for its own code and its logs, and that never reach a response.

@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/UnresolvedMetadataValue.cs" target="_blank">UnresolvedMetadataValue.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/UnresolvedMetadataValue.cs" target="_blank">UnresolvedMetadataValue.cs</a>
 
 A metadata value of an [Error](../Error/Error.md) that was read from another .NET process and whose type is not known here, or whose text its type cannot read.
 

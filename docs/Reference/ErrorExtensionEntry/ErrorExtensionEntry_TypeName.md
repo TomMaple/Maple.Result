@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/ErrorExtensionEntry.cs#L83" target="_blank">ErrorExtensionEntry.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/ErrorExtensionEntry.cs#L83" target="_blank">ErrorExtensionEntry.cs</a>
 
 Gets the name of the type of the item, with its namespace (e.g., `MyApp.Reports.QuotaDetails`).
 

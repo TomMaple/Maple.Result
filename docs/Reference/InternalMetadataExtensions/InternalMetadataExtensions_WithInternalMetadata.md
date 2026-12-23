@@ -17,7 +17,7 @@ Adds values to the internal metadata of an [Error](../Error/Error.md), or of the
 
 
 ## WithInternalMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L135" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L135" target="_blank">InternalMetadataExtensions.cs</a>
 
 Returns a copy of the error with the values of a sequence under their keys of its internal metadata.
 
@@ -52,7 +52,7 @@ error = error.WithInternalMetadata(values);
 
 
 ## WithInternalMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L156" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L156" target="_blank">InternalMetadataExtensions.cs</a>
 
 Returns a copy of the error with the values under their keys of its internal metadata.
 
@@ -86,7 +86,7 @@ error = error.WithInternalMetadata(("upstreamStatus", 502), ("upstreamHost", "pa
 
 
 ## WithInternalMetadata(Error, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L114" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L114" target="_blank">InternalMetadataExtensions.cs</a>
 
 Returns a copy of the error with a value under a key of its internal metadata.
 
@@ -125,7 +125,7 @@ var error = Error.Unavailable(
 
 
 ## WithInternalMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L239" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L239" target="_blank">InternalMetadataExtensions.cs</a>
 
 Sets the values of a sequence under their keys of the internal metadata.
 
@@ -155,7 +155,7 @@ The `builder`, the `metadata` or one of the keys is `null`; no value is set then
 
 
 ## WithInternalMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L259" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L259" target="_blank">InternalMetadataExtensions.cs</a>
 
 Sets the values under their keys of the internal metadata.
 
@@ -184,7 +184,7 @@ The `builder` or one of the keys is `null`; no value is set then.
 
 
 ## WithInternalMetadata(ErrorBuilder, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L217" target="_blank">InternalMetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/InternalMetadataExtensions.cs#L217" target="_blank">InternalMetadataExtensions.cs</a>
 
 Sets a value under a key of the internal metadata.
 

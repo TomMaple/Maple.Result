@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataTypeRegistry.cs" target="_blank">MetadataTypeRegistry.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataTypeRegistry.cs" target="_blank">MetadataTypeRegistry.cs</a>
 
 The types of an application whose values are written when they are metadata of an [Error](../Error/Error.md), each with the way to write a value as a text and to read it back.
 

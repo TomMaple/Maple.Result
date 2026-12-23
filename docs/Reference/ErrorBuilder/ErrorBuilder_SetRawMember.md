@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorBuilder.cs#L400" target="_blank">ErrorBuilder.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorBuilder.cs#L400" target="_blank">ErrorBuilder.cs</a>
 
 Adds a member of a problem details object that no extension item has claimed to the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md) of the error to build, or replaces its value if the name already exists.
 

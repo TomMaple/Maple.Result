@@ -13,7 +13,7 @@ Removes the error details from an [Error](../Error/Error.md), or from the error 
 
 
 ## WithoutErrorDetails(Error)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L106" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L106" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Returns a copy of the error without error details: without its [ErrorDetails](../ErrorDetails/ErrorDetails.md) item.
 
@@ -37,7 +37,7 @@ The `error` is `null`.
 
 
 ## WithoutErrorDetails(ErrorBuilder)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L174" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L174" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Removes the error details: the [ErrorDetails](../ErrorDetails/ErrorDetails.md) item.
 
