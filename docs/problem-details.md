@@ -168,7 +168,7 @@ A number that is not finite (`NaN`, `Infinity`, `-Infinity`) is a string, as JSO
 * a value whose key is a top-level member of the format (`type`, `title`, `status`, `detail`, `instance`, `errors` or `detailTemplated`), in any case (e.g., `Title` or `ERRORS`): it would collide with that member, and clients often read JSON case-insensitively;
 * a value whose key is empty, or starts or ends with white space (e.g., `" type"`, which would be written next to `type`); white space inside a key is allowed.
 
-The value stays in the error: `GetMetadata()` returns it, and a serializer writes it for another .NET process. An analyzer rule that reports such a key where it is a constant is planned.
+The value stays in the error: `GetMetadata()` returns it, and a serializer writes it for another .NET process. The analyzer reports such a key where it is a constant ([MR0008](Analyzers/MR0008.md)).
 
 Keys that differ only in case (e.g., `RetryAfter` and `retryAfter`) are one key: an error never holds both, and a key in another case replaces the value, with the spelling of the last call, which is the one written. The names inside an `errors` item or a `detailTemplated` object (`pointer`, `templateId`, `params`) are free.
 

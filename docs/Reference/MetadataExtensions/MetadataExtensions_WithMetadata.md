@@ -219,7 +219,7 @@ var error = new ErrorBuilder(ErrorCategory.LimitExceeded, typeUri, title)
 
 ## Remarks
 ### Keys
-Any key is stored, so that adding a value never throws while a failure is handled; a package that writes a response leaves out a member that the response cannot have (e.g., a blank key, or the name of a standard member such as `type`). See [Problem Details Format](../../problem-details.md).
+Any key is stored, so that adding a value never throws while a failure is handled; a package that writes a response leaves out a member that the response cannot have (e.g., a blank key, or the name of a standard member such as `type`). The analyzer reports such a key where it is a constant ([MR0008](../../Analyzers/MR0008.md)). See [Problem Details Format](../../problem-details.md).
 
 A key is found whatever its case: a key that differs only in case from a stored one replaces it, and the last spelling is kept. Only a `null` key throws; the overloads that take several values check all the keys first, so either every value is set or none.
 

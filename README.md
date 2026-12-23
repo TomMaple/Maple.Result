@@ -116,7 +116,7 @@ Result sendResult = await GetContactAsync(id)
 * **[Errors](docs/guides/errors.md)** — eleven [categories](docs/guides/errors.md#error-categories) (with their default HTTP status codes), type and instance *URI*s, [extension items](docs/guides/errors.md#extension-items): [error details](docs/guides/errors.md#error-details-validation-errors) for validation errors (with JSON Pointers), [metadata](docs/guides/errors.md#metadata) and [types of your own](docs/guides/errors.md#defining-an-item); the [ErrorBuilder](docs/guides/errors.md#errorbuilder) and [localization](docs/guides/errors.md#localization).
 * **[Chaining operations](docs/guides/chaining.md)** — `Then`, `Else`, `IfSuccess`, `IfError`, `Match`, `Switch`, their asynchronous versions for `Task` and `ValueTask`, and the LINQ query syntax.
 * **[Turning exceptions into results](docs/guides/chaining.md#turning-exceptions-into-results)** — `Result.Try()` and `Result.TryAsync()` with a mapper from the exception to the `Error`.
-* **[Analyzer](docs/Analyzers/README.md)** — seven rules in the package, with nothing to install, report the calls that compile but lose a task or a failure, or throw: e.g., a task that nobody awaits in `Then()`, a statement that discards a `Result`, or a collection passed as one segment of `ErrorDetail.Pointer`. Most of them have a code fix.
+* **[Analyzer](docs/Analyzers/README.md)** — eight rules in the package, with nothing to install, report the calls that compile but lose a task, a failure or a metadata value, or throw: e.g., a task that nobody awaits in `Then()`, a statement that discards a `Result`, or a collection passed as one segment of `ErrorDetail.Pointer`. Most of them have a code fix.
 * **[Problem details format](docs/problem-details.md)** — how an `Error` is written as an RFC 9457 problem details object and read back by the [related packages](#related-packages).
 * **[UI applications](docs/guides/chaining.md#asynchronous-methods-in-ui-applications)** — `continueOnCapturedContext` and a global default for WPF, Windows Forms, .NET MAUI and Blazor Server.
 
@@ -181,7 +181,7 @@ They are left out on purpose: each would hide an error or make it something a cl
 * [Results](docs/guides/results.md) — returning and reading a `Result` and a `Result<T>`
 * [Errors](docs/guides/errors.md) — categories, properties, *URI*s, [extension items](docs/guides/errors.md#extension-items) (error details, metadata and types of your own), `ErrorBuilder` and localization
 * [Chaining operations](docs/guides/chaining.md) — extension methods, asynchronous operations, the query syntax and `Result.Try()`
-* [Analyzer](docs/Analyzers/README.md) — the rules MR0001 to MR0007, their code fixes and their configuration
+* [Analyzer](docs/Analyzers/README.md) — the rules MR0001 to MR0008, their code fixes and their configuration
 * [The Result pattern](docs/guides/result-pattern.md) — benefits, a comparison with exceptions, and articles
 * [Problem details format](docs/problem-details.md) — how an `Error` is written as an RFC 9457 problem details object and read back
 * [Design decisions](docs/design-decisions.md) — what the library leaves out on purpose, and why
