@@ -226,7 +226,7 @@ A key is found whatever its case: a key that differs only in case from a stored 
 ### Values
 A value of any type is stored, as it is: it is not copied, so it is the caller who keeps it unchanged. [TryGetMetadata](MetadataExtensions_TryGetMetadata.md) returns it as its own type.
 
-Not every value is written to a response and to the text of the item: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, and a list or a dictionary with text keys of such values are; a value of another type (e.g., an enum, or an object of a type of the application) stays in the process and is left out. See [Metadata](../Metadata/Metadata.md#values).
+Not every value is written to a response and to the text of the item: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, an enum, and a list or a dictionary with text keys of such values are. A value of another type (e.g., an object of a type of the application) is written when its type is in the [MetadataTypeRegistry](../MetadataTypeRegistry/MetadataTypeRegistry.md) of the writer; otherwise it stays in the process and is left out. See [Metadata](../Metadata/Metadata.md#values).
 
 ### Error or builder
 The overloads of an [Error](../Error/Error.md) **do not modify** it; they return a new error.
