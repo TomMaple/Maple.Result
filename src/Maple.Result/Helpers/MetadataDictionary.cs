@@ -117,13 +117,13 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
     ///     Returns the values that are written as plain values (see <see cref="MetadataValue.ToPlainValue" />). A value of a type that is
     ///     not written is left out.
     /// </summary>
-    internal ImmutableStringDictionary ToPlainMembers()
+    internal ImmutableStringDictionary ToPlainMembers(MetadataConversion conversion)
     {
         var members = new Dictionary<string, object?>(Items.Count, ImmutableStringDictionary.KeyComparer);
 
         foreach (var (key, value) in Items)
         {
-            if (MetadataValue.TryFromObject(value, out var written))
+            if (MetadataValue.TryFromObject(value, out var written, conversion: conversion))
                 members[key] = written.ToPlainValue();
         }
 
@@ -134,11 +134,11 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
     ///     Reads the values from a JSON object, as <see cref="Write" /> writes them: a value that was written with its type is read as
     ///     that type (see <see cref="MetadataValue.TryParseTypedMembers" />).
     /// </summary>
-    internal static bool TryRead(string? json, [NotNullWhen(true)] out MetadataDictionary? dictionary)
+    internal static bool TryRead(string? json, [NotNullWhen(true)] out MetadataDictionary? dictionary, MetadataTypeRegistry? registry = null)
     {
         dictionary = null;
 
-        if (!MetadataValue.TryParseTypedMembers(json, out var members))
+        if (!MetadataValue.TryParseTypedMembers(json, out var members, registry))
             return false;
 
         dictionary = new MetadataDictionary();
@@ -203,13 +203,13 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
     ///     their keys, so that the same values have the same text whatever the order in which they were added. A value of a type that is
     ///     not written is left out.
     /// </summary>
-    internal string Write()
+    internal string Write(MetadataConversion conversion)
     {
         var members = new Dictionary<string, MetadataValue>(Items.Count, StringComparer.Ordinal);
 
         foreach (var (key, value) in Items)
         {
-            if (MetadataValue.TryFromObject(value, out var written))
+            if (MetadataValue.TryFromObject(value, out var written, conversion: conversion))
                 members[key] = written;
         }
 

@@ -25,7 +25,7 @@ The value is one of these, so that every library that builds an output can conve
 
 An item whose value is its JSON returns it as a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement); see the example of [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md#examples).
 
-An item type may also return its value with its type, for the code that knows the type: [ErrorDetails.GetValue()](../ErrorDetails/ErrorDetails_GetValue.md) returns a list, and [Metadata.GetValue()](../Metadata/Metadata_GetValue.md) a dictionary.
+An item type may also return its value with its type, for the code that knows the type: [ErrorDetails.GetValue()](../ErrorDetails/ErrorDetails_GetValue.md) returns a list, and [Metadata.GetValue()](../Metadata/Metadata_GetValue.md#getvalue) a dictionary.
 
 ## Examples
 ```csharp

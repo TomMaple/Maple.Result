@@ -40,11 +40,12 @@ namespace Maple.Results;
 ///         <see cref="DateOnly" />, <see cref="TimeOnly" />, <see cref="TimeSpan" />, <see cref="Guid" />, a
 ///         <see cref="System.Text.Json.JsonElement" />, and a list or a dictionary with text keys of such values (any
 ///         <see cref="System.Collections.IEnumerable" /> or <see cref="System.Collections.IDictionary" />, which is enumerated when
-///         the item is written). A value of another type stays in the process: it is left out when the item is written, and so is a
-///         list or a dictionary that holds one, or that is nested deeper than 64 levels.
+///         the item is written). An enum is written too. A value of another type is written when its type is in the
+///         <see cref="MetadataTypeRegistry" /> that the writer passes; otherwise, it stays in the process: it is left out when the item
+///         is written, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels.
 ///     </para>
 ///     <para>
-///         The text of the item has the type of each value (see <see cref="Write" />), so another .NET process reads a value as the
+///         The text of the item has the type of each value (see <see cref="Write()" />), so another .NET process reads a value as the
 ///         type that it had, a list as a read-only list and a dictionary as a read-only dictionary.
 ///     </para>
 ///     <para>
@@ -113,7 +114,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     }
 
     /// <summary>
-    ///     Reads an item from the text that <see cref="Write" /> returned.
+    ///     Reads an item from the text that <see cref="Write()" /> returned.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -123,8 +124,9 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     ///     </para>
     ///     <para>
     ///         A text of plain JSON is read too. A number without a type is a <see cref="long" />, or the first of <see cref="ulong" />,
-    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not written with
-    ///         its type, or with a text that its type cannot read, is read as that text.
+    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not known here
+    ///         (e.g., an enum or a type of an application), or with a text that its type cannot read, is an
+    ///         <see cref="UnresolvedMetadataValue" />, which is written back unchanged.
     ///     </para>
     /// </remarks>
     /// <param name="value">The written text: a JSON object.</param>
@@ -136,6 +138,34 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     public static bool TryRead(string? value, [NotNullWhen(true)] out InternalMetadata? item)
     {
         item = MetadataDictionary.TryRead(value, out var dictionary)
+            ? new InternalMetadata(dictionary)
+            : null;
+
+        return item is not null;
+    }
+
+    /// <summary>
+    ///     Reads an item from the text that <see cref="Write(MetadataTypeRegistry)" /> returned, with the values of the registered types.
+    /// </summary>
+    /// <remarks>
+    ///     A value of a registered type is read as that type. The other values are read as <see cref="TryRead(string, out InternalMetadata)" />
+    ///     reads them: one whose type is not known, or whose text its type cannot read, is an <see cref="UnresolvedMetadataValue" />.
+    /// </remarks>
+    /// <param name="value">The written text: a JSON object.</param>
+    /// <param name="registry">The registered types. The registry becomes read-only.</param>
+    /// <param name="item">
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, or is nested deeper than an item
+    ///     writes.
+    /// </param>
+    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    public static bool TryRead(string? value, MetadataTypeRegistry registry, [NotNullWhen(true)] out InternalMetadata? item)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.MakeReadOnly();
+
+        item = MetadataDictionary.TryRead(value, out var dictionary, registry)
             ? new InternalMetadata(dictionary)
             : null;
 
@@ -186,11 +216,11 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The text has the type of each value, so that <see cref="TryRead" /> gives values of the same types, also in another .NET
+    ///         The text has the type of each value, so that <see cref="TryRead(string, out InternalMetadata)" /> gives values of the same types, also in another .NET
     ///         process. A <see langword="null" />, a <see cref="string" /> and a <see cref="bool" /> are written as JSON holds them, a list
     ///         as an array and a dictionary as an object. A character, a number, a date, a time, a duration and an identifier are written
     ///         as an object with the full name of the type and the text of the value in one invariant format, e.g.,
-    ///         <c>{"$type":"System.DateOnly","$text":"2026-12-18"}</c>.
+    ///         <c>{"$type":"System.DateOnly","$text":"2026-12-18"}</c>. So is an enum, with its name as the text.
     ///     </para>
     ///     <para>
     ///         A dictionary that has the key <c>$type</c> or <c>$members</c> is written as <c>{"$members":{…}}</c>, so that it is not read
@@ -198,9 +228,30 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     ///         type that is not written is left out.
     ///     </para>
     /// </remarks>
-    /// <returns>The text, which <see cref="TryRead" /> reads back as the same values.</returns>
+    /// <returns>The text, which <see cref="TryRead(string, out InternalMetadata)" /> reads back as the same values.</returns>
     public string Write()
     {
-        return _values.Write();
+        return _values.Write(MetadataConversion.Typed);
+    }
+
+    /// <summary>
+    ///     Writes the item as a text, as <see cref="Write()" /> does, also with the values of the registered types.
+    /// </summary>
+    /// <remarks>
+    ///     A value of a registered type is written with the name of its type and its text, e.g.,
+    ///     <c>{"$type":"MyApp.Money","$text":"12.50 CAD"}</c>; the text of a type that was registered with its JSON type information is its
+    ///     JSON. A value of a type that is neither built in nor registered is left out, as is one whose function throws.
+    /// </remarks>
+    /// <param name="registry">The registered types. The registry becomes read-only.</param>
+    /// <returns>The text, which <see cref="TryRead(string, MetadataTypeRegistry, out InternalMetadata)" /> reads back as the same values.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    public string Write(MetadataTypeRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.MakeReadOnly();
+        var conversion = new MetadataConversion(true, registry);
+
+        return _values.Write(conversion);
     }
 }

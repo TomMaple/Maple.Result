@@ -118,19 +118,19 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     // The text of a boolean, a number or a text; the items of a list; the members of an object; null for no value.
     private readonly object? _content;
 
-    // The type that the value was converted from, for a value whose text does not tell its type (e.g., a number or a date); null for a
+    // The name of the type that the value was converted from, for a value whose text does not tell its type (e.g., a number or a date); null for a
     // value that JSON holds as it is (nothing, a boolean, a text, a list or an object) and for a value that was read from JSON.
-    private readonly Type? _type;
+    private readonly string? _typeName;
 
     #endregion
 
     #region constructors
 
-    private MetadataValue(MetadataValueKind kind, object? content, Type? type = null)
+    private MetadataValue(MetadataValueKind kind, object? content, string? typeName = null)
     {
         Kind = kind;
         _content = content;
-        _type = type;
+        _typeName = typeName;
     }
 
     #endregion
@@ -250,8 +250,9 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     ///         </item>
     ///     </list>
     ///     <para>
-    ///         A value type is also read as its nullable form (e.g., an <see cref="int" /> as an <c>int?</c>). A value is not read as
-    ///         any other type, e.g., an <see cref="object" />, an interface or an enum.
+    ///         A value type is also read as its nullable form (e.g., an <see cref="int" /> as an <c>int?</c>). An enum is
+    ///         read from a number, and from a text that has the name of a member or its number. A value is not read as any other type,
+    ///         e.g., an <see cref="object" /> or an interface.
     ///     </para>
     ///     <para>
     ///         A number is never read as a text, and a text of digits never as a number; a value that holds nothing is not read. This
@@ -267,6 +268,15 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     {
         if (Readers.TryGetValue(typeof(T), out var reader))
             return ((Reader<T>)reader)(this, out value);
+
+        var type = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+
+        if (type.IsEnum
+            && TryReadEnum(type, out var enumValue))
+        {
+            value = (T)enumValue;
+            return true;
+        }
 
         value = default;
 
@@ -309,7 +319,7 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
     private static MetadataValue FromCharacter(char character)
     {
         var text = character.ToString();
-        return new MetadataValue(MetadataValueKind.String, text, typeof(char));
+        return new MetadataValue(MetadataValueKind.String, text, typeof(char).FullName);
     }
 
     private static MetadataValue FromFloat<TFloat>(TFloat number)
@@ -322,14 +332,14 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
 
         var text = number.ToString(RoundTripFormat, CultureInfo.InvariantCulture);
 
-        return new MetadataValue(kind, text, typeof(TFloat));
+        return new MetadataValue(kind, text, typeof(TFloat).FullName);
     }
 
     private static MetadataValue FromFormatted<TValue>(TValue value, string? format)
         where TValue : struct, IFormattable
     {
         var text = value.ToString(format, CultureInfo.InvariantCulture);
-        return new MetadataValue(MetadataValueKind.String, text, typeof(TValue));
+        return new MetadataValue(MetadataValueKind.String, text, typeof(TValue).FullName);
     }
 
     internal static MetadataValue FromItems(MetadataValue[] items)
@@ -348,7 +358,7 @@ internal readonly partial struct MetadataValue : IEquatable<MetadataValue>
         where TNumber : struct, IFormattable
     {
         var text = number.ToString(null, CultureInfo.InvariantCulture);
-        return new MetadataValue(MetadataValueKind.Number, text, typeof(TNumber));
+        return new MetadataValue(MetadataValueKind.Number, text, typeof(TNumber).FullName);
     }
 
     private static MetadataValue FromText(string? text)

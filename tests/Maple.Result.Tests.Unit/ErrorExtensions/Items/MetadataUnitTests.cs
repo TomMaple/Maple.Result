@@ -474,7 +474,7 @@ public class MetadataUnitTests
     public void Write_ValueOfATypeThatIsNotBuiltIn_LeavesItOut()
     {
         // Arrange
-        var sut = Sut.Empty.With("limit", 100).With("version", new Version(1, 2)).With("day", DayOfWeek.Friday);
+        var sut = Sut.Empty.With("limit", 100).With("version", new Version(1, 2));
 
         // Act
         var result = sut.Write();
@@ -667,14 +667,14 @@ public class MetadataUnitTests
     }
 
     [Fact]
-    public void TryRead_TypeNameThatIsNotBuiltIn_ReadsTheText()
+    public void TryRead_TypeNameThatIsNotBuiltIn_KeepsTheTypeNameAndTheText()
     {
         // Act
         var result = Sut.TryRead("""{"plan":{"$type":"Acme.Plan","$text":"basic"}}""", out var sut);
 
         // Assert
         result.ShouldBeTrue();
-        sut!.Values["plan"].ShouldBe("basic");
+        sut!.Values["plan"].ShouldBe(new UnresolvedMetadataValue("Acme.Plan", "basic"));
     }
 
     [Theory]
@@ -685,7 +685,7 @@ public class MetadataUnitTests
     [InlineData("System.Char", "ab")]
     [InlineData("System.Guid", "1")]
     [InlineData("System.DateOnly", "18.12.2026")]
-    public void TryRead_TextThatTheTypeCannotRead_ReadsTheText(string typeName, string text)
+    public void TryRead_TextThatTheTypeCannotRead_KeepsTheTypeNameAndTheText(string typeName, string text)
     {
         // Arrange
         var json = "{\"value\":" + MetadataValueTestData.Typed(typeName, text) + "}";
@@ -695,7 +695,7 @@ public class MetadataUnitTests
 
         // Assert
         result.ShouldBeTrue();
-        sut!.Values["value"].ShouldBe(text);
+        sut!.Values["value"].ShouldBe(new UnresolvedMetadataValue(typeName, text));
     }
 
     [Theory]

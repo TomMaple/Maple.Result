@@ -17,7 +17,7 @@ Adds values to the metadata of an [Error](../Error/Error.md), or of the error th
 
 
 ## WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L135" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L138" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with the values of a sequence under their keys of its metadata.
 
@@ -52,7 +52,7 @@ error = error.WithMetadata(values);
 
 
 ## WithMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L156" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L159" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with the values under their keys of its metadata.
 
@@ -84,7 +84,7 @@ error = error.WithMetadata(("limit", 100), ("unit", "reports"));
 
 
 ## WithMetadata(Error, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L114" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L117" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with a value under a key of its metadata.
 
@@ -123,7 +123,7 @@ var error = Error.LimitExceeded(
 
 
 ## WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L241" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L244" target="_blank">MetadataExtensions.cs</a>
 
 Sets the values of a sequence under their keys of the metadata.
 
@@ -153,7 +153,7 @@ The `builder`, the `metadata` or one of the keys is `null`; no value is set then
 
 
 ## WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L261" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L264" target="_blank">MetadataExtensions.cs</a>
 
 Sets the values under their keys of the metadata.
 
@@ -182,7 +182,7 @@ The `builder` or one of the keys is `null`; no value is set then.
 
 
 ## WithMetadata(ErrorBuilder, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L219" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L222" target="_blank">MetadataExtensions.cs</a>
 
 Sets a value under a key of the metadata.
 

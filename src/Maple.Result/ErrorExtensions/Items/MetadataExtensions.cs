@@ -64,8 +64,11 @@ public static class MetadataExtensions
         ///         with plain values. A value type is also read as its nullable form.
         ///     </para>
         ///     <para>
-        ///         A number is never read as a text, a text of digits never as a number, and neither of them as an enum. A
-        ///         <see langword="null" /> is not read.
+        ///         An enum is read from the name of a member, in any case, and from its number, and it is converted to its name as a
+        ///         text. An <see cref="UnresolvedMetadataValue" /> is converted as its text is.
+        ///     </para>
+        ///     <para>
+        ///         A number is never read as a text, and a text of digits never as a number. A <see langword="null" /> is not read.
         ///     </para>
         /// </remarks>
         /// <typeparam name="T">The type to read the value as.</typeparam>

@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L83" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L84" target="_blank">InternalMetadata.cs</a>
 
 Gets the values by their keys, as they were given.
 
@@ -18,7 +18,7 @@ The values of the item, each as the object that was added. A key is found whatev
 ## Remarks
 `error.GetInternalMetadata()` ([InternalMetadataExtensions.GetInternalMetadata](../InternalMetadataExtensions/InternalMetadataExtensions_GetInternalMetadata.md)) returns this dictionary for the item of an error, and an empty one for an error without the item.
 
-The values of an item that was read from its text have the types that they were written with, see [TryRead(String, InternalMetadata)](InternalMetadata_TryRead.md). To read a value as a type, whatever the item was created from, use [TryGetInternalMetadata](../InternalMetadataExtensions/InternalMetadataExtensions_TryGetInternalMetadata.md).
+The values of an item that was read from its text have the types that they were written with, see [TryRead(String, InternalMetadata)](InternalMetadata_TryRead.md#tryreadstring-internalmetadata). To read a value as a type, whatever the item was created from, use [TryGetInternalMetadata](../InternalMetadataExtensions/InternalMetadataExtensions_TryGetInternalMetadata.md).
 
 ## See Also
 * [InternalMetadata](InternalMetadata.md)

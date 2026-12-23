@@ -13,7 +13,7 @@ Determines whether an item is equal to the current [InternalMetadata](InternalMe
 
 
 ## Equals(InternalMetadata)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L90" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L91" target="_blank">InternalMetadata.cs</a>
 
 Determines whether the specified item has equal values under the same keys.
 
@@ -59,7 +59,7 @@ Console.WriteLine(number.Equals(longNumber)); // False
 
 
 ## Equals(Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L101" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L102" target="_blank">InternalMetadata.cs</a>
 
 Determines whether the specified object is a [InternalMetadata](InternalMetadata.md) that is equal to the current one.
 

@@ -12,6 +12,7 @@ using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 
 namespace Maple.Results;
 
@@ -40,13 +41,14 @@ namespace Maple.Results;
 ///         it. These types are written, to a response and to the text of the item: <see langword="null" />, a <see cref="string" />, a
 ///         <see cref="bool" />, a <see cref="char" />, the numeric types, <see cref="DateTimeOffset" />, <see cref="DateTime" />,
 ///         <see cref="DateOnly" />, <see cref="TimeOnly" />, <see cref="TimeSpan" />, <see cref="Guid" />, a
-///         <see cref="System.Text.Json.JsonElement" />, and a list or a dictionary with text keys of such values (any
+///         <see cref="JsonElement" />, and a list or a dictionary with text keys of such values (any
 ///         <see cref="System.Collections.IEnumerable" /> or <see cref="System.Collections.IDictionary" />, which is enumerated when
-///         the item is written). A value of another type stays in the process: it is left out when the item is written, and so is a
-///         list or a dictionary that holds one, or that is nested deeper than 64 levels.
+///         the item is written). An enum is written too. A value of another type is written when its type is in the
+///         <see cref="MetadataTypeRegistry" /> that the writer passes; otherwise, it stays in the process: it is left out when the item
+///         is written, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels.
 ///     </para>
 ///     <para>
-///         The text of the item has the type of each value (see <see cref="Write" />), so another .NET process reads a value as the
+///         The text of the item has the type of each value (see <see cref="Write()" />), so another .NET process reads a value as the
 ///         type that it had, a list as a read-only list and a dictionary as a read-only dictionary. A response has no types: a value that
 ///         is read from one is a plain value (see <see cref="TryReadValue" />).
 ///     </para>
@@ -134,11 +136,42 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     The values. A value is <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (a
     ///     <see cref="long" />, or the first of <see cref="ulong" />, <see cref="decimal" /> and <see cref="double" /> that holds it), a
     ///     read-only list or a read-only dictionary of such values. A character, a date, a time, a duration and an identifier are a
-    ///     <see cref="string" /> in one invariant format.
+    ///     <see cref="string" /> in one invariant format, and an enum is its number.
     /// </returns>
     public IReadOnlyDictionary<string, object?> GetValue()
     {
-        return _values.ToPlainMembers();
+        return _values.ToPlainMembers(MetadataConversion.Plain);
+    }
+
+    /// <summary>
+    ///     Returns the values as plain values, each under its key, also those of the registered types.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         A value of a type that was registered with its JSON type information is the plain value of its JSON (e.g., a read-only
+    ///         dictionary), and a value of any other registered type is its text. A value of a type that is neither built in nor registered
+    ///         is left out, as is one whose function or converter throws.
+    ///     </para>
+    ///     <para>
+    ///         An enum is written as the <paramref name="options" /> say, e.g., as a text with a
+    ///         <see cref="System.Text.Json.Serialization.JsonStringEnumConverter" />. It is its number when there are no options, or when
+    ///         they have no information for its type (e.g., under Native AOT). Options without a
+    ///         <see cref="JsonSerializerOptions.TypeInfoResolver" /> get the default one and become read-only, as when a
+    ///         <see cref="JsonSerializer" /> uses them.
+    ///     </para>
+    /// </remarks>
+    /// <param name="registry">The registered types. The registry becomes read-only.</param>
+    /// <param name="options">The options of the host that writes the response.</param>
+    /// <returns>The values, as <see cref="GetValue()" /> returns them.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    public IReadOnlyDictionary<string, object?> GetValue(MetadataTypeRegistry registry, JsonSerializerOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.MakeReadOnly();
+        var conversion = new MetadataConversion(false, registry, options);
+
+        return _values.ToPlainMembers(conversion);
     }
 
     /// <inheritdoc />
@@ -148,7 +181,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     }
 
     /// <summary>
-    ///     Reads an item from the text that <see cref="Write" /> returned.
+    ///     Reads an item from the text that <see cref="Write()" /> returned.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -158,8 +191,9 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     </para>
     ///     <para>
     ///         A text of plain JSON is read too. A number without a type is a <see cref="long" />, or the first of <see cref="ulong" />,
-    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not written with
-    ///         its type, or with a text that its type cannot read, is read as that text.
+    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not known here
+    ///         (e.g., an enum or a type of an application), or with a text that its type cannot read, is an
+    ///         <see cref="UnresolvedMetadataValue" />, which is written back unchanged.
     ///     </para>
     /// </remarks>
     /// <param name="value">The written text: a JSON object.</param>
@@ -178,11 +212,39 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     }
 
     /// <summary>
-    ///     Reads an item from the value that <see cref="GetValue" /> returned: each entry becomes a plain value (see
-    ///     <see cref="TryRead" />).
+    ///     Reads an item from the text that <see cref="Write(MetadataTypeRegistry)" /> returned, with the values of the registered types.
+    /// </summary>
+    /// <remarks>
+    ///     A value of a registered type is read as that type. The other values are read as <see cref="TryRead(string, out Metadata)" />
+    ///     reads them: one whose type is not known, or whose text its type cannot read, is an <see cref="UnresolvedMetadataValue" />.
+    /// </remarks>
+    /// <param name="value">The written text: a JSON object.</param>
+    /// <param name="registry">The registered types. The registry becomes read-only.</param>
+    /// <param name="item">
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, or is nested deeper than an item
+    ///     writes.
+    /// </param>
+    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    public static bool TryRead(string? value, MetadataTypeRegistry registry, [NotNullWhen(true)] out Metadata? item)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.MakeReadOnly();
+
+        item = MetadataDictionary.TryRead(value, out var dictionary, registry)
+            ? new Metadata(dictionary)
+            : null;
+
+        return item is not null;
+    }
+
+    /// <summary>
+    ///     Reads an item from the value that <see cref="GetValue()" /> returned: each entry becomes a plain value (see
+    ///     <see cref="TryRead(string, out Metadata)" />).
     /// </summary>
     /// <param name="value">
-    ///     A dictionary with text keys of plain values or JSON elements, or a <see cref="System.Text.Json.JsonElement" /> that is an object.
+    ///     A dictionary with text keys of plain values or JSON elements, or a <see cref="JsonElement" /> that is an object.
     /// </param>
     /// <param name="item">The item, or <see langword="null" /> if no entry was read.</param>
     /// <returns>
@@ -242,21 +304,42 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The text has the type of each value, so that <see cref="TryRead" /> gives values of the same types, also in another .NET
+    ///         The text has the type of each value, so that <see cref="TryRead(string, out Metadata)" /> gives values of the same types, also in another .NET
     ///         process. A <see langword="null" />, a <see cref="string" /> and a <see cref="bool" /> are written as JSON holds them, a list
     ///         as an array and a dictionary as an object. A character, a number, a date, a time, a duration and an identifier are written
     ///         as an object with the full name of the type and the text of the value in one invariant format, e.g.,
-    ///         <c>{"$type":"System.DateOnly","$text":"2026-12-18"}</c>.
+    ///         <c>{"$type":"System.DateOnly","$text":"2026-12-18"}</c>. So is an enum, with its name as the text.
     ///     </para>
     ///     <para>
     ///         A dictionary that has the key <c>$type</c> or <c>$members</c> is written as <c>{"$members":{…}}</c>, so that it is not read
-    ///         as a value with its type. A <see cref="System.Text.Json.JsonElement" /> is written as its JSON, without types. A value of a
+    ///         as a value with its type. A <see cref="JsonElement" /> is written as its JSON, without types. A value of a
     ///         type that is not written is left out.
     ///     </para>
     /// </remarks>
-    /// <returns>The text, which <see cref="TryRead" /> reads back as the same values.</returns>
+    /// <returns>The text, which <see cref="TryRead(string, out Metadata)" /> reads back as the same values.</returns>
     public string Write()
     {
-        return _values.Write();
+        return _values.Write(MetadataConversion.Typed);
+    }
+
+    /// <summary>
+    ///     Writes the item as a text, as <see cref="Write()" /> does, also with the values of the registered types.
+    /// </summary>
+    /// <remarks>
+    ///     A value of a registered type is written with the name of its type and its text, e.g.,
+    ///     <c>{"$type":"MyApp.Money","$text":"12.50 CAD"}</c>; the text of a type that was registered with its JSON type information is its
+    ///     JSON. A value of a type that is neither built in nor registered is left out, as is one whose function throws.
+    /// </remarks>
+    /// <param name="registry">The registered types. The registry becomes read-only.</param>
+    /// <returns>The text, which <see cref="TryRead(string, MetadataTypeRegistry, out Metadata)" /> reads back as the same values.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    public string Write(MetadataTypeRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.MakeReadOnly();
+        var conversion = new MetadataConversion(true, registry);
+
+        return _values.Write(conversion);
     }
 }
