@@ -14,3 +14,5 @@ MR0004 | Usage | Error | A side effect method drops the result of its function
 MR0005 | Usage | Warning | IfSuccess or IfError ignores the value of its function
 MR0006 | Usage | Warning | A result is discarded
 MR0007 | Usage | Warning | A segment of ErrorDetail.Pointer is never a name or an index
+MR0008 | Usage | Warning | A metadata key is one that a response cannot have
+MR0009 | Usage | Warning | A metadata value is of a type that is not written
