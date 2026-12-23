@@ -26,10 +26,12 @@ internal sealed class KnownTypes
 
     #endregion
 
-    #region read-only fields
+    #region fields
 
     private readonly INamedTypeSymbol? _error;
     private readonly INamedTypeSymbol? _errorDetail;
+    private readonly INamedTypeSymbol? _metadata;
+    private readonly INamedTypeSymbol? _metadataExtensions;
     private readonly INamedTypeSymbol? _operationResult;
     private readonly INamedTypeSymbol? _result;
     private readonly INamedTypeSymbol? _resultOfT;
@@ -48,6 +50,8 @@ internal sealed class KnownTypes
         _resultOfT = compilation.GetTypeByMetadataName("Maple.Results.Result`1");
         _error = compilation.GetTypeByMetadataName("Maple.Results.Error");
         _errorDetail = compilation.GetTypeByMetadataName("Maple.Results.ErrorDetail");
+        _metadata = compilation.GetTypeByMetadataName("Maple.Results.Metadata");
+        _metadataExtensions = compilation.GetTypeByMetadataName("Maple.Results.MetadataExtensions");
         _operationResult = compilation.GetTypeByMetadataName("Maple.Results.IOperationResult");
         _task = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task");
         _taskOfT = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task`1");
@@ -105,6 +109,28 @@ internal sealed class KnownTypes
     /// </summary>
     public bool IsErrorDetailPointer(IMethodSymbol method)
         => method.Name == "Pointer" && Same(method.ContainingType, _errorDetail);
+
+    /// <summary>
+    ///     Whether the <paramref name="type" /> is a <c>KeyValuePair&lt;TKey, TValue&gt;</c>, or the static class with its <c>Create</c>.
+    /// </summary>
+    public static bool IsKeyValuePair(ITypeSymbol? type)
+        => type is { Name: "KeyValuePair", ContainingNamespace: { Name: "Generic", ContainingNamespace.Name: "Collections" } };
+
+    /// <summary>
+    ///     Whether the <paramref name="method" /> adds values to the metadata that is part of a response: <c>Metadata.With</c>, or an overload
+    ///     of <c>MetadataExtensions.WithMetadata</c>.
+    /// </summary>
+    /// <remarks>
+    ///     The type that contains a member of an extension block is the block, unless the method is called in its static form.
+    /// </remarks>
+    public bool IsMetadataSetter(IMethodSymbol method)
+        => method.Name switch
+        {
+            "With" => Same(method.ContainingType, _metadata),
+            "WithMetadata" => Same(method.ContainingType, _metadataExtensions)
+                || Same(method.ContainingType?.ContainingType, _metadataExtensions),
+            _ => false,
+        };
 
     /// <summary>
     ///     Whether the <paramref name="type" /> is <c>IOperationResult</c>, the interface of <c>Result</c> and <c>Result&lt;T&gt;</c>.

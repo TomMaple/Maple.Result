@@ -12,7 +12,7 @@ public Metadata With(string key, object? value);
 
 ### Parameters
 #### `key` [String](https://learn.microsoft.com/dotnet/api/system.string)
-The key. A key that differs only in case from a stored one replaces it, with its spelling. Any key is stored, also one that a response cannot have.
+The key. A key that differs only in case from a stored one replaces it, with its spelling. Any key is stored, also one that a response cannot have, which the analyzer reports where it is a constant ([MR0008](../../Analyzers/MR0008.md)).
 
 #### `value` [Object](https://learn.microsoft.com/dotnet/api/system.object)
 The value, of any type. It is stored as it is.

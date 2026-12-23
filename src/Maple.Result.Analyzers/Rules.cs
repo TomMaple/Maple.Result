@@ -54,6 +54,11 @@ public static partial class Rules
     /// </summary>
     public const string InvalidPointerSegmentId = "MR0007";
 
+    /// <summary>
+    ///     MR0008: a metadata key is one that a response cannot have.
+    /// </summary>
+    public const string UnwritableMetadataKeyId = "MR0008";
+
     #endregion
 
     #region properties
@@ -185,6 +190,19 @@ public static partial class Rules
                      + "The task is discarded: the method returns before it completes, and its exception is lost.",
         helpLinkUri: HelpLinkBase + UnawaitedTaskId + ".md",
         customTags: ErrorTags);
+
+    internal static readonly DiagnosticDescriptor UnwritableMetadataKey = new(
+        UnwritableMetadataKeyId,
+        "A metadata key is one that a response cannot have",
+        // {0}: the key as a literal; {1}: what is wrong with it.
+        "The metadata value of the key {0} is left out of a response, as the key {1}. Use another key, or the internal metadata for a value that is not "
+        + "for the clients.",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "Each metadata value is a member of its own in a problem details response. A value whose key is the name of a member of the format "
+                     + "(e.g., title), is empty, or starts or ends with white space stays in the error and is left out of the response, without an exception.",
+        helpLinkUri: HelpLinkBase + UnwritableMetadataKeyId + ".md");
 
     #endregion
 }
