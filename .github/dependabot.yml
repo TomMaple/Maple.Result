@@ -4,7 +4,8 @@
 # Titles start with "chore(deps)" so they pass the PR title check and stay out of the release notes.
 # The 7-day cooldown skips releases younger than a week; it does not delay security updates.
 # NuGet minor and patch updates are grouped (and merged automatically, see dependabot-auto-merge.yml);
-# majors arrive as separate pull requests. The compiler packages of the analyzers are ignored (see below).
+# majors arrive as separate pull requests. The compiler packages of the analyzers, and the majors of the packages versioned
+# with .NET, are ignored (see below).
 
 version: 2
 updates:
@@ -26,6 +27,17 @@ updates:
     ignore:
       - dependency-name: "Microsoft.CodeAnalysis.CSharp"
       - dependency-name: "Microsoft.CodeAnalysis.CSharp.Workspaces"
+      # Packages versioned with .NET: the major version is the .NET version (10.x = .NET 10). The projects target
+      # net10.0, so a major update means the next .NET; it comes by hand with the change of the target framework.
+      # Minor and patch updates (10.0.x) still arrive and merge automatically. A System.* package is named exactly:
+      # a wildcard would also catch packages with versions of their own (e.g., System.IO.Abstractions).
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      # Only the code-fix tests reference it, to override a vulnerable version; this entry goes with that reference.
+      - dependency-name: "System.Security.Cryptography.Pkcs"
+        update-types: ["version-update:semver-major"]
     groups:
       nuget-minor-patch:
         patterns:
