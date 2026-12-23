@@ -40,7 +40,7 @@ namespace Maple.Results.Analyzers.CodeFixes;
 /// </remarks>
 internal sealed class AwaitedCall
 {
-    #region read-only fields
+    #region fields
 
     private readonly SyntaxNode? _function;
     private readonly bool _functionReturnsValue;
@@ -337,10 +337,10 @@ internal sealed class AwaitedCall
     /// </summary>
     private sealed class ReturnRewriter : CSharpSyntaxRewriter
     {
-        #region read-only fields
+        #region fields
 
-        private readonly bool _returnsValue;
         private readonly BlockSyntax _body;
+        private readonly bool _returnsValue;
 
         #endregion
 

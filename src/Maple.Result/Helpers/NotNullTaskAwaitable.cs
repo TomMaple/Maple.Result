@@ -20,9 +20,14 @@ namespace Maple.Results.Helpers;
 /// </summary>
 internal readonly struct NotNullTaskAwaitable<T> : ICriticalNotifyCompletion
 {
-    #region read-only fields
+    #region dependencies
 
     private readonly ConfiguredTaskAwaitable<T>.ConfiguredTaskAwaiter _awaiter;
+
+    #endregion
+
+    #region fields
+
     private readonly bool _isAwaitedOperation;
     private readonly string _name;
 
