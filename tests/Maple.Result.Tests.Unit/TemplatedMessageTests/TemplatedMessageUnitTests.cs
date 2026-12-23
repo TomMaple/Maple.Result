@@ -17,7 +17,7 @@ namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 
 public class TemplatedMessageUnitTests
 {
-    #region read-only fields
+    #region fields
 
     private readonly JsonSerializerOptions _jsonSerializerOptions = new()
     {

@@ -87,6 +87,7 @@ internal static class Guard
     internal static TTask EnsureNotNullTask<TTask>([NotNull] TTask? task, string functionName)
         where TTask : Task
     {
-        return task ?? throw new InvalidOperationException($"The function ‘{functionName}’ returned a null task.");
+        return task
+            ?? throw new InvalidOperationException($"The function ‘{functionName}’ returned a null task.");
     }
 }

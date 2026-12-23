@@ -255,7 +255,7 @@ public sealed partial record Result : IOperationResult
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed record Result<T> : IOperationResult
 {
-    #region read-only fields
+    #region fields
 
     private readonly T _value;
 
