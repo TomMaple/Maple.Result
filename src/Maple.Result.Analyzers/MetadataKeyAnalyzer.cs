@@ -13,9 +13,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Linq;
 
 namespace Maple.Results.Analyzers;
 
@@ -25,10 +23,8 @@ namespace Maple.Results.Analyzers;
 ///     that writes the response leaves it out.
 /// </summary>
 /// <remarks>
-///     The keys are those of <c>WithMetadata</c> (of an error and of a builder) and of <c>Metadata.With</c>. In a call with several values,
-///     they are looked for in what is written in the call: tuples, key-value pairs, and the initializer of a dictionary or another collection.
-///     The keys of a collection that is built elsewhere are not known. The internal metadata is not part of a response, so its keys are not
-///     looked at.
+///     The keys are those of <c>WithMetadata</c> (of an error and of a builder) and of <c>Metadata.With</c>, as they are written in the call
+///     (see <see cref="MetadataEntries" />). The internal metadata is not part of a response, so its keys are not looked at.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MetadataKeyAnalyzer : ResultAnalyzer
@@ -36,9 +32,7 @@ public sealed class MetadataKeyAnalyzer : ResultAnalyzer
     #region consts
 
     private const string EmptyReason = "is empty";
-    private const string KeyParameter = "key";
     private const string MemberNameReason = "is the name of a member of the problem details";
-    private const string MetadataParameter = "metadata";
     private const string PaddedReason = "starts or ends with white space";
 
     // The names of the format, see docs/problem-details.md. Clients often read JSON ignoring case, so a name in another case collides too.
@@ -71,48 +65,20 @@ public sealed class MetadataKeyAnalyzer : ResultAnalyzer
         if (!types.IsMetadataSetter(invocation.TargetMethod))
             return;
 
-        // An extension method also has the receiver as an argument when it is called in its static form.
-        foreach (var argument in invocation.Arguments)
+        foreach (var (key, _) in MetadataEntries.WrittenIn(invocation))
         {
-            var keys = argument.Parameter?.Name switch
-            {
-                KeyParameter => [argument.Value],
-                MetadataParameter => WrittenKeys(argument.Value),
-                _ => [],
-            };
+            if (key?.ConstantValue is not { HasValue: true, Value: string text })
+                continue;
 
-            foreach (var key in keys)
-            {
-                if (key.ConstantValue is not { HasValue: true, Value: string text })
-                    continue;
+            if (Reason(text) is not { } reason)
+                continue;
 
-                if (Reason(text) is not { } reason)
-                    continue;
-
-                var location = key.Syntax.GetLocation();
-                var literal = SymbolDisplay.FormatLiteral(text, true);
-                var diagnostic = Diagnostic.Create(Rules.UnwritableMetadataKey, location, literal, reason);
-                context.ReportDiagnostic(diagnostic);
-            }
+            var location = key.Syntax.GetLocation();
+            var literal = SymbolDisplay.FormatLiteral(text, true);
+            var diagnostic = Diagnostic.Create(Rules.UnwritableMetadataKey, location, literal, reason);
+            context.ReportDiagnostic(diagnostic);
         }
     }
-
-    /// <summary>
-    ///     Returns the keys of an element of the initializer of a collection: <c>["limit"] = 100</c>, <c>{ "limit", 100 }</c>, or a pair.
-    /// </summary>
-    private static IEnumerable<IOperation> InitializerKeys(IOperation initializer)
-        => initializer switch
-        {
-            ISimpleAssignmentOperation { Target: IPropertyReferenceOperation { Arguments: { Length: 1 } indexes } } => [indexes[0].Value],
-            IInvocationOperation { Arguments: { Length: 1 } pairs } => WrittenKeys(pairs[0].Value),
-            IInvocationOperation add => KeyArgument(add.Arguments),
-            _ => [],
-        };
-
-    private static IEnumerable<IOperation> KeyArgument(ImmutableArray<IArgumentOperation> arguments)
-        => arguments
-            .Where(static argument => argument.Parameter?.Name == KeyParameter)
-            .Select(static argument => argument.Value);
 
     /// <summary>
     ///     Returns what is wrong with the <paramref name="key" />, or <see langword="null" /> for a key that a response can have.
@@ -132,22 +98,6 @@ public sealed class MetadataKeyAnalyzer : ResultAnalyzer
             ? MemberNameReason
             : null;
     }
-
-    /// <summary>
-    ///     Returns the keys that are written in the <paramref name="operation" />: a pair, or a collection of pairs.
-    /// </summary>
-    private static IEnumerable<IOperation> WrittenKeys(IOperation operation)
-        => operation switch
-        {
-            IConversionOperation conversion => WrittenKeys(conversion.Operand),
-            ICollectionExpressionOperation collection => collection.Elements.SelectMany(WrittenKeys),
-            IArrayCreationOperation { Initializer: { } initializer } => initializer.ElementValues.SelectMany(WrittenKeys),
-            ITupleOperation tuple => [tuple.Elements[0]],
-            IObjectCreationOperation creation when KnownTypes.IsKeyValuePair(creation.Type) => KeyArgument(creation.Arguments),
-            IObjectCreationOperation { Initializer: { } initializer } => initializer.Initializers.SelectMany(InitializerKeys),
-            IInvocationOperation create when KnownTypes.IsKeyValuePair(create.TargetMethod.ContainingType) => KeyArgument(create.Arguments),
-            _ => [],
-        };
 
     #endregion
 }
