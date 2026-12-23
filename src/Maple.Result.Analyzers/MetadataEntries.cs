@@ -17,7 +17,7 @@ using System.Linq;
 namespace Maple.Results.Analyzers;
 
 /// <summary>
-///     Finds the keys and the values that are written in a call that adds values to the metadata of an error, for MR0008.
+///     Finds the keys and the values that are written in a call that adds values to the metadata of an error, for MR0008 and MR0009.
 /// </summary>
 /// <remarks>
 ///     In a call with several values, they are looked for in tuples, key-value pairs, and the initializer of a dictionary or another collection.

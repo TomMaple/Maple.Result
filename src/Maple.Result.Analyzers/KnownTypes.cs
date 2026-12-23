@@ -30,8 +30,11 @@ internal sealed class KnownTypes
 
     private readonly INamedTypeSymbol? _error;
     private readonly INamedTypeSymbol? _errorDetail;
+    private readonly INamedTypeSymbol? _internalMetadata;
+    private readonly INamedTypeSymbol? _internalMetadataExtensions;
     private readonly INamedTypeSymbol? _metadata;
     private readonly INamedTypeSymbol? _metadataExtensions;
+    private readonly INamedTypeSymbol? _metadataTypeRegistry;
     private readonly INamedTypeSymbol? _operationResult;
     private readonly INamedTypeSymbol? _result;
     private readonly INamedTypeSymbol? _resultOfT;
@@ -50,8 +53,11 @@ internal sealed class KnownTypes
         _resultOfT = compilation.GetTypeByMetadataName("Maple.Results.Result`1");
         _error = compilation.GetTypeByMetadataName("Maple.Results.Error");
         _errorDetail = compilation.GetTypeByMetadataName("Maple.Results.ErrorDetail");
+        _internalMetadata = compilation.GetTypeByMetadataName("Maple.Results.InternalMetadata");
+        _internalMetadataExtensions = compilation.GetTypeByMetadataName("Maple.Results.InternalMetadataExtensions");
         _metadata = compilation.GetTypeByMetadataName("Maple.Results.Metadata");
         _metadataExtensions = compilation.GetTypeByMetadataName("Maple.Results.MetadataExtensions");
+        _metadataTypeRegistry = compilation.GetTypeByMetadataName("Maple.Results.MetadataTypeRegistry");
         _operationResult = compilation.GetTypeByMetadataName("Maple.Results.IOperationResult");
         _task = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task");
         _taskOfT = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task`1");
@@ -111,6 +117,18 @@ internal sealed class KnownTypes
         => method.Name == "Pointer" && Same(method.ContainingType, _errorDetail);
 
     /// <summary>
+    ///     Whether the <paramref name="method" /> adds values to the internal metadata: <c>InternalMetadata.With</c>, or an overload of
+    ///     <c>InternalMetadataExtensions.WithInternalMetadata</c>.
+    /// </summary>
+    public bool IsInternalMetadataSetter(IMethodSymbol method)
+        => method.Name switch
+        {
+            "With" => Same(method.ContainingType, _internalMetadata),
+            "WithInternalMetadata" => IsExtensionOf(method, _internalMetadataExtensions),
+            _ => false,
+        };
+
+    /// <summary>
     ///     Whether the <paramref name="type" /> is a <c>KeyValuePair&lt;TKey, TValue&gt;</c>, or the static class with its <c>Create</c>.
     /// </summary>
     public static bool IsKeyValuePair(ITypeSymbol? type)
@@ -120,17 +138,20 @@ internal sealed class KnownTypes
     ///     Whether the <paramref name="method" /> adds values to the metadata that is part of a response: <c>Metadata.With</c>, or an overload
     ///     of <c>MetadataExtensions.WithMetadata</c>.
     /// </summary>
-    /// <remarks>
-    ///     The type that contains a member of an extension block is the block, unless the method is called in its static form.
-    /// </remarks>
     public bool IsMetadataSetter(IMethodSymbol method)
         => method.Name switch
         {
             "With" => Same(method.ContainingType, _metadata),
-            "WithMetadata" => Same(method.ContainingType, _metadataExtensions)
-                || Same(method.ContainingType?.ContainingType, _metadataExtensions),
+            "WithMetadata" => IsExtensionOf(method, _metadataExtensions),
             _ => false,
         };
+
+    /// <summary>
+    ///     Whether the <paramref name="method" /> is an overload of <c>MetadataTypeRegistry.Register</c>.
+    /// </summary>
+    public bool IsMetadataTypeRegistration(IMethodSymbol method)
+        => method.Name == "Register"
+            && Same(method.ContainingType, _metadataTypeRegistry);
 
     /// <summary>
     ///     Whether the <paramref name="type" /> is <c>IOperationResult</c>, the interface of <c>Result</c> and <c>Result&lt;T&gt;</c>.
@@ -171,6 +192,14 @@ internal sealed class KnownTypes
             : null;
 
     #region helper methods
+
+    /// <summary>
+    ///     Whether the <paramref name="method" /> is an extension method of the class <paramref name="extensions" />. The type that contains a
+    ///     member of an extension block is the block, unless the method is called in its static form.
+    /// </summary>
+    private static bool IsExtensionOf(IMethodSymbol method, INamedTypeSymbol? extensions)
+        => Same(method.ContainingType, extensions)
+            || Same(method.ContainingType?.ContainingType, extensions);
 
     private static bool Same(ISymbol? left, ISymbol? right)
         => left is not null && SymbolEqualityComparer.Default.Equals(left, right);
