@@ -28,7 +28,8 @@ It is the method of [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensio
 The response of another service is not trusted to follow the format:
 * the value has to be a list; any other value (e.g., the object of the ASP.NET Core validation format) is not read;
 * an entry that has no `detail` is left out;
-* a `pointer` that is not a JSON Pointer and a `detailTemplated` that cannot be read are left out, and the entry is read without them.
+* a `pointer` that is not a JSON Pointer and a `detailTemplated` that cannot be read are left out, and the entry is read without them;
+* a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) that has a text or a name that is not valid Unicode (e.g., the escape of a lone surrogate, `\ud800`) is not read, whatever its other entries are.
 
 ## See Also
 * [ErrorDetails](ErrorDetails.md)
