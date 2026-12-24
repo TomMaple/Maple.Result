@@ -87,12 +87,13 @@ internal readonly partial struct MetadataValue
     /// </summary>
     /// <remarks>
     ///     A value that was written with its type is read as that type; with the name of a type that is neither built in nor in the
-    ///     <paramref name="registry" />, or with a text that the type cannot read, it is an <see cref="UnresolvedMetadataValue" />. A value without a type is read as a plain value (see <see cref="ToPlainValue" />),
-    ///     a list as a read-only list and an object as a read-only dictionary.
+    ///     <paramref name="registry" />, or with a text that the type cannot read, it is an <see cref="UnresolvedMetadataValue" />. A
+    ///     value without a type is read as a plain value (see <see cref="ToPlainValue" />), a list as a read-only list and an object as a
+    ///     read-only dictionary.
     /// </remarks>
     /// <returns>
-    ///     <see langword="false" /> if the text is <see langword="null" />, is not a JSON object, or is nested deeper than a value is created
-    ///     with.
+    ///     <see langword="false" /> if the text is <see langword="null" />, is not a JSON object, has a text or a name that is not valid
+    ///     Unicode, or is nested deeper than a value is created with.
     /// </returns>
     internal static bool TryParseTypedMembers(string? json, [NotNullWhen(true)] out List<KeyValuePair<string, object?>>? members,
         MetadataTypeRegistry? registry = null)
@@ -127,7 +128,7 @@ internal readonly partial struct MetadataValue
 
             return true;
         }
-        catch (JsonException)
+        catch (Exception exception) when (IsUnreadableJson(exception))
         {
             return false;
         }

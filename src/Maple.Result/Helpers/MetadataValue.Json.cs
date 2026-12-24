@@ -100,8 +100,8 @@ internal readonly partial struct MetadataValue
     ///     How a value of an enum or of a registered type is converted; <see langword="null" /> if no value is created from it.
     /// </param>
     /// <returns>
-    ///     <see langword="false" /> if the object, or an object in it, is of another type, or if its lists and dictionaries are nested
-    ///     deeper than a value is created with.
+    ///     <see langword="false" /> if the object, or an object in it, is of another type or is a <see cref="JsonElement" /> with a text or a
+    ///     name that is not valid Unicode, or if its lists and dictionaries are nested deeper than a value is created with.
     /// </returns>
     internal static bool TryFromObject(object? value, out MetadataValue result, int depth = 1, MetadataConversion? conversion = null)
     {
@@ -115,7 +115,8 @@ internal readonly partial struct MetadataValue
     ///     Reads a value from its JSON.
     /// </summary>
     /// <returns>
-    ///     <see langword="false" /> if the text is <see langword="null" />, is not JSON, or is nested deeper than a value is created with.
+    ///     <see langword="false" /> if the text is <see langword="null" />, is not JSON, has a text or a name that is not valid Unicode, or is
+    ///     nested deeper than a value is created with.
     /// </returns>
     internal static bool TryParse(string? json, out MetadataValue value)
     {
@@ -133,7 +134,7 @@ internal readonly partial struct MetadataValue
 
             return parsed.HasValue;
         }
-        catch (JsonException)
+        catch (Exception exception) when (IsUnreadableJson(exception))
         {
             return false;
         }
@@ -247,7 +248,7 @@ internal readonly partial struct MetadataValue
             TimeSpan duration => duration,
             Guid identifier => identifier,
             UnresolvedMetadataValue unresolved => FromUnresolved(unresolved),
-            JsonElement element => FromElement(element, depth),
+            JsonElement element => FromReceivedElement(element, depth),
             IDictionary dictionary => FromDictionary(dictionary, depth, conversion),
             IEnumerable<KeyValuePair<string, object?>> members => FromPlainMembers(members, depth, conversion),
             IEnumerable items => FromPlainItems(items, depth, conversion),
@@ -332,6 +333,19 @@ internal readonly partial struct MetadataValue
         return FromText(text);
     }
 
+    // The element comes from the calling code, so it may have a text or a name that cannot be read: no value is created from it then.
+    private static MetadataValue? FromReceivedElement(JsonElement element, int depth)
+    {
+        try
+        {
+            return FromElement(element, depth);
+        }
+        catch (InvalidOperationException exception) when (JsonElementHelper.IsUnreadableText(exception))
+        {
+            return null;
+        }
+    }
+
     private static bool IsSameNumber(decimal number, double floatingPoint)
     {
         // The decimal is read as a double from its text, as the number was, so that both are rounded the same way.
@@ -339,6 +353,13 @@ internal readonly partial struct MetadataValue
         var decimalAsDouble = double.Parse(decimalText, NumberStyles.Float, CultureInfo.InvariantCulture);
 
         return decimalAsDouble.Equals(floatingPoint);
+    }
+
+    // A text is not JSON (JsonException), is not valid UTF-16 itself (ArgumentException), or has a text or a name that cannot be read.
+    private static bool IsUnreadableJson(Exception exception)
+    {
+        return exception is JsonException or ArgumentException
+            || JsonElementHelper.IsUnreadableText(exception);
     }
 
     private ReadOnlyCollection<object?> ToPlainList()

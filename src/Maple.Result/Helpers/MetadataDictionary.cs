@@ -151,7 +151,7 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
 
     /// <summary>
     ///     Reads the values from members with plain values or JSON elements, as plain values. A member whose value is of a type that is
-    ///     not written is left out.
+    ///     not written, or has a text that is not valid Unicode, is left out.
     /// </summary>
     /// <returns><see langword="false" /> if no member was read.</returns>
     internal static bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out MetadataDictionary? dictionary)
@@ -193,7 +193,11 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
         var properties = new Dictionary<string, object?>(count, StringComparer.Ordinal);
 
         foreach (var property in element.EnumerateObject())
-            properties[property.Name] = property.Value;
+        {
+            // A name that cannot be read is left out, as a value that cannot be read is.
+            if (JsonElementHelper.TryGetName(property, out var name))
+                properties[name] = property.Value;
+        }
 
         return TryReadMembers(properties, out dictionary);
     }

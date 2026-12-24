@@ -10,6 +10,7 @@
 
 using System;
 using System.Text;
+using System.Text.Json;
 
 namespace Maple.Results.Helpers;
 
@@ -42,7 +43,11 @@ internal static class DictionaryHelper
             if (!first)
                 builder.Append(", ");
 
-            builder.Append(pair.Key).Append(" = ").Append(pair.Value);
+            var text = pair.Value is JsonElement element
+                ? JsonElementHelper.ToText(element)
+                : pair.Value?.ToString();
+
+            builder.Append(pair.Key).Append(" = ").Append(text);
             first = false;
         }
 
