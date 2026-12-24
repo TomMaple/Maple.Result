@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text.Json;
 
 namespace Maple.Results;
 
@@ -104,7 +105,8 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     /// </summary>
     /// <param name="value">The written text: a JSON array.</param>
     /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON array of error details.
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON array of error details, or has a text that is
+    ///     not valid Unicode (e.g., a lone surrogate).
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
     public static bool TryRead(string? value, [NotNullWhen(true)] out ErrorDetails? item)
@@ -120,7 +122,8 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     /// </summary>
     /// <remarks>
     ///     The value has to be a list. An entry that has no <c>detail</c> is left out, and so is a <c>pointer</c> or a
-    ///     <c>detailTemplated</c> that cannot be read: the response of another service is not trusted to follow the format.
+    ///     <c>detailTemplated</c> that cannot be read: the response of another service is not trusted to follow the format. A
+    ///     <see cref="System.Text.Json.JsonElement" /> that has a text that is not valid Unicode (e.g., a lone surrogate) is not read.
     /// </remarks>
     /// <param name="value">The list, with plain values or JSON elements, or a <see cref="System.Text.Json.JsonElement" /> that is an array.</param>
     /// <param name="item">The item, or <see langword="null" /> if no error detail was read.</param>
@@ -237,11 +240,14 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     }
 
     // A parameter is an object of any type. One that a response can have becomes its plain value (e.g., a date becomes its text), and
-    // any other one its invariant text.
+    // any other one its invariant text; an element that cannot be converted becomes its JSON.
     private static object? ToPlainParameter(object? parameter)
     {
         if (MetadataValue.TryFromObject(parameter, out var value, ParameterDepth))
             return value.ToPlainValue();
+
+        if (parameter is JsonElement element)
+            return JsonElementHelper.ToText(element);
 
         return Convert.ToString(parameter, CultureInfo.InvariantCulture);
     }

@@ -25,7 +25,7 @@ When this method returns, the item; `null` if no entry was read.
 ## Remarks
 It is the method of [IPublicErrorExtension&lt;TSelf&gt;](../IPublicErrorExtensionT/IPublicErrorExtensionT.md), for a value that a library wrote under the suggested name of the item.
 
-A number, a text, a boolean, a list, a dictionary and a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) are read, as the plain values that [TryRead(String, Metadata)](Metadata_TryRead.md#tryreadstring-metadata) gives for a text of plain JSON. An entry whose value is of a type that is not written (an object of another type) is left out.
+A number, a text, a boolean, a list, a dictionary and a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) are read, as the plain values that [TryRead(String, Metadata)](Metadata_TryRead.md#tryreadstring-metadata) gives for a text of plain JSON. An entry whose value is of a type that is not written (an object of another type), or that has a text or a name that is not valid Unicode (e.g., the escape of a lone surrogate, `\ud800`), is left out.
 
 **An error that was read from a problem details response has no member of that name:** each value is a member of its own. For such an error, [Error.TryGet&lt;T&gt;(T)](../Error/Error_TryGet.md) reads the item from all the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md) of the error, in the same way.
 

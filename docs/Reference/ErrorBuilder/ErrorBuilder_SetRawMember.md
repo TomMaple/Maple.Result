@@ -32,6 +32,7 @@ This method is meant for the code that **reads** problem details (e.g., the body
 
 * **Names are compared ignoring case:** a name that differs only in case from an existing one replaces the member, and the spelling of the call is stored.
 * **Any name is accepted,** also an empty one or that of a standard member: the method does not throw for what was read from another service.
+* **The value is stored as it is:** a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) can have a text that is not valid Unicode (e.g., the escape of a lone surrogate, `\ud800`), which the items of this library do not read. The code that reads the response repairs such a text, if the value is to be kept.
 
 ## Examples
 ```csharp

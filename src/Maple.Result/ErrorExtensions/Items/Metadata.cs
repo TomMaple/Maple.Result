@@ -198,8 +198,8 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// </remarks>
     /// <param name="value">The written text: a JSON object.</param>
     /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, or is nested deeper than an item
-    ///     writes.
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
+    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
     public static bool TryRead(string? value, [NotNullWhen(true)] out Metadata? item)
@@ -221,8 +221,8 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// <param name="value">The written text: a JSON object.</param>
     /// <param name="registry">The registered types. The registry becomes read-only.</param>
     /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, or is nested deeper than an item
-    ///     writes.
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
+    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
@@ -249,7 +249,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// <param name="item">The item, or <see langword="null" /> if no entry was read.</param>
     /// <returns>
     ///     <see langword="true" /> if at least one entry was read; otherwise, <see langword="false" />. An entry whose value is of a type
-    ///     that is not written is left out. This method never throws.
+    ///     that is not written, or has a text that is not valid Unicode (e.g., a lone surrogate), is left out. This method never throws.
     /// </returns>
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out Metadata? item)
     {
@@ -312,8 +312,8 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     </para>
     ///     <para>
     ///         A dictionary that has the key <c>$type</c> or <c>$members</c> is written as <c>{"$members":{…}}</c>, so that it is not read
-    ///         as a value with its type. A <see cref="JsonElement" /> is written as its JSON, without types. A value of a
-    ///         type that is not written is left out.
+    ///         as a value with its type. A <see cref="JsonElement" /> is written as its JSON, without types; one with a text or a
+    ///         name that is not valid Unicode (e.g., a lone surrogate) is left out. A value of a type that is not written is left out.
     ///     </para>
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead(string, out Metadata)" /> reads back as the same values.</returns>

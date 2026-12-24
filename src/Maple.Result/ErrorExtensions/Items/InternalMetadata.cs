@@ -131,8 +131,8 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// </remarks>
     /// <param name="value">The written text: a JSON object.</param>
     /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, or is nested deeper than an item
-    ///     writes.
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
+    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
     public static bool TryRead(string? value, [NotNullWhen(true)] out InternalMetadata? item)
@@ -154,8 +154,8 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// <param name="value">The written text: a JSON object.</param>
     /// <param name="registry">The registered types. The registry becomes read-only.</param>
     /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, or is nested deeper than an item
-    ///     writes.
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
+    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
@@ -216,16 +216,16 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The text has the type of each value, so that <see cref="TryRead(string, out InternalMetadata)" /> gives values of the same types, also in another .NET
-    ///         process. A <see langword="null" />, a <see cref="string" /> and a <see cref="bool" /> are written as JSON holds them, a list
+    ///         The text has the type of each value, so that <see cref="TryRead(string, out InternalMetadata)" /> gives values of the same types,
+    ///         also in another .NET process. A <see langword="null" />, a <see cref="string" /> and a <see cref="bool" /> are written as JSON holds them, a list
     ///         as an array and a dictionary as an object. A character, a number, a date, a time, a duration and an identifier are written
     ///         as an object with the full name of the type and the text of the value in one invariant format, e.g.,
     ///         <c>{"$type":"System.DateOnly","$text":"2026-12-18"}</c>. So is an enum, with its name as the text.
     ///     </para>
     ///     <para>
     ///         A dictionary that has the key <c>$type</c> or <c>$members</c> is written as <c>{"$members":{…}}</c>, so that it is not read
-    ///         as a value with its type. A <see cref="System.Text.Json.JsonElement" /> is written as its JSON, without types. A value of a
-    ///         type that is not written is left out.
+    ///         as a value with its type. A <see cref="System.Text.Json.JsonElement" /> is written as its JSON, without types; one with a text or a
+    ///         name that is not valid Unicode (e.g., a lone surrogate) is left out. A value of a type that is not written is left out.
     ///     </para>
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead(string, out InternalMetadata)" /> reads back as the same values.</returns>

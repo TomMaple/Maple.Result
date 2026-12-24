@@ -45,7 +45,7 @@ A text of plain JSON is read too:
 
 [TryGetInternalMetadata](../InternalMetadataExtensions/InternalMetadataExtensions_TryGetInternalMetadata.md) reads a value as the type that the caller asks for, so the code that reads a value does not depend on where the error came from.
 
-A text that is not JSON, or JSON that is not an object (e.g., an array), is not read.
+A text that is not JSON, or JSON that is not an object (e.g., an array), is not read. Neither is JSON with a text or a name that is not valid Unicode (e.g., the escape of a lone surrogate, `\ud800`).
 
 
 ## TryRead(String, MetadataTypeRegistry, InternalMetadata)

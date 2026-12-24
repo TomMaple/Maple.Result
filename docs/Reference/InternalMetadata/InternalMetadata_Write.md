@@ -37,7 +37,7 @@ The text has the type of each value, so that [TryRead(String, InternalMetadata)]
 * **An [UnresolvedMetadataValue](../UnresolvedMetadataValue/UnresolvedMetadataValue.md)** is written as it was read.
 * **A list and a dictionary with text keys** are written as an array and an object of values that are written the same way; the members of an object are in the ordinal order of their names. The type of the collection is not written.
 * **A dictionary that has the key `$type` or `$members`** is written in a wrapper, `{"$members":{…}}`, so that it is not read as a value with its type.
-* **A `JsonElement`** is written as its JSON, so a number in it has no type.
+* **A `JsonElement`** is written as its JSON, so a number in it has no type. One with a text or a name that is not valid Unicode (e.g., the escape of a lone surrogate, `\ud800`) is left out.
 * **A value of a type that is not written** is left out, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels. See [InternalMetadata](InternalMetadata.md#values) for the types that are written.
 
 The names `$type` and `$text` are those of the entry of an extension item in a serialized error. A type name is only compared with the names of the types that are known: it is never turned into a type.
