@@ -94,7 +94,8 @@ public static partial class IfErrorAsyncExtensions
 
         static async ValueTask<TResult> Core(ValueTask<TResult> resultTask, Func<Error, ValueTask> ifErrorAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsError)
                 await ifErrorAction(result.Error).ConfigureAwait(continueOnCapturedContext);
@@ -138,7 +139,9 @@ public static partial class IfErrorAsyncExtensions
 
         static async ValueTask<TResult> Core(ValueTask<TResult> resultTask, Action<Error> ifErrorAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
+
             return result.IfError(ifErrorAction);
         }
     }
@@ -204,7 +207,8 @@ public static partial class IfErrorAsyncExtensions
 
         static async ValueTask<TResult> Core(ValueTask<TResult> resultTask, Func<Error, Task> ifErrorAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsError)
             {
@@ -322,7 +326,8 @@ public static partial class IfErrorAsyncExtensions
         static async ValueTask<TResult> Core(ValueTask<TResult> resultTask, Func<Error, ValueTask<TValue>> ifErrorAction,
             bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsError)
                 _ = await ifErrorAction(result.Error).ConfigureAwait(continueOnCapturedContext);

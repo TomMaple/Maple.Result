@@ -111,7 +111,8 @@ public static partial class IfSuccessAsyncExtensions
 
         static async ValueTask<Result> Core(ValueTask<Result> resultTask, Func<ValueTask> ifSuccessAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 await ifSuccessAction().ConfigureAwait(continueOnCapturedContext);
@@ -171,7 +172,8 @@ public static partial class IfSuccessAsyncExtensions
 
         static async ValueTask<Result<T>> Core(ValueTask<Result<T>> resultTask, Func<T, ValueTask> ifSuccessAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 await ifSuccessAction(result.Value).ConfigureAwait(continueOnCapturedContext);
@@ -215,7 +217,9 @@ public static partial class IfSuccessAsyncExtensions
 
         static async ValueTask<Result> Core(ValueTask<Result> resultTask, Action ifSuccessAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
+
             return result.IfSuccess(ifSuccessAction);
         }
     }
@@ -250,7 +254,9 @@ public static partial class IfSuccessAsyncExtensions
 
         static async ValueTask<Result<T>> Core(ValueTask<Result<T>> resultTask, Action<T> ifSuccessAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
+
             return result.IfSuccess(ifSuccessAction);
         }
     }
@@ -308,7 +314,8 @@ public static partial class IfSuccessAsyncExtensions
 
         static async ValueTask<Result> Core(ValueTask<Result> resultTask, Func<Task> ifSuccessAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
             {
@@ -373,7 +380,8 @@ public static partial class IfSuccessAsyncExtensions
 
         static async ValueTask<Result<T>> Core(ValueTask<Result<T>> resultTask, Func<T, Task> ifSuccessAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
             {
@@ -519,7 +527,8 @@ public static partial class IfSuccessAsyncExtensions
 
         static async ValueTask<Result> Core(ValueTask<Result> resultTask, Func<ValueTask<TValue>> ifSuccessAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 _ = await ifSuccessAction().ConfigureAwait(continueOnCapturedContext);
@@ -570,7 +579,8 @@ public static partial class IfSuccessAsyncExtensions
         static async ValueTask<Result<T>> Core(ValueTask<Result<T>> resultTask, Func<T, ValueTask<TValue>> ifSuccessAction,
             bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 _ = await ifSuccessAction(result.Value).ConfigureAwait(continueOnCapturedContext);

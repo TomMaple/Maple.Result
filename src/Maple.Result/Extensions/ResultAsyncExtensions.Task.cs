@@ -59,7 +59,8 @@ public static partial class ResultAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> resultTask, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             return result.IsSuccess
                 ? Result.Success()
