@@ -40,8 +40,8 @@ public static partial class ResultAsyncExtensions
     /// </exception>
     public static async ValueTask<Result> ToResultAsync<T>(this ValueTask<Result<T>> resultTask, bool? continueOnCapturedContext = null)
     {
-        var result = await Guard.EnsureNotNullAwaited(
-            resultTask, nameof(resultTask), continueOnCapturedContext ?? ResultConfiguration.ContinueOnCapturedContext);
+        var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext ?? ResultConfiguration.ContinueOnCapturedContext);
+        var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
         return result.IsSuccess
             ? Result.Success()

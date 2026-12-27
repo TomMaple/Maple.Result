@@ -25,8 +25,21 @@ namespace Maple.Results.Helpers;
 internal static class Guard
 {
     /// <summary>
-    ///     Returns the <paramref name="value" /> returned by the function named <paramref name="functionName" />, or throws if it is
-    ///     <see langword="null" />.
+    ///     Returns the <paramref name="value" /> that awaiting the asynchronous operation passed as the parameter named
+    ///     <paramref name="parameterName" /> gave, or throws if it is <see langword="null" />.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">If the <paramref name="value" /> is <see langword="null" />.</exception>
+    internal static T EnsureNotNullAwaited<T>([NotNull] T? value, string parameterName)
+    {
+        if (value is null)
+            throw new InvalidOperationException($"The asynchronous operation represented by ‘{parameterName}’ returned null.");
+
+        return value;
+    }
+
+    /// <summary>
+    ///     Returns the <paramref name="value" /> returned by the function named <paramref name="functionName" />, itself or as the result of
+    ///     the task that it returned, or throws if it is <see langword="null" />.
     /// </summary>
     /// <exception cref="InvalidOperationException">If the <paramref name="value" /> is <see langword="null" />.</exception>
     internal static T EnsureNotNullReturned<T>([NotNull] T? value, string functionName)
@@ -38,53 +51,11 @@ internal static class Guard
     }
 
     /// <summary>
-    ///     Returns an awaitable for the asynchronous operation passed as the parameter named <paramref name="parameterName" /> that throws if
-    ///     its result is <see langword="null" />.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">When awaited, if the result of the <paramref name="task" /> is <see langword="null" />.</exception>
-    internal static NotNullTaskAwaitable<T> EnsureNotNullAwaited<T>(Task<T> task, string parameterName, bool continueOnCapturedContext)
-    {
-        var awaiter = task.ConfigureAwait(continueOnCapturedContext).GetAwaiter();
-        return new NotNullTaskAwaitable<T>(awaiter, parameterName, true);
-    }
-
-    /// <inheritdoc cref="EnsureNotNullAwaited{T}(Task{T}, string, bool)" />
-    internal static NotNullValueTaskAwaitable<T> EnsureNotNullAwaited<T>(ValueTask<T> task, string parameterName, bool continueOnCapturedContext)
-    {
-        var awaiter = task.ConfigureAwait(continueOnCapturedContext).GetAwaiter();
-        return new NotNullValueTaskAwaitable<T>(awaiter, parameterName, true);
-    }
-
-    /// <summary>
-    ///     Returns an awaitable for the <paramref name="task" /> returned by the function named <paramref name="functionName" /> that throws if
-    ///     the task, or its result, is <see langword="null" />.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">
-    ///     If the <paramref name="task" /> is <see langword="null" />; when awaited, if its result is <see langword="null" />.
-    /// </exception>
-    internal static NotNullTaskAwaitable<T> EnsureNotNullResult<T>(Task<T>? task, string functionName, bool continueOnCapturedContext)
-    {
-        var awaiter = EnsureNotNullTask(task, functionName).ConfigureAwait(continueOnCapturedContext).GetAwaiter();
-        return new NotNullTaskAwaitable<T>(awaiter, functionName, false);
-    }
-
-    /// <summary>
-    ///     Returns an awaitable for the <paramref name="task" /> returned by the function named <paramref name="functionName" /> that throws if
-    ///     its result is <see langword="null" />.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">When awaited, if the result of the <paramref name="task" /> is <see langword="null" />.</exception>
-    internal static NotNullValueTaskAwaitable<T> EnsureNotNullResult<T>(ValueTask<T> task, string functionName, bool continueOnCapturedContext)
-    {
-        var awaiter = task.ConfigureAwait(continueOnCapturedContext).GetAwaiter();
-        return new NotNullValueTaskAwaitable<T>(awaiter, functionName, false);
-    }
-
-    /// <summary>
     ///     Returns the <paramref name="task" /> returned by the function named <paramref name="functionName" />, or throws if it is
     ///     <see langword="null" />. The result of the task is not checked.
     /// </summary>
     /// <exception cref="InvalidOperationException">If the <paramref name="task" /> is <see langword="null" />.</exception>
-    internal static TTask EnsureNotNullTask<TTask>([NotNull] TTask? task, string functionName)
+    internal static TTask EnsureNotNullTaskAsync<TTask>([NotNull] TTask? task, string functionName)
         where TTask : Task
     {
         return task

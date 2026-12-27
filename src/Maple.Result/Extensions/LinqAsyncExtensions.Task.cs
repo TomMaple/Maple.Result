@@ -72,7 +72,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result<TNext>> Core(Task<Result<T>> result, Func<T, TNext> selector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.Then(selector);
         }
     }
@@ -120,7 +122,8 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Error> selector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
@@ -182,13 +185,15 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result<TNext>> Core(Task<Result<T>> result, Func<T, Task<Result<TMiddle>>> collectionSelector, Func<T, TMiddle, TNext> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             return await resultValue.ThenAsync(async Task<Result<TNext>> (x) =>
             {
                 var collectionTask = collectionSelector(x);
-                var collectionResult = await Guard.EnsureNotNullResult(
-                    collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+                var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+                var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+                var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
                 return collectionResult.Then(y => resultSelector(x, y));
             }).ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
@@ -241,7 +246,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result<TNext>> Core(Task<Result<T>> result, Func<T, Result<TMiddle>> collectionSelector, Func<T, TMiddle, TNext> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -295,7 +302,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(y => resultSelector(result.Value, y));
         }
@@ -354,13 +363,16 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Task<Result<TMiddle>>> collectionSelector, Func<T, TMiddle, Error> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(y =>
             {
@@ -422,7 +434,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Result<TMiddle>> collectionSelector, Func<T, TMiddle, Error> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -483,7 +497,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(y =>
             {
@@ -527,7 +543,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Result> selector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.Select(selector);
         }
     }
@@ -563,7 +581,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result<TNext>> Core(Task<Result<T>> result, Func<T, Result<TNext>> selector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.Select(selector);
         }
     }
@@ -600,7 +620,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result<TNext>> Core(Task<Result> result, Func<Result, TNext> selector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.Select(selector);
         }
     }
@@ -637,7 +659,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result> result, Func<Result, Error> selector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.Select(selector);
         }
     }
@@ -678,7 +702,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result> result, Func<Result, Result> selector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.Select(selector);
         }
     }
@@ -720,7 +746,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result<TNext>> Core(Task<Result> result, Func<Result, Result<TNext>> selector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.Select(selector);
         }
     }
@@ -772,14 +800,16 @@ public static partial class LinqAsyncExtensions
             Func<T, Task<Result<TMiddle>>> collectionSelector,
             Func<T, TMiddle, Result> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -837,14 +867,16 @@ public static partial class LinqAsyncExtensions
             Func<T, Task<Result<TMiddle>>> collectionSelector,
             Func<T, TMiddle, Result<TNext>> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -898,14 +930,16 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result<TNext>> Core(Task<Result<T>> result, Func<T, Task<Result>> collectionSelector, Func<T, Result, TNext> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() => resultSelector(resultValue.Value, collectionResult));
         }
@@ -955,14 +989,16 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Task<Result>> collectionSelector, Func<T, Result, Error> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -1020,14 +1056,16 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Task<Result>> collectionSelector, Func<T, Result, Result> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -1089,14 +1127,16 @@ public static partial class LinqAsyncExtensions
             Func<T, Task<Result>> collectionSelector,
             Func<T, Result, Result<TNext>> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -1154,14 +1194,16 @@ public static partial class LinqAsyncExtensions
             Func<Result, Task<Result<TMiddle>>> collectionSelector,
             Func<Result, TMiddle, TNext> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle => resultSelector(resultValue, middle));
         }
@@ -1215,14 +1257,16 @@ public static partial class LinqAsyncExtensions
             Func<Result, Task<Result<TMiddle>>> collectionSelector,
             Func<Result, TMiddle, Error> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -1284,14 +1328,16 @@ public static partial class LinqAsyncExtensions
             Func<Result, Task<Result<TMiddle>>> collectionSelector,
             Func<Result, TMiddle, Result> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -1354,14 +1400,16 @@ public static partial class LinqAsyncExtensions
             Func<Result, Task<Result<TMiddle>>> collectionSelector,
             Func<Result, TMiddle, Result<TNext>> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -1418,14 +1466,16 @@ public static partial class LinqAsyncExtensions
             Func<Result, Task<Result>> collectionSelector,
             Func<Result, Result, TNext> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() => resultSelector(resultValue, collectionResult));
         }
@@ -1475,14 +1525,16 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result> result, Func<Result, Task<Result>> collectionSelector, Func<Result, Result, Error> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -1543,14 +1595,16 @@ public static partial class LinqAsyncExtensions
             Func<Result, Task<Result>> collectionSelector,
             Func<Result, Result, Result> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -1612,14 +1666,16 @@ public static partial class LinqAsyncExtensions
             Func<Result, Task<Result>> collectionSelector,
             Func<Result, Result, Result<TNext>> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             if (resultValue.IsError)
                 return resultValue.Error;
 
             var collectionTask = collectionSelector(resultValue);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -1672,7 +1728,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Result<TMiddle>> collectionSelector, Func<T, TMiddle, Result> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -1724,7 +1782,9 @@ public static partial class LinqAsyncExtensions
             Func<T, Result<TMiddle>> collectionSelector,
             Func<T, TMiddle, Result<TNext>> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -1772,7 +1832,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result<TNext>> Core(Task<Result<T>> result, Func<T, Result> collectionSelector, Func<T, Result, TNext> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -1817,7 +1879,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Result> collectionSelector, Func<T, Result, Error> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -1866,7 +1930,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result<T>> result, Func<T, Result> collectionSelector, Func<T, Result, Result> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -1922,7 +1988,9 @@ public static partial class LinqAsyncExtensions
             Func<T, Result> collectionSelector,
             Func<T, Result, Result<TNext>> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -1974,7 +2042,9 @@ public static partial class LinqAsyncExtensions
             Func<Result, Result<TMiddle>> collectionSelector,
             Func<Result, TMiddle, TNext> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -2026,7 +2096,9 @@ public static partial class LinqAsyncExtensions
             Func<Result, Result<TMiddle>> collectionSelector,
             Func<Result, TMiddle, Error> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -2082,7 +2154,9 @@ public static partial class LinqAsyncExtensions
             Func<Result, Result<TMiddle>> collectionSelector,
             Func<Result, TMiddle, Result> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -2139,7 +2213,9 @@ public static partial class LinqAsyncExtensions
             Func<Result, Result<TMiddle>> collectionSelector,
             Func<Result, TMiddle, Result<TNext>> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -2190,7 +2266,9 @@ public static partial class LinqAsyncExtensions
             Func<Result, Result> collectionSelector,
             Func<Result, Result, TNext> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -2238,7 +2316,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result> result, Func<Result, Result> collectionSelector, Func<Result, Result, Error> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -2290,7 +2370,9 @@ public static partial class LinqAsyncExtensions
 
         static async Task<Result> Core(Task<Result> result, Func<Result, Result> collectionSelector, Func<Result, Result, Result> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -2346,7 +2428,9 @@ public static partial class LinqAsyncExtensions
             Func<Result, Result> collectionSelector,
             Func<Result, Result, Result<TNext>> resultSelector)
         {
-            var resultValue = await Guard.EnsureNotNullAwaited(result, nameof(result), ResultConfiguration.ContinueOnCapturedContext);
+            var awaitedResult = await result.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
+
             return resultValue.SelectMany(collectionSelector, resultSelector);
         }
     }
@@ -2399,8 +2483,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -2462,8 +2547,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -2521,8 +2607,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() => resultSelector(result.Value, collectionResult));
         }
@@ -2573,8 +2660,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -2633,8 +2721,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -2700,8 +2789,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result.Value);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -2763,8 +2853,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle => resultSelector(result, middle));
         }
@@ -2822,8 +2913,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -2889,8 +2981,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -2957,8 +3050,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(middle =>
             {
@@ -3019,8 +3113,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() => resultSelector(result, collectionResult));
         }
@@ -3074,8 +3169,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -3137,8 +3233,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {
@@ -3204,8 +3301,9 @@ public static partial class LinqAsyncExtensions
                 return result.Error;
 
             var collectionTask = collectionSelector(result);
-            var collectionResult = await Guard.EnsureNotNullResult(
-                collectionTask, nameof(collectionSelector), ResultConfiguration.ContinueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(collectionTask, nameof(collectionSelector));
+            var returnedResult = await notNullTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+            var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
             return collectionResult.Then(() =>
             {

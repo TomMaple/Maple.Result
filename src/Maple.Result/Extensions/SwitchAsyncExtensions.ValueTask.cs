@@ -51,7 +51,8 @@ public static partial class SwitchAsyncExtensions
 
         static async ValueTask Core(ValueTask<Result> resultTask, Action ifSuccessAction, Action<Error> ifErrorAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
             result.Switch(ifSuccessAction, ifErrorAction);
         }
     }
@@ -93,7 +94,8 @@ public static partial class SwitchAsyncExtensions
 
         static async ValueTask Core(ValueTask<Result<T>> resultTask, Action<T> ifSuccessAction, Action<Error> ifErrorAction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
             result.Switch(ifSuccessAction, ifErrorAction);
         }
     }

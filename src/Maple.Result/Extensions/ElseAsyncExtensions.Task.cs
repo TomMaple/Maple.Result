@@ -86,8 +86,10 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
+            var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
-            return await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            return Guard.EnsureNotNullReturned(returnedResult, nameof(ifErrorFunction));
         }
     }
 
@@ -147,14 +149,17 @@ public static partial class ElseAsyncExtensions
 
         static async Task<TResult> Core(Task<TResult> resultTask, Func<Error, Task<TResult>> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
+            var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
-            return await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            return Guard.EnsureNotNullReturned(returnedResult, nameof(ifErrorFunction));
         }
     }
 
@@ -208,7 +213,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var recoveryTask = ifErrorFunction(result.Error);
-            var checkedTask = Guard.EnsureNotNullTask(recoveryTask, nameof(ifErrorFunction));
+            var checkedTask = Guard.EnsureNotNullTaskAsync(recoveryTask, nameof(ifErrorFunction));
             var value = await checkedTask.ConfigureAwait(continueOnCapturedContext);
 
             return Result<T>.FromValue(value);
@@ -259,7 +264,9 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var error = await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
+            var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
+            var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
             return Result<T>.FromError(error);
         }
@@ -307,7 +314,9 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var error = await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
+            var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
+            var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
             return Result.FromError(error);
         }
@@ -354,13 +363,14 @@ public static partial class ElseAsyncExtensions
 
         static async Task<Result<T>> Core(Task<Result<T>> resultTask, Func<Error, Task<T>> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 return result;
 
             var recoveryTask = ifErrorFunction(result.Error);
-            var checkedTask = Guard.EnsureNotNullTask(recoveryTask, nameof(ifErrorFunction));
+            var checkedTask = Guard.EnsureNotNullTaskAsync(recoveryTask, nameof(ifErrorFunction));
             var value = await checkedTask.ConfigureAwait(continueOnCapturedContext);
 
             return Result<T>.FromValue(value);
@@ -410,13 +420,16 @@ public static partial class ElseAsyncExtensions
 
         static async Task<Result<T>> Core(Task<Result<T>> resultTask, Func<Error, Task<Error>> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var error = await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
+            var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
+            var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
             return Result<T>.FromError(error);
         }
@@ -461,13 +474,16 @@ public static partial class ElseAsyncExtensions
 
         static async Task<Result> Core(Task<Result> resultTask, Func<Error, Task<Error>> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var error = await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
+            var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
+            var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
             return Result.FromError(error);
         }
@@ -516,7 +532,9 @@ public static partial class ElseAsyncExtensions
 
         static async Task<TResult> Core(Task<TResult> resultTask, Func<Error, TResult> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
+
             return result.Else(ifErrorFunction);
         }
     }
@@ -586,14 +604,16 @@ public static partial class ElseAsyncExtensions
 
         static async Task<TResult> Core(Task<TResult> resultTask, Func<Error, ValueTask<TResult>> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
+            var returnedResult = await errorTask.ConfigureAwait(continueOnCapturedContext);
 
-            return await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            return Guard.EnsureNotNullReturned(returnedResult, nameof(ifErrorFunction));
         }
     }
 
@@ -640,7 +660,8 @@ public static partial class ElseAsyncExtensions
 
         static async Task<Result<T>> Core(Task<Result<T>> resultTask, Func<Error, ValueTask<T>> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 return result;
@@ -699,13 +720,15 @@ public static partial class ElseAsyncExtensions
 
         static async Task<Result<T>> Core(Task<Result<T>> resultTask, Func<Error, ValueTask<Error>> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var error = await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            var returnedError = await errorTask.ConfigureAwait(continueOnCapturedContext);
+            var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
             return Result<T>.FromError(error);
         }
@@ -753,13 +776,15 @@ public static partial class ElseAsyncExtensions
 
         static async Task<Result> Core(Task<Result> resultTask, Func<Error, ValueTask<Error>> ifErrorFunction, bool continueOnCapturedContext)
         {
-            var result = await Guard.EnsureNotNullAwaited(resultTask, nameof(resultTask), continueOnCapturedContext);
+            var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
+            var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));
 
             if (result.IsSuccess)
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var error = await Guard.EnsureNotNullResult(errorTask, nameof(ifErrorFunction), continueOnCapturedContext);
+            var returnedError = await errorTask.ConfigureAwait(continueOnCapturedContext);
+            var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
             return Result.FromError(error);
         }
