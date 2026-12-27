@@ -86,7 +86,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var notNullTask = Guard.EnsureNotNullTask(errorTask, nameof(ifErrorFunction));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
             var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
             return Guard.EnsureNotNullReturned(returnedResult, nameof(ifErrorFunction));
@@ -156,7 +156,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var notNullTask = Guard.EnsureNotNullTask(errorTask, nameof(ifErrorFunction));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
             var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
             return Guard.EnsureNotNullReturned(returnedResult, nameof(ifErrorFunction));
@@ -213,7 +213,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var recoveryTask = ifErrorFunction(result.Error);
-            var checkedTask = Guard.EnsureNotNullTask(recoveryTask, nameof(ifErrorFunction));
+            var checkedTask = Guard.EnsureNotNullTaskAsync(recoveryTask, nameof(ifErrorFunction));
             var value = await checkedTask.ConfigureAwait(continueOnCapturedContext);
 
             return Result<T>.FromValue(value);
@@ -264,7 +264,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var notNullTask = Guard.EnsureNotNullTask(errorTask, nameof(ifErrorFunction));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
             var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
             var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
@@ -314,7 +314,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var notNullTask = Guard.EnsureNotNullTask(errorTask, nameof(ifErrorFunction));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
             var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
             var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
@@ -370,7 +370,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var recoveryTask = ifErrorFunction(result.Error);
-            var checkedTask = Guard.EnsureNotNullTask(recoveryTask, nameof(ifErrorFunction));
+            var checkedTask = Guard.EnsureNotNullTaskAsync(recoveryTask, nameof(ifErrorFunction));
             var value = await checkedTask.ConfigureAwait(continueOnCapturedContext);
 
             return Result<T>.FromValue(value);
@@ -427,7 +427,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var notNullTask = Guard.EnsureNotNullTask(errorTask, nameof(ifErrorFunction));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
             var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
             var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 
@@ -481,7 +481,7 @@ public static partial class ElseAsyncExtensions
                 return result;
 
             var errorTask = ifErrorFunction(result.Error);
-            var notNullTask = Guard.EnsureNotNullTask(errorTask, nameof(ifErrorFunction));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction));
             var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
             var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifErrorFunction));
 

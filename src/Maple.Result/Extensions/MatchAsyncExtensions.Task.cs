@@ -130,12 +130,12 @@ public static partial class MatchAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                return await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction)).ConfigureAwait(continueOnCapturedContext);
+                return await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             var errorTask = ifErrorFunction(result.Error);
 
-            return await Guard.EnsureNotNullTask(errorTask, nameof(ifErrorFunction)).ConfigureAwait(continueOnCapturedContext);
+            return await Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction)).ConfigureAwait(continueOnCapturedContext);
         }
     }
 
@@ -184,12 +184,12 @@ public static partial class MatchAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessAction();
-                await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
             }
             else
             {
                 var errorTask = ifErrorAction(result.Error);
-                await Guard.EnsureNotNullTask(errorTask, nameof(ifErrorAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorAction)).ConfigureAwait(continueOnCapturedContext);
             }
         }
     }
@@ -297,12 +297,12 @@ public static partial class MatchAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                return await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction)).ConfigureAwait(continueOnCapturedContext);
+                return await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             var errorTask = ifErrorFunction(result.Error);
 
-            return await Guard.EnsureNotNullTask(errorTask, nameof(ifErrorFunction)).ConfigureAwait(continueOnCapturedContext);
+            return await Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorFunction)).ConfigureAwait(continueOnCapturedContext);
         }
     }
 
@@ -352,12 +352,12 @@ public static partial class MatchAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessAction(result.Value);
-                await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
             }
             else
             {
                 var errorTask = ifErrorAction(result.Error);
-                await Guard.EnsureNotNullTask(errorTask, nameof(ifErrorAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorAction)).ConfigureAwait(continueOnCapturedContext);
             }
         }
     }

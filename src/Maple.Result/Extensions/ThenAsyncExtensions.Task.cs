@@ -76,7 +76,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
                 return Guard.EnsureNotNullReturned(returnedResult, nameof(ifSuccessFunction));
@@ -133,7 +133,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
                 var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifSuccessFunction));
 
@@ -186,7 +186,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                return await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction)).ConfigureAwait(continueOnCapturedContext);
+                return await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             return result.Error;
@@ -237,7 +237,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
                 return Guard.EnsureNotNullReturned(returnedResult, nameof(ifSuccessFunction));
@@ -296,7 +296,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
                 return Guard.EnsureNotNullReturned(returnedResult, nameof(ifSuccessFunction));
@@ -356,7 +356,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
                 var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifSuccessFunction));
 
@@ -415,7 +415,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                var nextTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var nextTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
 
                 return await nextTask.ConfigureAwait(continueOnCapturedContext);
             }
@@ -474,7 +474,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
                 return Guard.EnsureNotNullReturned(returnedResult, nameof(ifSuccessFunction));
@@ -540,7 +540,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
                 return Guard.EnsureNotNullReturned(returnedResult, nameof(ifSuccessFunction));
@@ -603,7 +603,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
                 var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifSuccessFunction));
 
@@ -669,7 +669,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                return await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction)).ConfigureAwait(continueOnCapturedContext);
+                return await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             return result.Error;
@@ -733,7 +733,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction();
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
                 return Guard.EnsureNotNullReturned(returnedResult, nameof(ifSuccessFunction));
@@ -804,7 +804,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
                 return Guard.EnsureNotNullReturned(returnedResult, nameof(ifSuccessFunction));
@@ -872,7 +872,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedError = await notNullTask.ConfigureAwait(continueOnCapturedContext);
                 var error = Guard.EnsureNotNullReturned(returnedError, nameof(ifSuccessFunction));
 
@@ -945,7 +945,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                var nextTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var nextTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
 
                 return await nextTask.ConfigureAwait(continueOnCapturedContext);
             }
@@ -1016,7 +1016,7 @@ public static partial class ThenAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessFunction(result.Value);
-                var notNullTask = Guard.EnsureNotNullTask(successTask, nameof(ifSuccessFunction));
+                var notNullTask = Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessFunction));
                 var returnedResult = await notNullTask.ConfigureAwait(continueOnCapturedContext);
 
                 return Guard.EnsureNotNullReturned(returnedResult, nameof(ifSuccessFunction));

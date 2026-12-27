@@ -289,7 +289,7 @@ public sealed partial record Result
             }
 
             // Outside the try blocks: a null task is a bug of the caller, not an exception to map.
-            var notNullTask = Guard.EnsureNotNullTask(task, nameof(action));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(task, nameof(action));
             try
             {
                 await notNullTask.ConfigureAwait(continueOnCapturedContext);
@@ -402,7 +402,7 @@ public sealed partial record Result
             }
 
             // Outside the try blocks: a null task is a bug of the caller, not an exception to map.
-            var notNullTask = Guard.EnsureNotNullTask(task, nameof(function));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(task, nameof(function));
             T value;
             try
             {
@@ -962,7 +962,7 @@ public sealed partial record Result
             }
 
             // Outside the try blocks: a null task or a null result is a bug of the caller, not an exception to map.
-            var notNullTask = Guard.EnsureNotNullTask(task, nameof(function));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(task, nameof(function));
             Result result;
             try
             {
@@ -1086,7 +1086,7 @@ public sealed partial record Result
             }
 
             // Outside the try blocks: a null task or a null result is a bug of the caller, not an exception to map.
-            var notNullTask = Guard.EnsureNotNullTask(task, nameof(function));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(task, nameof(function));
             Result<T> result;
             try
             {
@@ -1208,7 +1208,7 @@ public sealed partial record Result
             }
 
             // Outside the try blocks: a null task or a null result is a bug of the caller, not an exception to map.
-            var notNullTask = Guard.EnsureNotNullTask(task, nameof(function));
+            var notNullTask = Guard.EnsureNotNullTaskAsync(task, nameof(function));
             Error returnedError;
             try
             {

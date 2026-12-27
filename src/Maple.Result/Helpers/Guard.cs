@@ -55,7 +55,7 @@ internal static class Guard
     ///     <see langword="null" />. The result of the task is not checked.
     /// </summary>
     /// <exception cref="InvalidOperationException">If the <paramref name="task" /> is <see langword="null" />.</exception>
-    internal static TTask EnsureNotNullTask<TTask>([NotNull] TTask? task, string functionName)
+    internal static TTask EnsureNotNullTaskAsync<TTask>([NotNull] TTask? task, string functionName)
         where TTask : Task
     {
         return task

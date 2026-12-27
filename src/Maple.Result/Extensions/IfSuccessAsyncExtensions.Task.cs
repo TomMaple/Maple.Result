@@ -72,7 +72,7 @@ public static partial class IfSuccessAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessAction();
-                await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             return result;
@@ -124,7 +124,7 @@ public static partial class IfSuccessAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessAction(result.Value);
-                await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             return result;
@@ -187,7 +187,7 @@ public static partial class IfSuccessAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessAction();
-                await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             return result;
@@ -256,7 +256,7 @@ public static partial class IfSuccessAsyncExtensions
             if (result.IsSuccess)
             {
                 var successTask = ifSuccessAction(result.Value);
-                await Guard.EnsureNotNullTask(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(successTask, nameof(ifSuccessAction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             return result;

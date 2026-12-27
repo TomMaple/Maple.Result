@@ -81,7 +81,7 @@ public static partial class IfErrorAsyncExtensions
             if (result.IsError)
             {
                 var errorTask = ifErrorAction(result.Error);
-                await Guard.EnsureNotNullTask(errorTask, nameof(ifErrorAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorAction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             return result;
@@ -148,7 +148,7 @@ public static partial class IfErrorAsyncExtensions
             if (result.IsError)
             {
                 var errorTask = ifErrorAction(result.Error);
-                await Guard.EnsureNotNullTask(errorTask, nameof(ifErrorAction)).ConfigureAwait(continueOnCapturedContext);
+                await Guard.EnsureNotNullTaskAsync(errorTask, nameof(ifErrorAction)).ConfigureAwait(continueOnCapturedContext);
             }
 
             return result;
