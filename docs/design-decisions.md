@@ -142,6 +142,14 @@ Adding a public item, or setting a metadata value, follows the same rule: it rem
 * **Removing all the metadata also removes the items that are only read from a raw member,** e.g., the error details of a response (`errors`). Keeping `errors` would leave it in the metadata too, so the metadata would not be empty. An application that wants to keep such an item removes the metadata by its keys.
 * **`ErrorBuilder` has no method that removes a raw member:** `WithoutMetadata(key)` removes any of them.
 
+### A default for one metadata value has a method of its own
+`TryAdd<T>()` adds an item when there is none of its type, and an error with any raw member has metadata. So a default for `limit` would not be added to an error of a response that has only `orderId`. `TryAddMetadata(key, value)` looks for the key instead.
+
+* **`TryAdd<T>()` does not compare the keys of a `Metadata` item with the raw members.** An item that was added as it is would hide the other raw members from the metadata, so it would have to be merged with them, and `TryAdd<T>()` would have another rule for this item than for every other one. It would also add all the values or none.
+* **The key is there when `GetMetadata()` would have it.** After the call, the metadata always has the key.
+* **There is no overload for several values:** a `bool` does not say which of them were added.
+* **`TryAddInternalMetadata()` exists because the methods of the two items come in pairs.** The internal metadata is never read from the raw members.
+
 ### `errors` is assembled where the response is written
 The `errors` member does not belong to one item. The `ErrorDetails` item has the error details of the core and suggests the name `errors` for them, an item of another package can contribute its own (e.g., localized ones), and the package that writes the response merges them. The shape of the member, the array of RFC 9457 or the dictionary of ASP.NET Core, is an option of that package too: the code that creates an error does not know which response it ends up in, so it does not choose the wire format with the type of an item.
 

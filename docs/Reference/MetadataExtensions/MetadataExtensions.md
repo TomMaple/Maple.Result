@@ -37,6 +37,7 @@ The members are declared in C# 14 extension blocks (`extension(Error error)` and
 | Name | Description |
 | ---- | ----------- |
 | [GetMetadata(Error)](MetadataExtensions_GetMetadata.md) | Gets the metadata of the error. |
+| [TryAddMetadata(ErrorBuilder, String, Object)](MetadataExtensions_TryAddMetadata.md) | Adds a value to the metadata, unless it has the key. |
 | [TryGetMetadata&lt;T&gt;(Error, String, T)](MetadataExtensions_TryGetMetadata.md) | Reads the value of a key of the metadata as the specified type. |
 | [WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerror-ienumerablekeyvaluepairstring-object) | Returns a copy of the error with the values of a sequence in its metadata. |
 | [WithMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerror-readonlyspanstring-object) | Returns a copy of the error with several values in its metadata. |
