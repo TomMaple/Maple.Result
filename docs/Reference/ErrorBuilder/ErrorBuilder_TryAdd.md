@@ -35,7 +35,7 @@ Use it for a default that must not replace what another layer has set. It return
 An item that is read from the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md), as [Error.TryGet&lt;T&gt;(T)](../Error/Error_TryGet.md) does, is an item of the type too:
 
 * **A public item** is kept when it can be read from the raw member that has its name ([MemberName](../IPublicErrorExtensionT/IPublicErrorExtensionT_MemberName.md)). A raw member that the item cannot read is removed, as the added item takes its place.
-* **[Metadata](../Metadata/Metadata.md)** is read from every raw member, so it is not added to an error that has any.
+* **[Metadata](../Metadata/Metadata.md)** is read from every raw member, so it is not added to an error that has any, whatever its name: with the raw member `orderId`, an item that has only the key `limit` is not added either. To add a value unless its key is there, check the key (see the example).
 
 ## Examples
 ```csharp
@@ -45,6 +45,12 @@ var builder = error.ToBuilder();
 builder.TryAdd(new QuotaDetails(Limit: 100, Remaining: 0));
 
 var result = builder.Build();
+```
+
+A default for one value of the metadata, which keeps the other values:
+```csharp
+if (!error.GetMetadata().ContainsKey("limit"))
+    error = error.WithMetadata("limit", 100);
 ```
 
 ## See Also

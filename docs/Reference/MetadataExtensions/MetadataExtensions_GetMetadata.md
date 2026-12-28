@@ -27,7 +27,7 @@ The `error` is `null`.
 ## Remarks
 It is a method, not a property: the values are read from the extension items of the error ([Error.Extensions](../Error/Error_Extensions.md)), which may have to be read from their written form first, e.g., after the error came from another process. To read one value as a type, use [TryGetMetadata](MetadataExtensions_TryGetMetadata.md).
 
-For an error that was read from a response (e.g., by *Maple.Result.Extensions.HttpClient*), the values are the members of the response that no other item has claimed.
+For an error that was read from a response (e.g., by *Maple.Result.Extensions.HttpClient*), the values are all its [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md): the members of the response that are not standard members, also those that another item is read from.
 
 ## Examples
 ```csharp
