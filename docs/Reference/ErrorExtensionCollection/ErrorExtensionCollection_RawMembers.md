@@ -34,6 +34,8 @@ So one member can be both a metadata value and another item.
 * **Adding a public item,** e.g., with [Error.With&lt;T&gt;(T)](../Error/Error_With.md), removes the member that has its name, and setting a metadata value ([WithMetadata](../MetadataExtensions/MetadataExtensions_WithMetadata.md)) the member that has the name of its key. Adding a whole [Metadata](../Metadata/Metadata.md) item removes none.
 * **Removing an item or a metadata value,** e.g., with [Error.Without&lt;T&gt;()](../Error/Error_Without.md) or [WithoutMetadata(Error, String)](../MetadataExtensions/MetadataExtensions_WithoutMetadata.md#withoutmetadataerror-string), removes the members that it is read from.
 
+[MetadataExtensions](../MetadataExtensions/MetadataExtensions.md#a-key-that-is-in-the-raw-members) shows what each method that changes the metadata does to a raw member with its key.
+
 ### Names and values
 * **Names are compared ignoring case:** the lookups of the dictionary (the indexer, `ContainsKey`, `TryGetValue`) find a name in any case. The stored spelling is the one that is enumerated.
 * **The values are as they were read:** their types depend on the reader (e.g., a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)). A value can be `null`.
