@@ -119,7 +119,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public IReadOnlyList<IReadOnlyDictionary<string, object?>> GetValue()
     {
-        return ErrorDetailsFormat.ToPlainList(_items);
+        return ErrorDetailsSerializer.ToPlainList(_items);
     }
 
     /// <inheritdoc />
@@ -145,7 +145,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryRead(string? value, [NotNullWhen(true)] out ErrorDetails? item)
     {
-        item = ErrorDetailsFormat.TryRead(value, out var items)
+        item = ErrorDetailsSerializer.TryRead(value, out var items)
             ? new ErrorDetails(items)
             : null;
 
@@ -168,7 +168,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out ErrorDetails? item)
     {
-        item = ErrorDetailsFormat.TryReadValue(value, out var items)
+        item = ErrorDetailsSerializer.TryReadValue(value, out var items)
             ? new ErrorDetails(items)
             : null;
 
@@ -188,7 +188,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write()
     {
-        return ErrorDetailsFormat.Write(_items);
+        return ErrorDetailsSerializer.Write(_items);
     }
 
     #endregion

@@ -19,11 +19,11 @@ using System.Text.Json;
 namespace Maple.Results.Helpers;
 
 /// <summary>
-///     The written form of an <see cref="ErrorDetails" />: a list with an object for each error detail, which has its <c>detail</c>, its
+///     Writes and reads an <see cref="ErrorDetails" /> as a list with an object for each error detail, which has its <c>detail</c>, its
 ///     <c>pointer</c> if it has one, and its <c>detailTemplated</c> (with <c>templateId</c> and <c>params</c>) if it has one. No value makes
 ///     a reader throw: it can come from another service.
 /// </summary>
-internal static class ErrorDetailsFormat
+internal static class ErrorDetailsSerializer
 {
     #region consts
 
