@@ -83,14 +83,6 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     public static Metadata Empty { get; } = new(MetadataDictionary.NoValues);
 
     /// <summary>
-    ///     The name that the item suggests for its value: <c>metadata</c>.
-    /// </summary>
-    /// <remarks>
-    ///     A package that writes problem details does not use it: it writes each value as a member of the response, under its key.
-    /// </remarks>
-    public static string MemberName => "metadata";
-
-    /// <summary>
     ///     The values by their keys, as they were given. A key is found whatever its case.
     /// </summary>
     public IReadOnlyDictionary<string, object?> Values => _values;
@@ -124,6 +116,47 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     {
         return _values.GetValuesHashCode();
     }
+
+    /// <summary>
+    ///     Returns a copy of the item with the <paramref name="value" /> under the <paramref name="key" />.
+    /// </summary>
+    /// <param name="key">
+    ///     The key. A key that differs only in case from a stored one replaces it, with its spelling. Any key is stored, also one that a
+    ///     response cannot have.
+    /// </param>
+    /// <param name="value">The value, of any type. It is stored as it is.</param>
+    /// <returns>A new item with the value.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
+    public Metadata With(string key, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+
+        var dictionary = _values.Copy();
+        dictionary.Set(key, value);
+
+        return new Metadata(dictionary);
+    }
+
+    /// <summary>
+    ///     Returns a copy of the item without the value of the <paramref name="key" />.
+    /// </summary>
+    /// <param name="key">The key, which is found whatever its case.</param>
+    /// <returns>A new item without the value, or this item if it has no value under the <paramref name="key" />.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
+    public Metadata Without(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+
+        if (!_values.ContainsKey(key))
+            return this;
+
+        var dictionary = _values.Copy();
+        dictionary.Items.Remove(key);
+
+        return new Metadata(dictionary);
+    }
+
+    #region serialization
 
     /// <summary>
     ///     Returns the values as plain values, each under its key. A value of a type that is not written is left out.
@@ -179,6 +212,14 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     {
         return GetValue();
     }
+
+    /// <summary>
+    ///     The name that the item suggests for its value: <c>metadata</c>.
+    /// </summary>
+    /// <remarks>
+    ///     A package that writes problem details does not use it: it writes each value as a member of the response, under its key.
+    /// </remarks>
+    public static string MemberName => "metadata";
 
     /// <summary>
     ///     Reads an item from the text that <see cref="Write()" /> returned.
@@ -261,45 +302,6 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     }
 
     /// <summary>
-    ///     Returns a copy of the item with the <paramref name="value" /> under the <paramref name="key" />.
-    /// </summary>
-    /// <param name="key">
-    ///     The key. A key that differs only in case from a stored one replaces it, with its spelling. Any key is stored, also one that a
-    ///     response cannot have.
-    /// </param>
-    /// <param name="value">The value, of any type. It is stored as it is.</param>
-    /// <returns>A new item with the value.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
-    public Metadata With(string key, object? value)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        var dictionary = _values.Copy();
-        dictionary.Set(key, value);
-
-        return new Metadata(dictionary);
-    }
-
-    /// <summary>
-    ///     Returns a copy of the item without the value of the <paramref name="key" />.
-    /// </summary>
-    /// <param name="key">The key, which is found whatever its case.</param>
-    /// <returns>A new item without the value, or this item if it has no value under the <paramref name="key" />.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
-    public Metadata Without(string key)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        if (!_values.ContainsKey(key))
-            return this;
-
-        var dictionary = _values.Copy();
-        dictionary.Items.Remove(key);
-
-        return new Metadata(dictionary);
-    }
-
-    /// <summary>
     ///     Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
     /// </summary>
     /// <remarks>
@@ -342,4 +344,6 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
 
         return _values.Write(conversion);
     }
+
+    #endregion
 }

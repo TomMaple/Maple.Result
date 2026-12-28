@@ -114,6 +114,47 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     }
 
     /// <summary>
+    ///     Returns a copy of the item with the <paramref name="value" /> under the <paramref name="key" />.
+    /// </summary>
+    /// <param name="key">
+    ///     The key. A key that differs only in case from a stored one replaces it, with its spelling. Any key is stored, also one that a
+    ///     response cannot have.
+    /// </param>
+    /// <param name="value">The value, of any type. It is stored as it is.</param>
+    /// <returns>A new item with the value.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
+    public InternalMetadata With(string key, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+
+        var dictionary = _values.Copy();
+        dictionary.Set(key, value);
+
+        return new InternalMetadata(dictionary);
+    }
+
+    /// <summary>
+    ///     Returns a copy of the item without the value of the <paramref name="key" />.
+    /// </summary>
+    /// <param name="key">The key, which is found whatever its case.</param>
+    /// <returns>A new item without the value, or this item if it has no value under the <paramref name="key" />.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
+    public InternalMetadata Without(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+
+        if (!_values.ContainsKey(key))
+            return this;
+
+        var dictionary = _values.Copy();
+        dictionary.Items.Remove(key);
+
+        return new InternalMetadata(dictionary);
+    }
+
+    #region serialization
+
+    /// <summary>
     ///     Reads an item from the text that <see cref="Write()" /> returned.
     /// </summary>
     /// <remarks>
@@ -173,45 +214,6 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     }
 
     /// <summary>
-    ///     Returns a copy of the item with the <paramref name="value" /> under the <paramref name="key" />.
-    /// </summary>
-    /// <param name="key">
-    ///     The key. A key that differs only in case from a stored one replaces it, with its spelling. Any key is stored, also one that a
-    ///     response cannot have.
-    /// </param>
-    /// <param name="value">The value, of any type. It is stored as it is.</param>
-    /// <returns>A new item with the value.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
-    public InternalMetadata With(string key, object? value)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        var dictionary = _values.Copy();
-        dictionary.Set(key, value);
-
-        return new InternalMetadata(dictionary);
-    }
-
-    /// <summary>
-    ///     Returns a copy of the item without the value of the <paramref name="key" />.
-    /// </summary>
-    /// <param name="key">The key, which is found whatever its case.</param>
-    /// <returns>A new item without the value, or this item if it has no value under the <paramref name="key" />.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="key" /> is <see langword="null" />.</exception>
-    public InternalMetadata Without(string key)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        if (!_values.ContainsKey(key))
-            return this;
-
-        var dictionary = _values.Copy();
-        dictionary.Items.Remove(key);
-
-        return new InternalMetadata(dictionary);
-    }
-
-    /// <summary>
     ///     Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
     /// </summary>
     /// <remarks>
@@ -254,4 +256,6 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
 
         return _values.Write(conversion);
     }
+
+    #endregion
 }
