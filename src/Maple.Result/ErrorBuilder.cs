@@ -409,7 +409,7 @@ public sealed class ErrorBuilder
     }
 
     /// <summary>
-    ///     Adds a member of a problem details object that no extension item has claimed to the <see cref="ErrorExtensionCollection.RawMembers" />,
+    ///     Adds a member of a problem details object that is not a standard member to the <see cref="ErrorExtensionCollection.RawMembers" />,
     ///     or replaces its value if the name already exists.
     /// </summary>
     /// <param name="name">The name of the member.</param>

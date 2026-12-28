@@ -29,7 +29,7 @@ namespace Maple.Results;
 ///     <para>
 ///         <see cref="Entries" /> has every entry with the name of its type and its written value, also the unresolved ones: the items that
 ///         were read from another process and that no code has asked for yet, or whose type this process does not know.
-///         <see cref="RawMembers" /> has the members of a problem details object that no item has claimed.
+///         <see cref="RawMembers" /> has the members of a problem details object that are not standard members, as they were read.
 ///     </para>
 ///     <para>
 ///         The collection is immutable. Use <see cref="Error.With{T}" /> and <see cref="Error.Without{T}" /> to obtain an error with other
@@ -82,15 +82,19 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
     internal ImmutableStringDictionary RawMemberDictionary { get; }
 
     /// <summary>
-    ///     The members of a problem details object that no item has claimed, by their names (never <see langword="null" />; empty by default).
+    ///     The members of a problem details object that are not standard members, as they were read, by their names (never
+    ///     <see langword="null" />; empty by default).
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         A reader of problem details keeps the members that are not standard members here, with their values as it read them.
+    ///         A reader of problem details keeps the members here, as a response does not tell which item a member belongs to.
     ///         <see cref="TryGet{T}" /> reads a public item from the member that has its name
-    ///         (<see cref="IPublicErrorExtension{TSelf}.TryReadValue" />), and <see cref="Metadata" /> from all of them. Adding a
-    ///         public item, or a metadata value, removes the member with its name, and removing an item (<see cref="Error.Without{T}" />)
-    ///         removes those that it is read from.
+    ///         (<see cref="IPublicErrorExtension{TSelf}.TryReadValue" />), and <see cref="Metadata" /> from all of them; the members stay here.
+    ///         An item that is not public (e.g., <see cref="InternalMetadata" />) is never read from them.
+    ///     </para>
+    ///     <para>
+    ///         An item that is added in the code is not here, but in the <see cref="Entries" />. Adding a public item, or a metadata value,
+    ///         removes the member with its name, and removing an item (<see cref="Error.Without{T}" />) removes those that it is read from.
     ///     </para>
     ///     <para>
     ///         The dictionary is read-only and cannot be modified, also through a cast. Names are compared ignoring case, and the stored
