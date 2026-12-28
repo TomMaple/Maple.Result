@@ -93,6 +93,11 @@ public interface IPublicErrorExtension<TSelf> : IPublicErrorExtension, IErrorExt
     public static abstract bool TryReadValue(object? value, [NotNullWhen(true)] out TSelf? item);
 
     /// <summary>
+    ///     The name of the item (<see cref="MemberName" />).
+    /// </summary>
+    static string? IErrorExtension<TSelf>.RawMemberName => TSelf.MemberName;
+
+    /// <summary>
     ///     Determines whether the specified name is the name of the item (<see cref="MemberName" />), in any case.
     /// </summary>
     static bool IErrorExtension<TSelf>.ReadsRawMember(string name)

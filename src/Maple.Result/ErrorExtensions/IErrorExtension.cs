@@ -75,6 +75,14 @@ public interface IErrorExtension<TSelf> : IErrorExtension
     public static abstract bool TryRead(string? value, [NotNullWhen(true)] out TSelf? item);
 
     /// <summary>
+    ///     The name of the raw member that an item of the type takes the place of when it is added to an error, or <see langword="null" />.
+    /// </summary>
+    /// <remarks>
+    ///     An item that is not public has no member in a response: this implementation returns <see langword="null" />.
+    /// </remarks>
+    internal static virtual string? RawMemberName => null;
+
+    /// <summary>
     ///     Determines whether an item of the type is read from the raw member with the specified name (see <see cref="TryReadRawMembers" />),
     ///     so that removing the item removes that member too.
     /// </summary>

@@ -103,6 +103,11 @@ public static class MetadataExtensions
         ///         item: <see cref="Metadata" />.
         ///     </para>
         ///     <para>
+        ///         The value takes the place of the raw member with that name (<see cref="ErrorExtensionCollection.RawMembers" />), which is
+        ///         removed, and with it an item that is only read from it (e.g., the <see cref="ErrorDetails" /> of a response for the key
+        ///         <c>errors</c>).
+        ///     </para>
+        ///     <para>
         ///         Each call copies the error and the values that its metadata has so far. To set several values, pass them in one
         ///         call (the overloads that take several values), or use <see cref="Error.ToBuilder" />, which changes the values in
         ///         place and builds the error once.
@@ -126,7 +131,14 @@ public static class MetadataExtensions
         /// <summary>
         ///     Returns a copy of the error with the values of a sequence under their keys of its metadata.
         /// </summary>
-        /// <remarks>The error is copied once, whatever the number of values.</remarks>
+        /// <remarks>
+        ///     <para>The error is copied once, whatever the number of values.</para>
+        ///     <para>
+        ///         Each value takes the place of the raw member with its name (<see cref="ErrorExtensionCollection.RawMembers" />), which is
+        ///         removed, and with it an item that is only read from it (e.g., the <see cref="ErrorDetails" /> of a response for the key
+        ///         <c>errors</c>).
+        ///     </para>
+        /// </remarks>
         /// <param name="metadata">
         ///     The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
         /// </param>
@@ -148,7 +160,14 @@ public static class MetadataExtensions
         ///     Returns a copy of the error with the values under their keys of its metadata, e.g.,
         ///     <c>error.WithMetadata(("limit", 100), ("unit", "reports"))</c>.
         /// </summary>
-        /// <remarks>The error is copied once, whatever the number of values.</remarks>
+        /// <remarks>
+        ///     <para>The error is copied once, whatever the number of values.</para>
+        ///     <para>
+        ///         Each value takes the place of the raw member with its name (<see cref="ErrorExtensionCollection.RawMembers" />), which is
+        ///         removed, and with it an item that is only read from it (e.g., the <see cref="ErrorDetails" /> of a response for the key
+        ///         <c>errors</c>).
+        ///     </para>
+        /// </remarks>
         /// <param name="metadata">
         ///     The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
         /// </param>
@@ -219,9 +238,16 @@ public static class MetadataExtensions
         ///     Sets the <paramref name="value" /> under the <paramref name="key" /> of the metadata.
         /// </summary>
         /// <remarks>
-        ///     Any key is stored, so that adding a value never throws while a failure is handled; a package that writes a response
-        ///     leaves out a member that the response cannot have (e.g., a blank key, or the name of a standard member such as
-        ///     <c>type</c>).
+        ///     <para>
+        ///         Any key is stored, so that adding a value never throws while a failure is handled; a package that writes a response
+        ///         leaves out a member that the response cannot have (e.g., a blank key, or the name of a standard member such as
+        ///         <c>type</c>).
+        ///     </para>
+        ///     <para>
+        ///         The value takes the place of the raw member with that name (<see cref="ErrorExtensionCollection.RawMembers" />), which is
+        ///         removed, and with it an item that is only read from it (e.g., the <see cref="ErrorDetails" /> of a response for the key
+        ///         <c>errors</c>).
+        ///     </para>
         /// </remarks>
         /// <param name="key">The key. A key that differs only in case from a stored one replaces it, with its spelling.</param>
         /// <param name="value">The value, of any type. It is stored as it is.</param>
@@ -242,6 +268,11 @@ public static class MetadataExtensions
         /// <summary>
         ///     Sets the values of a sequence under their keys of the metadata.
         /// </summary>
+        /// <remarks>
+        ///     Each value takes the place of the raw member with its name (<see cref="ErrorExtensionCollection.RawMembers" />), which is
+        ///     removed, and with it an item that is only read from it (e.g., the <see cref="ErrorDetails" /> of a response for the key
+        ///     <c>errors</c>).
+        /// </remarks>
         /// <param name="metadata">
         ///     The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
         /// </param>
@@ -264,6 +295,11 @@ public static class MetadataExtensions
         /// <summary>
         ///     Sets the values under their keys of the metadata, e.g., <c>builder.WithMetadata(("limit", 100), ("unit", "reports"))</c>.
         /// </summary>
+        /// <remarks>
+        ///     Each value takes the place of the raw member with its name (<see cref="ErrorExtensionCollection.RawMembers" />), which is
+        ///     removed, and with it an item that is only read from it (e.g., the <see cref="ErrorDetails" /> of a response for the key
+        ///     <c>errors</c>).
+        /// </remarks>
         /// <param name="metadata">
         ///     The keys and their values. A key that differs only in case from a stored or an earlier one replaces it, with its spelling.
         /// </param>

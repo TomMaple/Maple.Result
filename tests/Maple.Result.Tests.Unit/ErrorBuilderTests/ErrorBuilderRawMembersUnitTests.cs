@@ -15,10 +15,31 @@ using System.Text.Json;
 namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 
 /// <summary>
-///     Removing an item or a metadata value that is read from the raw members of the error to build (issue #421).
+///     Removing or replacing an item or a metadata value that is read from the raw members of the error to build (issue #421).
 /// </summary>
 public sealed class ErrorBuilderRawMembersUnitTests
 {
+    #region AddErrorDetail
+
+    [Fact]
+    public void AddErrorDetail_RawMemberSetAfterAnErrorDetail_RemovesTheMember()
+    {
+        // Arrange
+        var sut = CreateSut()
+            .AddErrorDetail("#/name", "The name is empty.")
+            .SetRawMember("errors", CreateErrorsMember());
+
+        // Act
+        sut.AddErrorDetail("#/age", "The age is negative.");
+
+        // Assert
+        var error = sut.Build();
+        error.GetErrorDetails().Count.ShouldBe(2);
+        error.Extensions.RawMembers.ShouldBeEmpty();
+    }
+
+    #endregion
+
     #region Remove
 
     [Fact]
@@ -78,6 +99,59 @@ public sealed class ErrorBuilderRawMembersUnitTests
 
         // Assert
         sut.Build().Extensions.ShouldBeSameAs(built.Extensions);
+    }
+
+    #endregion
+
+    #region Set
+
+    [Fact]
+    public void Set_PublicItemInTheRawMembers_ReplacesTheMemberWithItsName()
+    {
+        // Arrange
+        var sut = CreateSut(("retryAfterSeconds", 120), ("orderId", 7));
+
+        // Act
+        sut.Set(new RetryHint(240));
+
+        // Assert
+        var error = sut.Build();
+        error.Extensions.ShouldBe([new RetryHint(240)]);
+        error.Extensions.RawMembers.Keys.ShouldBe(["orderId"]);
+    }
+
+    #endregion
+
+    #region TryAdd
+
+    [Fact]
+    public void TryAdd_PublicItemInTheRawMembers_ReplacesTheMemberWithItsName()
+    {
+        // Arrange
+        var sut = CreateSut(("retryAfterSeconds", 120));
+
+        // Act
+        var result = sut.TryAdd(new RetryHint(240));
+
+        // Assert
+        result.ShouldBeTrue();
+        sut.Build().Extensions.RawMembers.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void TryAdd_ItemOfTheTypeExists_KeepsTheRawMember()
+    {
+        // Arrange
+        var sut = CreateSut()
+            .Set(new RetryHint(240))
+            .SetRawMember("retryAfterSeconds", 120);
+
+        // Act
+        var result = sut.TryAdd(new RetryHint(360));
+
+        // Assert
+        result.ShouldBeFalse();
+        sut.Build().Extensions.RawMembers.Keys.ShouldBe(["retryAfterSeconds"]);
     }
 
     #endregion

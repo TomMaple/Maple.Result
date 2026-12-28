@@ -385,8 +385,14 @@ public sealed class ErrorBuilder
     /// <param name="item">The item to add.</param>
     /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
     /// <remarks>
-    ///     The item becomes the last one, also when it replaces another. It is not checked against the other items: two items that write a member
-    ///     of the same name are both kept, and the package that writes the response decides what is written.
+    ///     <para>
+    ///         The item becomes the last one, also when it replaces another. It is not checked against the other items: two items that write a
+    ///         member of the same name are both kept, and the package that writes the response decides what is written.
+    ///     </para>
+    ///     <para>
+    ///         The raw member that has the name of a public item (<see cref="IPublicErrorExtension{TSelf}.MemberName" />) is removed from the
+    ///         <see cref="ErrorExtensionCollection.RawMembers" />, as the item takes its place.
+    ///     </para>
     /// </remarks>
     /// <exception cref="ArgumentNullException">If the <paramref name="item" /> is <see langword="null" />.</exception>
     public ErrorBuilder Set<T>(T item)
@@ -397,6 +403,7 @@ public sealed class ErrorBuilder
         var typeName = ErrorExtensionCollection.GetTypeName<T>();
         var entry = new ErrorExtensionEntry(typeName, item);
         SetEntry(entry);
+        RemoveReplacedRawMember<T>();
 
         return this;
     }
@@ -461,6 +468,11 @@ public sealed class ErrorBuilder
     ///     <see langword="true" /> if the item was added; <see langword="false" /> if there is an item of the type, or an unresolved entry with
     ///     the name of the type, which is kept.
     /// </returns>
+    /// <remarks>
+    ///     The raw member that has the name of a public item (<see cref="IPublicErrorExtension{TSelf}.MemberName" />) is removed from the
+    ///     <see cref="ErrorExtensionCollection.RawMembers" />, as the item takes its place.
+    ///     An item that is only in that member does not count as an item of the type; ask for it with <see cref="Error.Has{T}" /> first.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">If the <paramref name="item" /> is <see langword="null" />.</exception>
     public bool TryAdd<T>(T item)
         where T : class, IErrorExtension<T>
@@ -474,6 +486,7 @@ public sealed class ErrorBuilder
 
         var entry = new ErrorExtensionEntry(typeName, item);
         GetPendingEntries().Add(entry);
+        RemoveReplacedRawMember<T>();
 
         return true;
     }
@@ -489,8 +502,14 @@ public sealed class ErrorBuilder
     /// </param>
     /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
     /// <remarks>
-    ///     Use it for an item that collects values, e.g., to add one value to a list that the item holds. Unlike <see cref="Set{T}" />, it
-    ///     keeps the position of an item that it replaces; an item that it adds becomes the last one.
+    ///     <para>
+    ///         Use it for an item that collects values, e.g., to add one value to a list that the item holds. Unlike <see cref="Set{T}" />, it
+    ///         keeps the position of an item that it replaces; an item that it adds becomes the last one.
+    ///     </para>
+    ///     <para>
+    ///         The raw member that has the name of a public item (<see cref="IPublicErrorExtension{TSelf}.MemberName" />) is removed from the
+    ///         <see cref="ErrorExtensionCollection.RawMembers" />, as the item takes its place.
+    ///     </para>
     /// </remarks>
     /// <exception cref="ArgumentNullException">If the <paramref name="update" /> is <see langword="null" />.</exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="update" /> returns <see langword="null" />.</exception>
@@ -515,6 +534,8 @@ public sealed class ErrorBuilder
             GetPendingEntries().Add(entry);
         else
             GetPendingEntries()[index] = entry;
+
+        RemoveReplacedRawMember<T>();
 
         return this;
     }
@@ -570,7 +591,11 @@ public sealed class ErrorBuilder
             && _writableItems.Contains(existing);
 
         if (isWritable)
+        {
+            RemoveReplacedRawMember<T>();
+
             return (T)CurrentEntries[index].Item!;
+        }
 
         ErrorExtensionCollection.TryFind<T>(CurrentEntries, CurrentRawMembers, out var current);
         var writable = copy(current);
@@ -584,6 +609,7 @@ public sealed class ErrorBuilder
 
         _writableItems ??= new HashSet<IErrorExtension>(ReferenceEqualityComparer.Instance);
         _writableItems.Add(writable);
+        RemoveReplacedRawMember<T>();
 
         return writable;
     }
@@ -664,6 +690,17 @@ public sealed class ErrorBuilder
     private Dictionary<string, object?> GetPendingRawMembers()
     {
         return _pendingRawMembers ??= new Dictionary<string, object?>(_builtExtensions.RawMemberDictionary, ImmutableStringDictionary.KeyComparer);
+    }
+
+    /// <summary>
+    ///     Removes the raw member that an item of the type <typeparamref name="T" /> takes the place of, so that the error does not keep the
+    ///     value that was replaced.
+    /// </summary>
+    private void RemoveReplacedRawMember<T>()
+        where T : class, IErrorExtension<T>
+    {
+        if (T.RawMemberName is { } name)
+            RemoveRawMember(name);
     }
 
     /// <summary>

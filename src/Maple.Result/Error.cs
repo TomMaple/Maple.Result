@@ -245,6 +245,10 @@ public sealed record Error
     ///         write a member of the same name are both kept, and the package that writes the response decides what is written.
     ///     </para>
     ///     <para>
+    ///         The raw member that has the name of a public item (<see cref="IPublicErrorExtension{TSelf}.MemberName" />) is removed from the
+    ///         <see cref="ErrorExtensionCollection.RawMembers" />, as the item takes its place.
+    ///     </para>
+    ///     <para>
     ///         To add several items, use <see cref="ToBuilder" /> and <see cref="ErrorBuilder.Set{T}" />, which does not copy the error for each one.
     ///     </para>
     /// </remarks>

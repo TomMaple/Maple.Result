@@ -10,16 +10,165 @@
 
 using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
 
 /// <summary>
-///     Removing an item or a metadata value that is read from the raw members of an error (issue #421).
+///     Removing or replacing an item or a metadata value that is read from the raw members of an error (issue #421).
 /// </summary>
 public sealed class ErrorRawMembersUnitTests
 {
+    #region With
+
+    [Fact]
+    public void With_PublicItemInTheRawMembers_ReplacesTheMemberWithItsName()
+    {
+        // Arrange
+        var sut = CreateSut(("RetryAfterSeconds", 120), ("orderId", 7));
+
+        // Act
+        var result = sut.With(new RetryHint(240));
+
+        // Assert
+        result.Extensions.ShouldBe([new RetryHint(240)]);
+        result.Extensions.RawMembers.Keys.ShouldBe(["orderId"]);
+        sut.Extensions.RawMembers.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void With_ItemThatIsNotPublic_KeepsTheRawMembers()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7));
+
+        // Act
+        var result = sut.With(new LegacyMarker(100, 0));
+
+        // Assert
+        result.Extensions.RawMembers.Keys.ShouldBe(["orderId"]);
+    }
+
+    [Fact]
+    public void With_MetadataItem_KeepsTheRawMembers()
+    {
+        // Arrange
+        var sut = CreateSut(("errors", CreateErrorsMember()));
+        CreateSut()
+            .WithMetadata("limit", 100)
+            .TryGet<Metadata>(out var metadata);
+
+        // Act
+        var result = sut.With(metadata!);
+
+        // Assert
+        result.GetMetadata().Keys.ShouldBe(["limit"]);
+        result.Has<ErrorDetails>().ShouldBeTrue();
+    }
+
+    #endregion
+
+    #region WithErrorDetail
+
+    [Fact]
+    public void WithErrorDetail_ErrorDetailsInTheRawMembers_AddsToThemAndRemovesTheirMember()
+    {
+        // Arrange
+        var sut = CreateSut(("errors", CreateErrorsMember()), ("orderId", 7));
+
+        // Act
+        var result = sut.WithErrorDetail("#/name", "The name is empty.");
+
+        // Assert
+        result.GetErrorDetails().Select(x => x.PropertyPointer).ShouldBe(["#/email", "#/name"]);
+        result.Extensions.RawMembers.Keys.ShouldBe(["orderId"]);
+    }
+
+    #endregion
+
+    #region WithInternalMetadata
+
+    [Fact]
+    public void WithInternalMetadata_KeyOfARawMember_KeepsTheMember()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7));
+
+        // Act
+        var result = sut.WithInternalMetadata("orderId", 8);
+
+        // Assert
+        result.Extensions.RawMembers["orderId"].ShouldBe(7);
+    }
+
+    #endregion
+
+    #region WithMetadata
+
+    [Theory]
+    [InlineData("orderId")]
+    [InlineData("ORDERID")]
+    public void WithMetadata_KeyOfARawMember_ReplacesTheMember(string key)
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7), ("customerId", 9));
+
+        // Act
+        var result = sut.WithMetadata(key, "***");
+
+        // Assert
+        result.GetMetadata()["orderId"].ShouldBe("***");
+        result.GetMetadata().Count.ShouldBe(2);
+        result.Extensions.RawMembers.Keys.ShouldBe(["customerId"]);
+        sut.Extensions.RawMembers["orderId"].ShouldBe(7);
+    }
+
+    [Fact]
+    public void WithMetadata_SeveralKeysOfRawMembers_ReplacesTheMembers()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7), ("customerId", 9), ("traceId", "abc"));
+
+        // Act
+        var result = sut.WithMetadata(("orderId", "***"), ("customerId", "***"));
+
+        // Assert
+        result.GetMetadata().Count.ShouldBe(3);
+        result.Extensions.RawMembers.Keys.ShouldBe(["traceId"]);
+    }
+
+    [Fact]
+    public void WithMetadata_SequenceWithTheKeyOfARawMember_ReplacesTheMember()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7), ("traceId", "abc"));
+        var metadata = new Dictionary<string, object?> { ["orderId"] = "***" };
+
+        // Act
+        var result = sut.WithMetadata(metadata);
+
+        // Assert
+        result.Extensions.RawMembers.Keys.ShouldBe(["traceId"]);
+    }
+
+    [Fact]
+    public void WithMetadata_KeyOfARawMember_LeavesTheOldValueOutOfTheText()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", "ORD-1234"));
+
+        // Act
+        var result = sut.WithMetadata("orderId", "***");
+
+        // Assert
+        result.ToString().ShouldNotContain("ORD-1234");
+    }
+
+    #endregion
+
     #region Without
 
     [Fact]
@@ -67,8 +216,11 @@ public sealed class ErrorRawMembersUnitTests
     public void Without_ItemAndRawMember_RemovesBoth()
     {
         // Arrange
-        var sut = CreateSut(("retryAfterSeconds", 120))
-            .With(new RetryHint(240));
+        var sut = CreateSut()
+            .With(new RetryHint(240))
+            .ToBuilder()
+            .SetRawMember("retryAfterSeconds", 120)
+            .Build();
 
         // Act
         var result = sut.Without<RetryHint>();

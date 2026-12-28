@@ -88,8 +88,9 @@ public sealed class ErrorExtensionCollection : IEnumerable<IErrorExtension>, IEq
     ///     <para>
     ///         A reader of problem details keeps the members that are not standard members here, with their values as it read them.
     ///         <see cref="TryGet{T}" /> reads a public item from the member that has its name
-    ///         (<see cref="IPublicErrorExtension{TSelf}.TryReadValue" />), and <see cref="Metadata" /> from all of them. Adding an item does
-    ///         not change them; removing one (<see cref="Error.Without{T}" />) removes those that it is read from.
+    ///         (<see cref="IPublicErrorExtension{TSelf}.TryReadValue" />), and <see cref="Metadata" /> from all of them. Adding a
+    ///         public item, or a metadata value, removes the member with its name, and removing an item (<see cref="Error.Without{T}" />)
+    ///         removes those that it is read from.
     ///     </para>
     ///     <para>
     ///         The dictionary is read-only and cannot be modified, also through a cast. Names are compared ignoring case, and the stored

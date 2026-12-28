@@ -38,8 +38,7 @@ internal static class MetadataErrorExtensionHelper
     internal static void Remove<TItem>(ErrorBuilder builder, string key)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
-        if (TItem.ReadsRawMember(key))
-            builder.RemoveRawMember(key);
+        RemoveRawMember<TItem>(builder, key);
 
         // Without an entry, the item is read from the raw members that are left, which do not have the key.
         var hasKey = builder.TryPeek<TItem>(out var current)
@@ -60,17 +59,19 @@ internal static class MetadataErrorExtensionHelper
     }
 
     /// <summary>
-    ///     Sets the value of a key.
+    ///     Sets the value of a key, which takes the place of the raw member with that name if the item is read from it.
     /// </summary>
     internal static void Set<TItem>(ErrorBuilder builder, string key, object? value)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
         var dictionary = GetWritableDictionary<TItem>(builder);
         dictionary.Set(key, value);
+        RemoveRawMember<TItem>(builder, key);
     }
 
     /// <summary>
-    ///     Sets the values of the keys of a sequence, all of them or, when a key is <see langword="null" />, none.
+    ///     Sets the values of the keys of a sequence, all of them or, when a key is <see langword="null" />, none. Each takes the place of the
+    ///     raw member with that name if the item is read from it.
     /// </summary>
     internal static void SetAll<TItem>(ErrorBuilder builder, IEnumerable<KeyValuePair<string, object?>> metadata, string parameterName)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
@@ -86,7 +87,10 @@ internal static class MetadataErrorExtensionHelper
         var dictionary = GetWritableDictionary<TItem>(builder);
 
         foreach (var (key, value) in entries)
+        {
             dictionary.Set(key, value);
+            RemoveRawMember<TItem>(builder, key);
+        }
     }
 
     /// <inheritdoc cref="SetAll{TItem}(ErrorBuilder, IEnumerable{KeyValuePair{string, object}}, string)" />
@@ -102,7 +106,10 @@ internal static class MetadataErrorExtensionHelper
         var dictionary = GetWritableDictionary<TItem>(builder);
 
         foreach (var (key, value) in metadata)
+        {
             dictionary.Set(key, value);
+            RemoveRawMember<TItem>(builder, key);
+        }
     }
 
     /// <summary>
@@ -146,6 +153,13 @@ internal static class MetadataErrorExtensionHelper
         });
 
         return item.Dictionary;
+    }
+
+    private static void RemoveRawMember<TItem>(ErrorBuilder builder, string key)
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
+    {
+        if (TItem.ReadsRawMember(key))
+            builder.RemoveRawMember(key);
     }
 
     private static void ThrowIfNullKey(string? key, string parameterName)
