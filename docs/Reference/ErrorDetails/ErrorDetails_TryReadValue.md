@@ -2,11 +2,12 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorExtensions/Items/ErrorDetails.cs#L133" target="_blank">ErrorDetails.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetails.cs#L169" target="_blank">ErrorDetails.cs</a>
 
 Reads an item from the value that [GetValue()](ErrorDetails_GetValue.md) returned, e.g., the member `errors` of a response.
 
 ```csharp
+[EditorBrowsable(EditorBrowsableState.Never)]
 public static bool TryReadValue(object? value, out ErrorDetails? item);
 ```
 

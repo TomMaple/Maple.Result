@@ -13,11 +13,12 @@ Returns the values as plain values, for a library that builds an output (e.g., a
 
 
 ## GetValue()
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L141" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L176" target="_blank">Metadata.cs</a>
 
 Returns the values as plain values, each under its key. A value of a type that is not written is left out.
 
 ```csharp
+[EditorBrowsable(EditorBrowsableState.Never)]
 public IReadOnlyDictionary<string, object?> GetValue();
 ```
 
@@ -33,11 +34,12 @@ A value of a type that is not written (an object of a type of the application) i
 
 
 ## GetValue(MetadataTypeRegistry, JsonSerializerOptions)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L167" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L203" target="_blank">Metadata.cs</a>
 
 Returns the values as plain values, each under its key, also those of the registered types.
 
 ```csharp
+[EditorBrowsable(EditorBrowsableState.Never)]
 public IReadOnlyDictionary<string, object?> GetValue(MetadataTypeRegistry registry, JsonSerializerOptions? options = null);
 ```
 
