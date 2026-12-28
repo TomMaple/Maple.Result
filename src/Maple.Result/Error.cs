@@ -262,12 +262,19 @@ public sealed record Error
     /// </summary>
     /// <typeparam name="T">The type of the extension item.</typeparam>
     /// <returns>
-    ///     A new instance of the <see cref="Error" /> object (equal to the current one if it has no item of the type); the current instance is
+    ///     A new instance of the <see cref="Error" /> object (equal to the current one if there is nothing to remove); the current instance is
     ///     not modified.
     /// </returns>
     /// <remarks>
-    ///     To remove several items, use <see cref="ToBuilder" /> and <see cref="ErrorBuilder.Remove{T}" />, which does not copy the error for
-    ///     each one.
+    ///     <para>
+    ///         The <see cref="ErrorExtensionCollection.RawMembers" /> that the item is read from are removed too: the member that has the name
+    ///         of a public item (<see cref="IPublicErrorExtension{TSelf}.MemberName" />), and all of them for <see cref="Metadata" />; see
+    ///         <see cref="ErrorBuilder.Remove{T}" />.
+    ///     </para>
+    ///     <para>
+    ///         To remove several items, use <see cref="ToBuilder" /> and <see cref="ErrorBuilder.Remove{T}" />, which does not copy the error
+    ///         for each one.
+    ///     </para>
     /// </remarks>
     public Error Without<T>()
         where T : class, IErrorExtension<T>

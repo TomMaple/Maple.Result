@@ -168,6 +168,10 @@ public static class MetadataExtensions
         /// <summary>
         ///     Returns a copy of the error without metadata: without its <see cref="Metadata" /> item.
         /// </summary>
+        /// <remarks>
+        ///     The metadata is also read from the <see cref="ErrorExtensionCollection.RawMembers" />, so all of them are removed too, and with
+        ///     them every other item that is only read from a raw member (e.g., the <see cref="ErrorDetails" /> of a response).
+        /// </remarks>
         /// <returns>A new error without metadata.</returns>
         /// <exception cref="ArgumentNullException">If the <paramref name="error" /> is <see langword="null" />.</exception>
         public Error WithoutMetadata()
@@ -181,8 +185,14 @@ public static class MetadataExtensions
         ///     Returns a copy of the error without the value of the <paramref name="key" /> of its metadata.
         /// </summary>
         /// <remarks>
-        ///     Each call copies the error and its metadata. To change several values, use <see cref="Error.ToBuilder" />, which changes
-        ///     them in place and builds the error once.
+        ///     <para>
+        ///         The raw member with that name (<see cref="ErrorExtensionCollection.RawMembers" />) is removed too, and with it an item that is
+        ///         only read from it (e.g., the <see cref="ErrorDetails" /> of a response for the key <c>errors</c>).
+        ///     </para>
+        ///     <para>
+        ///         Each call copies the error and its metadata. To change several values, use <see cref="Error.ToBuilder" />, which changes
+        ///         them in place and builds the error once.
+        ///     </para>
         /// </remarks>
         /// <param name="key">The key, which is found whatever its case.</param>
         /// <returns>A new error without the value; an equal error if the metadata has no value under the <paramref name="key" />.</returns>
@@ -273,6 +283,10 @@ public static class MetadataExtensions
         /// <summary>
         ///     Removes the metadata: the <see cref="Metadata" /> item.
         /// </summary>
+        /// <remarks>
+        ///     The metadata is also read from the <see cref="ErrorExtensionCollection.RawMembers" />, so all of them are removed too, and with
+        ///     them every other item that is only read from a raw member (e.g., the <see cref="ErrorDetails" /> of a response).
+        /// </remarks>
         /// <returns>The same builder.</returns>
         /// <exception cref="ArgumentNullException">If the <paramref name="builder" /> is <see langword="null" />.</exception>
         public ErrorBuilder WithoutMetadata()
@@ -285,6 +299,10 @@ public static class MetadataExtensions
         /// <summary>
         ///     Removes the value of the <paramref name="key" /> of the metadata.
         /// </summary>
+        /// <remarks>
+        ///     The raw member with that name (<see cref="ErrorExtensionCollection.RawMembers" />) is removed too, and with it an item that is
+        ///     only read from it (e.g., the <see cref="ErrorDetails" /> of a response for the key <c>errors</c>).
+        /// </remarks>
         /// <param name="key">The key, which is found whatever its case.</param>
         /// <returns>The same builder.</returns>
         /// <exception cref="ArgumentNullException">

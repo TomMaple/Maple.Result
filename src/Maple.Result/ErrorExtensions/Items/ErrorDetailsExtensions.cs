@@ -101,6 +101,10 @@ public static class ErrorDetailsExtensions
         /// <summary>
         ///     Returns a copy of the error without error details: without its <see cref="ErrorDetails" /> item.
         /// </summary>
+        /// <remarks>
+        ///     The member <c>errors</c> of the <see cref="ErrorExtensionCollection.RawMembers" />, which they are read from when there is no
+        ///     item, is removed too.
+        /// </remarks>
         /// <returns>A new error without error details.</returns>
         /// <exception cref="ArgumentNullException">If the <paramref name="error" /> is <see langword="null" />.</exception>
         public Error WithoutErrorDetails()
@@ -169,6 +173,10 @@ public static class ErrorDetailsExtensions
         /// <summary>
         ///     Removes the error details: the <see cref="ErrorDetails" /> item.
         /// </summary>
+        /// <remarks>
+        ///     The member <c>errors</c> of the <see cref="ErrorExtensionCollection.RawMembers" />, which they are read from when there is no
+        ///     item, is removed too.
+        /// </remarks>
         /// <returns>The same builder.</returns>
         /// <exception cref="ArgumentNullException">If the <paramref name="builder" /> is <see langword="null" />.</exception>
         public ErrorBuilder WithoutErrorDetails()

@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Helpers;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
@@ -90,6 +91,14 @@ public interface IPublicErrorExtension<TSelf> : IPublicErrorExtension, IErrorExt
     ///     <see cref="System.Text.Json.JsonElement" /> where the item gave a number). This method does not throw.
     /// </remarks>
     public static abstract bool TryReadValue(object? value, [NotNullWhen(true)] out TSelf? item);
+
+    /// <summary>
+    ///     Determines whether the specified name is the name of the item (<see cref="MemberName" />), in any case.
+    /// </summary>
+    static bool IErrorExtension<TSelf>.ReadsRawMember(string name)
+    {
+        return ImmutableStringDictionary.KeyComparer.Equals(TSelf.MemberName, name);
+    }
 
     /// <summary>
     ///     Creates an item from the raw member that has the name of the item (<see cref="MemberName" />).

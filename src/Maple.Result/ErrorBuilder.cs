@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace Maple.Results;
@@ -348,7 +349,16 @@ public sealed class ErrorBuilder
     /// <typeparam name="T">The type of the extension item.</typeparam>
     /// <returns>The current <see cref="ErrorBuilder" /> instance.</returns>
     /// <remarks>
-    ///     An unresolved entry with the name of the type is removed too. An absent item is not an error.
+    ///     <para>
+    ///         An unresolved entry with the name of the type is removed too, and so are the <see cref="ErrorExtensionCollection.RawMembers" />
+    ///         that the item is read from: the member that has the name of a public item (<see cref="IPublicErrorExtension{TSelf}.MemberName" />),
+    ///         also when the item cannot read its value, and all of them for <see cref="Metadata" />.
+    ///     </para>
+    ///     <para>
+    ///         <see cref="Metadata" /> is read from every raw member, so a raw member that is removed is no longer a metadata value either, and
+    ///         removing <see cref="Metadata" /> also removes every other item that is only read from a raw member.
+    ///     </para>
+    ///     <para>An absent item is not an error.</para>
     /// </remarks>
     public ErrorBuilder Remove<T>()
         where T : class, IErrorExtension<T>
@@ -357,6 +367,13 @@ public sealed class ErrorBuilder
         var index = ErrorExtensionCollection.IndexOf(CurrentEntries, typeName);
         if (index >= 0)
             GetPendingEntries().RemoveAt(index);
+
+        var rawMemberNames = CurrentRawMembers.Keys
+            .Where(static name => T.ReadsRawMember(name))
+            .ToArray();
+
+        foreach (var name in rawMemberNames)
+            RemoveRawMember(name);
 
         return this;
     }
@@ -572,6 +589,25 @@ public sealed class ErrorBuilder
     }
 
     /// <summary>
+    ///     Determines whether there are raw members that the item of the type <typeparamref name="T" /> is read from when it has no entry.
+    /// </summary>
+    internal bool HasRawMembersOf<T>()
+        where T : class, IErrorExtension<T>
+    {
+        return CurrentRawMembers.Keys.Any(static name => T.ReadsRawMember(name));
+    }
+
+    /// <summary>
+    ///     Removes the raw member with the specified name, in any case, if there is one.
+    /// </summary>
+    internal void RemoveRawMember(string name)
+    {
+        // The raw members are copied only when there is something to remove.
+        if (CurrentRawMembers.ContainsKey(name))
+            GetPendingRawMembers().Remove(name);
+    }
+
+    /// <summary>
     ///     Gets the current item of the type <typeparamref name="T" />, as <see cref="Error.TryGet{T}" /> would get it from the built error.
     ///     The item must not be changed.
     /// </summary>
@@ -597,9 +633,12 @@ public sealed class ErrorBuilder
             _ => new ReadOnlyCollection<ErrorExtensionEntry>(_pendingEntries)
         };
 
-        var rawMembers = _pendingRawMembers is null
-            ? _builtExtensions.RawMemberDictionary
-            : new ImmutableStringDictionary(_pendingRawMembers);
+        var rawMembers = _pendingRawMembers switch
+        {
+            null => _builtExtensions.RawMemberDictionary,
+            { Count: 0 } => ErrorExtensionCollection.EmptyRawMembers,
+            _ => new ImmutableStringDictionary(_pendingRawMembers)
+        };
 
         var isEmpty = entries.Count == 0
             && rawMembers.Count == 0;

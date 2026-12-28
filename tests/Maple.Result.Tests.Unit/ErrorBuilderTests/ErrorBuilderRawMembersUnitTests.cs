@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: MIT
+/*
+ * This code is a part of a Maple.Result library project.
+ * https://github.com/TomMaple/Maple.Result/
+ * Copyright (c) Tom Maple
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
+using System;
+using System.Text.Json;
+
+namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
+
+/// <summary>
+///     Removing an item or a metadata value that is read from the raw members of the error to build (issue #421).
+/// </summary>
+public sealed class ErrorBuilderRawMembersUnitTests
+{
+    #region Remove
+
+    [Fact]
+    public void Remove_PublicItemInTheRawMembers_RemovesTheMemberWithItsName()
+    {
+        // Arrange
+        var sut = CreateSut(("retryAfterSeconds", 120), ("orderId", 7));
+
+        // Act
+        sut.Remove<RetryHint>();
+
+        // Assert
+        var error = sut.Build();
+        error.Has<RetryHint>().ShouldBeFalse();
+        error.Extensions.RawMembers.Keys.ShouldBe(["orderId"]);
+    }
+
+    [Fact]
+    public void Remove_ErrorDetailsInTheRawMembers_RemovesTheirMember()
+    {
+        // Arrange
+        var sut = CreateSut(("errors", CreateErrorsMember()), ("orderId", 7));
+
+        // Act
+        sut.Remove<ErrorDetails>();
+
+        // Assert
+        var error = sut.Build();
+        error.Has<ErrorDetails>().ShouldBeFalse();
+        error.Extensions.RawMembers.Keys.ShouldBe(["orderId"]);
+    }
+
+    [Fact]
+    public void Remove_RawMembersOfAnErrorAlreadyBuilt_DoesNotChangeThatError()
+    {
+        // Arrange
+        var sut = CreateSut(("retryAfterSeconds", 120));
+        var built = sut.Build();
+
+        // Act
+        sut.Remove<RetryHint>();
+
+        // Assert
+        sut.Build().Extensions.ShouldBeSameAs(ErrorExtensionCollection.Empty);
+        built.Has<RetryHint>().ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Remove_NoRawMemberOfTheItem_DoesNotCopyTheCollection()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7));
+        var built = sut.Build();
+
+        // Act
+        sut.Remove<RetryHint>();
+
+        // Assert
+        sut.Build().Extensions.ShouldBeSameAs(built.Extensions);
+    }
+
+    #endregion
+
+    #region WithoutMetadata()
+
+    [Fact]
+    public void WithoutMetadata_RawMembers_RemovesAllOfThem()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7), ("customerId", 9));
+
+        // Act
+        sut.WithoutMetadata();
+
+        // Assert
+        sut.Build().Extensions.ShouldBeSameAs(ErrorExtensionCollection.Empty);
+    }
+
+    [Fact]
+    public void WithoutMetadata_RawMembersAndAnotherItem_KeepsTheItem()
+    {
+        // Arrange
+        var note = new AuditNote("Kept.");
+        var sut = CreateSut(("orderId", 7))
+            .Set(note);
+
+        // Act
+        sut.WithoutMetadata();
+
+        // Assert
+        var error = sut.Build();
+        error.Extensions.ShouldBe([note]);
+        error.Extensions.RawMembers.ShouldBeEmpty();
+    }
+
+    #endregion
+
+    #region WithoutMetadata(string)
+
+    [Theory]
+    [InlineData("orderId")]
+    [InlineData("ORDERID")]
+    public void WithoutMetadata_KeyOfARawMember_RemovesOnlyThatMember(string key)
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7), ("customerId", 9));
+
+        // Act
+        sut.WithoutMetadata(key);
+
+        // Assert
+        sut.Build().ShouldBe(CreateSut(("customerId", 9)).Build());
+    }
+
+    [Fact]
+    public void WithoutMetadata_KeyOfEveryRawMember_LeavesNoMetadata()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7), ("customerId", 9));
+
+        // Act
+        sut.WithoutMetadata("orderId")
+            .WithoutMetadata("customerId");
+
+        // Assert
+        sut.Build().Extensions.ShouldBeSameAs(ErrorExtensionCollection.Empty);
+    }
+
+    [Fact]
+    public void WithoutMetadata_LastKeyWithRawMembersAddedLater_KeepsThemAndLeavesNoMetadata()
+    {
+        // Arrange
+        var sut = CreateSut()
+            .WithMetadata("limit", 100)
+            .SetRawMember("errors", CreateErrorsMember());
+
+        // Act
+        sut.WithoutMetadata("limit");
+
+        // Assert
+        var error = sut.Build();
+        error.GetMetadata().ShouldBeEmpty();
+        error.Has<ErrorDetails>().ShouldBeTrue();
+    }
+
+    #endregion
+
+    #region helper methods
+
+    private static JsonElement CreateErrorsMember()
+    {
+        return JsonElement.Parse("""[{"detail":"The email is not valid.","pointer":"#/email"}]""");
+    }
+
+    private static ErrorBuilder CreateSut(params ReadOnlySpan<(string Name, object? Value)> rawMembers)
+    {
+        var builder = ErrorBuilder.Validation(ErrorUri.None, "Test title");
+        foreach (var (name, value) in rawMembers)
+            builder.SetRawMember(name, value);
+
+        return builder;
+    }
+
+    #endregion
+}

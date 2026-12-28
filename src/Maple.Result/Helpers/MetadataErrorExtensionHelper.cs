@@ -33,11 +33,15 @@ internal static class MetadataErrorExtensionHelper
     }
 
     /// <summary>
-    ///     Removes the value of a key; the item too, when it was its last value.
+    ///     Removes the value of a key, and the raw member with that name if the item is read from it; the item too, when it was its last value.
     /// </summary>
     internal static void Remove<TItem>(ErrorBuilder builder, string key)
         where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
     {
+        if (TItem.ReadsRawMember(key))
+            builder.RemoveRawMember(key);
+
+        // Without an entry, the item is read from the raw members that are left, which do not have the key.
         var hasKey = builder.TryPeek<TItem>(out var current)
             && current.Dictionary.ContainsKey(key);
 
@@ -47,7 +51,11 @@ internal static class MetadataErrorExtensionHelper
         var dictionary = GetWritableDictionary<TItem>(builder);
         dictionary.Items.Remove(key);
 
-        if (dictionary.Count == 0)
+        // The raw members that the item did not have (they were added after it) would be read as its values if the empty item was removed.
+        var isRemovable = dictionary.Count == 0
+            && !builder.HasRawMembersOf<TItem>();
+
+        if (isRemovable)
             builder.Remove<TItem>();
     }
 

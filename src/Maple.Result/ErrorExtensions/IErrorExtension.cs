@@ -75,6 +75,18 @@ public interface IErrorExtension<TSelf> : IErrorExtension
     public static abstract bool TryRead(string? value, [NotNullWhen(true)] out TSelf? item);
 
     /// <summary>
+    ///     Determines whether an item of the type is read from the raw member with the specified name (see <see cref="TryReadRawMembers" />),
+    ///     so that removing the item removes that member too.
+    /// </summary>
+    /// <remarks>
+    ///     An item that is not public has no member in a response: this implementation returns <see langword="false" />.
+    /// </remarks>
+    internal static virtual bool ReadsRawMember(string name)
+    {
+        return false;
+    }
+
+    /// <summary>
     ///     Creates an item from the raw members of an error: the members of a response that no code has read yet, by their names.
     /// </summary>
     /// <remarks>
