@@ -8,6 +8,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+using Maple.Results.Tests.Unit.TestingInfrastructure.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -30,6 +31,18 @@ public class UnreadableJsonTextUnitTests
     private static readonly byte[] InvalidUtf8 = [0x22, 0xFF, 0x22];
 
     #endregion
+
+    /// <summary>
+    ///     The objects with members that cannot be read, each next to one that can.
+    /// </summary>
+    public static TheoryData<string> ElementsWithUnreadableMembers
+        => new()
+        {
+            """{"a":"\ud800","b":"\udc00","ok":1}""",
+            """{"\ud800":1,"\udc00":2,"ok":1}""",
+            """{"a":["\ud800"],"ok":1}""",
+            """{"a":{"\ud800":1},"ok":1}"""
+        };
 
     /// <summary>
     ///     The texts of a metadata item that cannot be read.
@@ -182,6 +195,26 @@ public class UnreadableJsonTextUnitTests
         isRead.ShouldBeTrue();
         item.ShouldNotBeNull();
         item.Write().ShouldBe("""{"ok":{"$type":"System.Int64","$text":"1"}}""");
+    }
+
+    // The raw text of an object or a list has the comments that its document skipped, which are no texts of it.
+    [Theory]
+    [InlineData("""{"a":{"b":1 /* C:\users */}}""")]
+    [InlineData("""{"a":{"b":1 /* \ud800 */}}""")]
+    [InlineData("""{"a":[1 /* \ */]}""")]
+    public void MetadataTryReadValue_BackslashInSkippedComment_ReadsTheMember(string json)
+    {
+        // Arrange
+        var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip };
+        var element = JsonDocument.Parse(json, options).RootElement;
+
+        // Act
+        var isRead = Metadata.TryReadValue(element, out var item);
+
+        // Assert
+        isRead.ShouldBeTrue();
+        item.ShouldNotBeNull();
+        item.Values.Keys.ShouldBe(["a"]);
     }
 
     [Fact]
@@ -528,6 +561,122 @@ public class UnreadableJsonTextUnitTests
 
         // Assert
         text.ShouldContain("""{ a = "\ud800" }""");
+    }
+
+    #endregion
+
+    #region exceptions thrown inside
+
+    // An exception that is thrown and caught for each damaged text makes a hostile object slow to read (#428).
+
+    [Theory]
+    [MemberData(nameof(ElementsWithUnreadableMembers))]
+    public void MetadataTryReadValue_UnreadableMembers_ThrowsNoExceptionInternally(string json)
+    {
+        // Arrange
+        var element = Parse(json);
+
+        // Act
+        var thrown = FirstChanceExceptionHelper.CountThrown(() => Metadata.TryReadValue(element, out _));
+
+        // Assert
+        thrown.ShouldBe(0);
+    }
+
+    [Fact]
+    public void MetadataTryReadValue_InvalidUtf8NameAndValue_ThrowsNoExceptionInternally()
+    {
+        // Arrange
+        byte[] json = [.. "{"u8, .. InvalidUtf8, .. ":1,\"a\":"u8, .. InvalidUtf8, .. "}"u8];
+        var element = JsonDocument.Parse(json).RootElement;
+
+        // Act
+        var thrown = FirstChanceExceptionHelper.CountThrown(() => Metadata.TryReadValue(element, out _));
+
+        // Assert
+        thrown.ShouldBe(0);
+    }
+
+    [Fact]
+    public void ErrorDetailsTryReadValue_UnreadableElement_ThrowsNoExceptionInternally()
+    {
+        // Arrange
+        var element = Parse("""[{"detail":"\ud800"},{"\ud800":1}]""");
+
+        // Act
+        var thrown = FirstChanceExceptionHelper.CountThrown(() => ErrorDetails.TryReadValue(element, out _));
+
+        // Assert
+        thrown.ShouldBe(0);
+    }
+
+    [Fact]
+    public void HasAndTryGet_UnreadableRawMember_ThrowNoExceptionInternally()
+    {
+        // Arrange
+        var element = Parse("\"\\ud800\"");
+        var sut = CreateErrorWithRawMember("a", element);
+
+        // Act
+        var thrown = FirstChanceExceptionHelper.CountThrown(() =>
+        {
+            sut.Has<Metadata>();
+            sut.TryGet<Metadata>(out _);
+        });
+
+        // Assert
+        thrown.ShouldBe(0);
+    }
+
+    [Fact]
+    public void MetadataWriteAndGetValue_UnreadableElement_ThrowNoExceptionInternally()
+    {
+        // Arrange
+        var element = Parse("\"\\ud800\"");
+        var sut = Metadata.Empty.With("a", element);
+
+        // Act
+        var thrown = FirstChanceExceptionHelper.CountThrown(() =>
+        {
+            sut.Write();
+            sut.GetValue();
+        });
+
+        // Assert
+        thrown.ShouldBe(0);
+    }
+
+    [Fact]
+    public void ErrorDetailsWrite_UnreadableTemplateParameter_ThrowsNoExceptionInternally()
+    {
+        // Arrange
+        var element = Parse("\"\\ud800\"");
+        var errorDetail = CreateErrorDetail(element);
+        var sut = ErrorDetails.Empty.With(errorDetail);
+
+        // Act
+        var thrown = FirstChanceExceptionHelper.CountThrown(() => sut.Write());
+
+        // Assert
+        thrown.ShouldBe(0);
+    }
+
+    [Fact]
+    public void ToString_UnreadableRawMembers_ThrowsNoExceptionInternally()
+    {
+        // Arrange
+        var element = Parse("\"\\ud800\"");
+        var invalidUtf8 = ParseInvalidUtf8();
+        var sut = CreateErrorWithRawMember("a", element)
+            .ToBuilder()
+            .SetRawMember("b", invalidUtf8)
+            .Build();
+
+        // Act
+        var thrown = FirstChanceExceptionHelper.CountThrown(() => _ = sut.ToString());
+
+        // Assert
+        thrown.ShouldBe(0);
     }
 
     #endregion

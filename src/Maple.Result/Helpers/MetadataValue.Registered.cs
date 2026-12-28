@@ -94,7 +94,7 @@ internal readonly partial struct MetadataValue
 
             return element is null
                 ? null
-                : FromReceivedElement(element.Value, depth);
+                : FromElement(element.Value, depth);
         }
 
         var text = registered.Format(value);
