@@ -470,6 +470,94 @@ public class InternalMetadataExtensionsUnitTests
 
     #endregion
 
+    #region TryAddInternalMetadata
+
+    [Fact]
+    public void TryAddInternalMetadata_MissingKey_AddsTheValueAndKeepsTheOthers()
+    {
+        // Arrange
+        var sut = ErrorBuilder.Failure(ErrorUri.None, "Title")
+            .WithInternalMetadata("upstreamStatus", 502);
+
+        // Act
+        var result = sut.TryAddInternalMetadata("attempt", 1);
+
+        // Assert
+        result.ShouldBeTrue();
+        var metadata = sut.Build().GetInternalMetadata();
+        metadata.Count.ShouldBe(2);
+        metadata["upstreamStatus"].ShouldBe(502);
+        metadata["attempt"].ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("attempt")]
+    [InlineData("ATTEMPT")]
+    public void TryAddInternalMetadata_KeyInTheItem_ChangesNothingAndReturnsFalse(string key)
+    {
+        // Arrange
+        var sut = ErrorBuilder.Failure(ErrorUri.None, "Title")
+            .WithInternalMetadata("attempt", 3);
+
+        // Act
+        var result = sut.TryAddInternalMetadata(key, 1);
+
+        // Assert
+        result.ShouldBeFalse();
+        var metadata = sut.Build().GetInternalMetadata();
+        metadata.Keys.ShouldBe(["attempt"]);
+        metadata["attempt"].ShouldBe(3);
+    }
+
+    [Fact]
+    public void TryAddInternalMetadata_KeyInTheRawMembersOrTheMetadata_AddsTheValueAndKeepsBoth()
+    {
+        // Arrange
+        var sut = ErrorBuilder.Failure(ErrorUri.None, "Title")
+            .WithMetadata("attempt", 3)
+            .SetRawMember("attempt", 2);
+
+        // Act
+        var result = sut.TryAddInternalMetadata("attempt", 1);
+
+        // Assert
+        result.ShouldBeTrue();
+        var error = sut.Build();
+        error.GetInternalMetadata()["attempt"].ShouldBe(1);
+        error.GetMetadata()["attempt"].ShouldBe(3);
+        error.Extensions.RawMembers["attempt"].ShouldBe(2);
+    }
+
+    [Fact]
+    public void TryAddInternalMetadata_NullKey_ThrowsArgumentNullException()
+    {
+        // Arrange
+        var sut = ErrorBuilder.Failure(ErrorUri.None, "Title");
+
+        // Act
+        var exception = Record.Exception(() => sut.TryAddInternalMetadata(null!, 1));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentNullException>()
+            .ParamName.ShouldBe("key");
+    }
+
+    [Fact]
+    public void TryAddInternalMetadata_NullBuilder_ThrowsArgumentNullException()
+    {
+        // Arrange
+        ErrorBuilder sut = null!;
+
+        // Act
+        var exception = Record.Exception(() => sut.TryAddInternalMetadata("attempt", 1));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentNullException>()
+            .ParamName.ShouldBe("builder");
+    }
+
+    #endregion
+
     #region helper methods
 
     private static ErrorBuilder CreateBuilder()

@@ -235,6 +235,36 @@ public static class MetadataExtensions
     extension(ErrorBuilder builder)
     {
         /// <summary>
+        ///     Adds the <paramref name="value" /> under the <paramref name="key" /> of the metadata, unless the metadata has the key.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Use it for a default that must not replace what another layer or another service has set. The key is there when
+        ///         <see cref="GetMetadata" /> of the built error would have it, also when it is only read from the
+        ///         <see cref="ErrorExtensionCollection.RawMembers" /> or when its value is <see langword="null" />.
+        ///     </para>
+        ///     <para>
+        ///         Unlike <see cref="ErrorBuilder.TryAdd{T}" /> with a <see cref="Metadata" /> item, it looks only for the key, so the other
+        ///         values are kept and do not keep it from being added. A value is added as <c>WithMetadata</c> adds it.
+        ///     </para>
+        /// </remarks>
+        /// <param name="key">The key, which is found whatever its case.</param>
+        /// <param name="value">The value, of any type. It is stored as it is.</param>
+        /// <returns>
+        ///     <see langword="true" /> if the value was added; <see langword="false" /> if the metadata has the key, and then nothing is changed.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">
+        ///     If the <paramref name="builder" /> or the <paramref name="key" /> is <see langword="null" />.
+        /// </exception>
+        public bool TryAddMetadata(string key, object? value)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(key);
+
+            return MetadataErrorExtensionHelper.TryAdd<Metadata>(builder, key, value);
+        }
+
+        /// <summary>
         ///     Sets the <paramref name="value" /> under the <paramref name="key" /> of the metadata.
         /// </summary>
         /// <remarks>

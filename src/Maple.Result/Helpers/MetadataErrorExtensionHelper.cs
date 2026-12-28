@@ -113,6 +113,23 @@ internal static class MetadataErrorExtensionHelper
     }
 
     /// <summary>
+    ///     Sets the value of a key, unless the item of the builder, as it would be read from the built error, has the key.
+    /// </summary>
+    internal static bool TryAdd<TItem>(ErrorBuilder builder, string key, object? value)
+        where TItem : class, IErrorExtension<TItem>, IMetadataErrorExtension<TItem>
+    {
+        var hasKey = builder.TryPeek<TItem>(out var current)
+            && current.Dictionary.ContainsKey(key);
+
+        if (hasKey)
+            return false;
+
+        Set<TItem>(builder, key, value);
+
+        return true;
+    }
+
+    /// <summary>
     ///     Reads the value of a key of the item of an error as a <typeparamref name="T" />: the value itself if it is one, and otherwise
     ///     what the value converts to (see <see cref="MetadataValue.TryGet{T}" />).
     /// </summary>
