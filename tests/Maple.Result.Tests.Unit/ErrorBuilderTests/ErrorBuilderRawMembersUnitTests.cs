@@ -125,7 +125,7 @@ public sealed class ErrorBuilderRawMembersUnitTests
     #region TryAdd
 
     [Fact]
-    public void TryAdd_PublicItemInTheRawMembers_ReplacesTheMemberWithItsName()
+    public void TryAdd_PublicItemInTheRawMembers_KeepsItAndReturnsFalse()
     {
         // Arrange
         var sut = CreateSut(("retryAfterSeconds", 120));
@@ -134,8 +134,56 @@ public sealed class ErrorBuilderRawMembersUnitTests
         var result = sut.TryAdd(new RetryHint(240));
 
         // Assert
+        result.ShouldBeFalse();
+        sut.Build().ShouldBe(CreateSut(("retryAfterSeconds", 120)).Build());
+    }
+
+    [Fact]
+    public void TryAdd_RawMemberThatTheItemCannotRead_ReplacesTheMember()
+    {
+        // Arrange
+        var sut = CreateSut(("retryAfterSeconds", "soon"));
+
+        // Act
+        var result = sut.TryAdd(new RetryHint(240));
+
+        // Assert
         result.ShouldBeTrue();
-        sut.Build().Extensions.RawMembers.ShouldBeEmpty();
+        var error = sut.Build();
+        error.Extensions.ShouldBe([new RetryHint(240)]);
+        error.Extensions.RawMembers.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void TryAdd_ItemThatIsNotPublic_AddsItAndKeepsTheRawMembers()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7));
+
+        // Act
+        var result = sut.TryAdd(new LegacyMarker(100, 0));
+
+        // Assert
+        result.ShouldBeTrue();
+        sut.Build().Extensions.RawMembers.Keys.ShouldBe(["orderId"]);
+    }
+
+    [Fact]
+    public void TryAdd_MetadataItemWithRawMembers_KeepsTheirMetadataAndReturnsFalse()
+    {
+        // Arrange
+        var sut = CreateSut(("orderId", 7));
+        CreateSut()
+            .WithMetadata("limit", 100)
+            .Build()
+            .TryGet<Metadata>(out var metadata);
+
+        // Act
+        var result = sut.TryAdd(metadata!);
+
+        // Assert
+        result.ShouldBeFalse();
+        sut.Build().GetMetadata().Keys.ShouldBe(["orderId"]);
     }
 
     [Fact]

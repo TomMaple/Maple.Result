@@ -460,7 +460,7 @@ public sealed class ErrorBuilder
     }
 
     /// <summary>
-    ///     Adds the specified extension item to the <see cref="Error.Extensions" />, unless they have an entry of its type.
+    ///     Adds the specified extension item to the <see cref="Error.Extensions" />, unless they have an item or an entry of its type.
     /// </summary>
     /// <typeparam name="T">The type of the extension item.</typeparam>
     /// <param name="item">The item to add.</param>
@@ -469,9 +469,9 @@ public sealed class ErrorBuilder
     ///     the name of the type, which is kept.
     /// </returns>
     /// <remarks>
-    ///     The raw member that has the name of a public item (<see cref="IPublicErrorExtension{TSelf}.MemberName" />) is removed from the
-    ///     <see cref="ErrorExtensionCollection.RawMembers" />, as the item takes its place.
-    ///     An item that is only in that member does not count as an item of the type; ask for it with <see cref="Error.Has{T}" /> first.
+    ///     An item that is read from the <see cref="ErrorExtensionCollection.RawMembers" /> (see <see cref="Error.TryGet{T}" />) is an item of
+    ///     the type too, so it is kept. A raw member that has the name of a public item
+    ///     (<see cref="IPublicErrorExtension{TSelf}.MemberName" />) but that the item cannot read is removed, as the added item takes its place.
     /// </remarks>
     /// <exception cref="ArgumentNullException">If the <paramref name="item" /> is <see langword="null" />.</exception>
     public bool TryAdd<T>(T item)
@@ -481,7 +481,12 @@ public sealed class ErrorBuilder
 
         var typeName = ErrorExtensionCollection.GetTypeName<T>();
         var index = ErrorExtensionCollection.IndexOf(CurrentEntries, typeName);
-        if (index >= 0)
+
+        // An entry is kept also when it cannot be read. Without one, the item may still be read from the raw members.
+        var isPresent = index >= 0
+            || TryPeek<T>(out _);
+
+        if (isPresent)
             return false;
 
         var entry = new ErrorExtensionEntry(typeName, item);
