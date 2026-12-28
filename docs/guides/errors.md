@@ -193,6 +193,8 @@ error = error.Without<QuotaDetails>();
 
 `With()` and `Without()` return a copy of the error. An [ErrorBuilder](#errorbuilder) has `Set()`, `TryAdd()`, `Remove()` and `Update()`, which change the builder in place.
 
+An item of an error that was read from a response may only be in its raw members (`error.Extensions.RawMembers`) until the code asks for it. Removing or replacing an item, or a metadata value, removes the raw member with its name too, so the old value is in neither the error nor its log (e.g., `error.WithMetadata("orderId", "***")` masks it).
+
 See more: [Error.Extensions](../Reference/Error/Error_Extensions.md), [ErrorExtensionCollection](../Reference/ErrorExtensionCollection/ErrorExtensionCollection.md), [Extension items in the problem details format](../problem-details.md#extension-items-extension-members)
 
 ### Error details (validation errors)
@@ -255,6 +257,7 @@ if (error.TryGetMetadata<int>("limit", out var limit))
 ```
 
 * `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Each call copies the error and its metadata, so add several values in one call, `WithMetadata(("limit", 100), ("remaining", 0))`, or with an [ErrorBuilder](#errorbuilder).
+* `WithoutMetadata()` without a key also removes every raw member of an error that was read from a response, as its metadata is read from all of them, and so the error details and the other items that are only read from there. To keep those, remove the values by their keys, `WithoutMetadata("orderId")`.
 * A value of **any type** is stored as it is, and `TryGetMetadata<T>()` returns it as its own type (e.g., an object of a type of the application). A response carries the values of these types: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, an enum (as the JSON options of the host say), and a list or a dictionary with text keys of them (e.g., `new[] { 1, 2 }`). A value of another type (e.g., a `Uri` or a type of the application) is written when its type is [registered](#values-of-your-own-types); otherwise it stays in the service and is left out of the response. See the [problem details format](../problem-details.md#metadata).
 * **No key is rejected** (only `null` throws), so that adding a value never throws while a failure is handled. A package that writes a response leaves out a value whose key the response cannot have: the name of a member of the format (`type`, `title`, `status`, `detail`, `instance`, `errors` or `detailTemplated`, in any case), or a key that is empty or starts or ends with white space. The analyzer reports such a key where it is a constant ([MR0008](../Analyzers/MR0008.md)). Each other value becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).
 * Keys are compared ignoring case: a key that differs only in case from an existing key (e.g., `retryAfter` next to `RetryAfter`) replaces the value, with the spelling of the call, and lookups (`TryGetMetadata<T>()`, `GetMetadata()["retryafter"]`) find a key in any case.

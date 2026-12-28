@@ -2,9 +2,9 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorBuilder.cs#L448" target="_blank">ErrorBuilder.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorBuilder.cs#L477" target="_blank">ErrorBuilder.cs</a>
 
-Adds the specified extension item to the [Extensions](../Error/Error_Extensions.md) of the error to build, unless they have an entry of its type.
+Adds the specified extension item to the [Extensions](../Error/Error_Extensions.md) of the error to build, unless they have an item or an entry of its type.
 
 ```csharp
 public bool TryAdd<T>(T item)
@@ -32,6 +32,11 @@ The `item` is `null`.
 ## Remarks
 Use it for a default that must not replace what another layer has set. It returns a value instead of the builder, so it ends a chain of calls. To replace the item, use [Set&lt;T&gt;(T)](ErrorBuilder_Set.md).
 
+An item that is read from the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md), as [Error.TryGet&lt;T&gt;(T)](../Error/Error_TryGet.md) does, is an item of the type too:
+
+* **A public item** is kept when it can be read from the raw member that has its name ([MemberName](../IPublicErrorExtensionT/IPublicErrorExtensionT_MemberName.md)). A raw member that the item cannot read is removed, as the added item takes its place.
+* **[Metadata](../Metadata/Metadata.md)** is read from every raw member, so it is not added to an error that has any, whatever its name: with the raw member `orderId`, an item that has only the key `limit` is not added either. To add a value unless its key is there, check the key (see the example).
+
 ## Examples
 ```csharp
 var builder = error.ToBuilder();
@@ -40,6 +45,12 @@ var builder = error.ToBuilder();
 builder.TryAdd(new QuotaDetails(Limit: 100, Remaining: 0));
 
 var result = builder.Build();
+```
+
+A default for one value of the metadata, which keeps the other values:
+```csharp
+if (!error.GetMetadata().ContainsKey("limit"))
+    error = error.WithMetadata("limit", 100);
 ```
 
 ## See Also

@@ -13,7 +13,7 @@ Adds an individual occurrence of the error to the error details of the error tha
 
 
 ## AddErrorDetail(ErrorBuilder, ErrorDetail)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L128" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L148" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Adds an error detail to the error details.
 
@@ -40,7 +40,7 @@ The `builder` or the `errorDetail` is `null`.
 
 
 ## AddErrorDetail(ErrorBuilder, String, String, String, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L158" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L182" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Adds an error detail, created from its parts, to the error details.
 
@@ -98,6 +98,8 @@ var error = builder.Build();
 
 ## Remarks
 The error details are added in place, in the order of the calls, so adding many of them one by one stays fast. An error that the builder has already built is not changed.
+
+The member `errors` of the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md) is removed, as the item takes its place. The error details that can be read from it are kept, before the new one; what cannot be read is not (see [ErrorDetails.TryReadValue](../ErrorDetails/ErrorDetails_TryReadValue.md)).
 
 ## See Also
 * [ErrorDetailsExtensions](ErrorDetailsExtensions.md)

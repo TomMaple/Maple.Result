@@ -17,7 +17,7 @@ Adds values to the metadata of an [Error](../Error/Error.md), or of the error th
 
 
 ## WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L138" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L150" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with the values of a sequence under their keys of its metadata.
 
@@ -52,7 +52,7 @@ error = error.WithMetadata(values);
 
 
 ## WithMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L159" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L178" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with the values under their keys of its metadata.
 
@@ -84,7 +84,7 @@ error = error.WithMetadata(("limit", 100), ("unit", "reports"));
 
 
 ## WithMetadata(Error, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L117" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L122" target="_blank">MetadataExtensions.cs</a>
 
 Returns a copy of the error with a value under a key of its metadata.
 
@@ -123,7 +123,7 @@ var error = Error.LimitExceeded(
 
 
 ## WithMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L244" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L285" target="_blank">MetadataExtensions.cs</a>
 
 Sets the values of a sequence under their keys of the metadata.
 
@@ -153,7 +153,7 @@ The `builder`, the `metadata` or one of the keys is `null`; no value is set then
 
 
 ## WithMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L264" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L310" target="_blank">MetadataExtensions.cs</a>
 
 Sets the values under their keys of the metadata.
 
@@ -182,7 +182,7 @@ The `builder` or one of the keys is `null`; no value is set then.
 
 
 ## WithMetadata(ErrorBuilder, String, Object)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L222" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L258" target="_blank">MetadataExtensions.cs</a>
 
 Sets a value under a key of the metadata.
 
@@ -222,6 +222,8 @@ var error = new ErrorBuilder(ErrorCategory.LimitExceeded, typeUri, title)
 Any key is stored, so that adding a value never throws while a failure is handled; a package that writes a response leaves out a member that the response cannot have (e.g., a blank key, or the name of a standard member such as `type`). The analyzer reports such a key where it is a constant ([MR0008](../../Analyzers/MR0008.md)). See [Problem Details Format](../../problem-details.md).
 
 A key is found whatever its case: a key that differs only in case from a stored one replaces it, and the last spelling is kept. Only a `null` key throws; the overloads that take several values check all the keys first, so either every value is set or none.
+
+A value takes the place of the raw member that has the name of its key, which is removed from the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md), so the original of a value that is replaced (e.g., to mask it) is not in the error any more. An item that is only read from that member is removed with it, e.g., the [ErrorDetails](../ErrorDetails/ErrorDetails.md) of a response for the key `errors`.
 
 ### Values
 A value of any type is stored, as it is: it is not copied, so it is the caller who keeps it unchanged. [TryGetMetadata](MetadataExtensions_TryGetMetadata.md) returns it as its own type.

@@ -604,7 +604,7 @@ public class ErrorBuilderExtensionsUnitTests
     }
 
     [Fact]
-    public void Update_RawMembersOfAPublicItem_PassesTheTypedItemAndAddsTheResult()
+    public void Update_RawMembersOfAPublicItem_PassesTheTypedItemAndReplacesTheMember()
     {
         // Arrange
         var sut = CreateSut()
@@ -616,7 +616,7 @@ public class ErrorBuilderExtensionsUnitTests
         // Assert
         var error = sut.Build();
         error.Extensions.ShouldBe([new RetryHint(240)]);
-        error.Extensions.RawMembers["retryAfterSeconds"].ShouldBe(120);
+        error.Extensions.RawMembers.ShouldBeEmpty();
     }
 
     [Fact]

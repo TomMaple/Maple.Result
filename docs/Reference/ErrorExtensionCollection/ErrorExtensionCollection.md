@@ -33,7 +33,7 @@ It is the value of [Error.Extensions](../Error/Error_Extensions.md). It has no p
 ### What it holds
 * **Items:** the objects that the code added, each of a type that implements [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md). Enumerating the collection gives them, as [IErrorExtension](../IErrorExtension/IErrorExtension.md).
 * **Unresolved entries:** the items that were read from another .NET process and that no code has asked for yet, or whose type this process does not know. Each has only the name of its type and its written value; see [Entries](ErrorExtensionCollection_Entries.md).
-* **Raw members:** the members of a problem details object (e.g., the body of a response of another service) that no item has claimed; see [RawMembers](ErrorExtensionCollection_RawMembers.md).
+* **Raw members:** the members of a problem details object (e.g., the body of a response of another service) that are not standard members, as they were read; see [RawMembers](ErrorExtensionCollection_RawMembers.md).
 
 [TryGet&lt;T&gt;(T)](ErrorExtensionCollection_TryGet.md) looks for an item in all three.
 
@@ -48,7 +48,7 @@ Two collections are equal when they have entries of the same type names with the
 | ---- | ----------- |
 | [Empty](ErrorExtensionCollection_Empty.md) | Gets the collection without any entry or raw member. |
 | [Entries](ErrorExtensionCollection_Entries.md) | Gets every entry of the collection: the items and the unresolved entries. |
-| [RawMembers](ErrorExtensionCollection_RawMembers.md) | Gets the members of a problem details object that no item has claimed. |
+| [RawMembers](ErrorExtensionCollection_RawMembers.md) | Gets the members of a problem details object that are not standard members, as they were read. |
 
 ## Methods
 | Name | Description |

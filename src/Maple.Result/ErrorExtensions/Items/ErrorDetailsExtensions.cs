@@ -47,8 +47,14 @@ public static class ErrorDetailsExtensions
         ///     Returns a copy of the error with the <paramref name="errorDetail" /> added to its error details.
         /// </summary>
         /// <remarks>
-        ///     Each call copies the error and the error details that it has so far. To add several error details, use
-        ///     <see cref="Error.ToBuilder" /> and <c>AddErrorDetail()</c>, which adds them in place and builds the error once.
+        ///     <para>
+        ///         Each call copies the error and the error details that it has so far. To add several error details, use
+        ///         <see cref="Error.ToBuilder" /> and <c>AddErrorDetail()</c>, which adds them in place and builds the error once.
+        ///     </para>
+        ///     <para>
+        ///         The member <c>errors</c> of the <see cref="ErrorExtensionCollection.RawMembers" /> is removed, as the item takes its place. The
+        ///         error details that can be read from it are kept, before the new one.
+        ///     </para>
         /// </remarks>
         /// <param name="errorDetail">The error detail to add.</param>
         /// <returns>A new error with the error detail at the end of its error details.</returns>
@@ -68,8 +74,14 @@ public static class ErrorDetailsExtensions
         ///     Returns a copy of the error with an error detail, created from its parts, added to its error details.
         /// </summary>
         /// <remarks>
-        ///     Each call copies the error and the error details that it has so far. To add several error details, use
-        ///     <see cref="Error.ToBuilder" /> and <c>AddErrorDetail()</c>, which adds them in place and builds the error once.
+        ///     <para>
+        ///         Each call copies the error and the error details that it has so far. To add several error details, use
+        ///         <see cref="Error.ToBuilder" /> and <c>AddErrorDetail()</c>, which adds them in place and builds the error once.
+        ///     </para>
+        ///     <para>
+        ///         The member <c>errors</c> of the <see cref="ErrorExtensionCollection.RawMembers" /> is removed, as the item takes its place. The
+        ///         error details that can be read from it are kept, before the new one.
+        ///     </para>
         /// </remarks>
         /// <param name="propertyPointer">
         ///     The JSON Pointer (RFC 6901) to the part of the request that the error detail is about (e.g., <c>#/email</c>), or
@@ -101,6 +113,10 @@ public static class ErrorDetailsExtensions
         /// <summary>
         ///     Returns a copy of the error without error details: without its <see cref="ErrorDetails" /> item.
         /// </summary>
+        /// <remarks>
+        ///     The member <c>errors</c> of the <see cref="ErrorExtensionCollection.RawMembers" />, which they are read from when there is no
+        ///     item, is removed too.
+        /// </remarks>
         /// <returns>A new error without error details.</returns>
         /// <exception cref="ArgumentNullException">If the <paramref name="error" /> is <see langword="null" />.</exception>
         public Error WithoutErrorDetails()
@@ -120,6 +136,10 @@ public static class ErrorDetailsExtensions
         /// <summary>
         ///     Adds the <paramref name="errorDetail" /> to the error details.
         /// </summary>
+        /// <remarks>
+        ///     The member <c>errors</c> of the <see cref="ErrorExtensionCollection.RawMembers" /> is removed, as the item takes its place. The
+        ///     error details that can be read from it are kept, before the new one.
+        /// </remarks>
         /// <param name="errorDetail">The error detail to add.</param>
         /// <returns>The same builder.</returns>
         /// <exception cref="ArgumentNullException">
@@ -139,6 +159,10 @@ public static class ErrorDetailsExtensions
         /// <summary>
         ///     Adds an error detail, created from its parts, to the error details.
         /// </summary>
+        /// <remarks>
+        ///     The member <c>errors</c> of the <see cref="ErrorExtensionCollection.RawMembers" /> is removed, as the item takes its place. The
+        ///     error details that can be read from it are kept, before the new one.
+        /// </remarks>
         /// <param name="propertyPointer">
         ///     The JSON Pointer (RFC 6901) to the part of the request that the error detail is about (e.g., <c>#/email</c>), or
         ///     <see langword="null" />. <see cref="ErrorDetail.Pointer(ReadOnlySpan{object})" /> builds one from its segments.
@@ -169,6 +193,10 @@ public static class ErrorDetailsExtensions
         /// <summary>
         ///     Removes the error details: the <see cref="ErrorDetails" /> item.
         /// </summary>
+        /// <remarks>
+        ///     The member <c>errors</c> of the <see cref="ErrorExtensionCollection.RawMembers" />, which they are read from when there is no
+        ///     item, is removed too.
+        /// </remarks>
         /// <returns>The same builder.</returns>
         /// <exception cref="ArgumentNullException">If the <paramref name="builder" /> is <see langword="null" />.</exception>
         public ErrorBuilder WithoutErrorDetails()

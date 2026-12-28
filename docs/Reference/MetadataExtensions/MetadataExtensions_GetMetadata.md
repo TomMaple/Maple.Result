@@ -27,7 +27,19 @@ The `error` is `null`.
 ## Remarks
 It is a method, not a property: the values are read from the extension items of the error ([Error.Extensions](../Error/Error_Extensions.md)), which may have to be read from their written form first, e.g., after the error came from another process. To read one value as a type, use [TryGetMetadata](MetadataExtensions_TryGetMetadata.md).
 
-For an error that was read from a response (e.g., by *Maple.Result.Extensions.HttpClient*), the values are the members of the response that no other item has claimed.
+### Metadata of a response
+The values are those of the [Metadata](../Metadata/Metadata.md) item. Only an error without such an item (e.g., one that was read from a response) gives all its [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md) instead: the members of the response that are not standard members, also those that another item is read from. The two are not combined when the metadata is read:
+
+| The error has | The method returns |
+| ------------- | ------------------ |
+| neither an item nor raw members | an empty dictionary |
+| the raw members `orderId` and `traceId` | `orderId` and `traceId` |
+| the raw member `orderId`, and then `limit` was added with [WithMetadata](MetadataExtensions_WithMetadata.md) | `orderId` and `limit`: the new item got a copy of the raw members |
+| `limit` in the item, and then the raw member `orderId` was set with [ErrorBuilder.SetRawMember(String, Object)](../ErrorBuilder/ErrorBuilder_SetRawMember.md) | `limit` |
+| the raw member `orderId`, and an unresolved entry of the item that cannot be read | an empty dictionary |
+| the raw member `orderId`, and [InternalMetadata](../InternalMetadata/InternalMetadata.md) | `orderId` |
+
+A value that was added has the type that it was given. A JSON value of a raw member is read as a plain value: e.g., a whole number is an `Int64`, and a date is its text. [TryGetMetadata](MetadataExtensions_TryGetMetadata.md) reads it as the type that is asked for.
 
 ## Examples
 ```csharp

@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorBuilder.cs#L480" target="_blank">ErrorBuilder.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorBuilder.cs#L521" target="_blank">ErrorBuilder.cs</a>
 
 Replaces the extension item of the type `T` with the one that the function builds from it, or adds that item if there is none.
 
@@ -37,6 +37,8 @@ The `update` returns `null`.
 Use it for an item that collects values, e.g., to add one value to a list that the item holds: an item is immutable, so the function returns a new one.
 
 Unlike [Set&lt;T&gt;(T)](ErrorBuilder_Set.md), it keeps the position of an item that it replaces; an item that it adds becomes the last one. An exception that the function throws is not caught, and the builder is not changed.
+
+A public item takes the place of the raw member that has its name ([MemberName](../IPublicErrorExtensionT/IPublicErrorExtensionT_MemberName.md)), which is removed from the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md).
 
 ## Examples
 ```csharp
