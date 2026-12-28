@@ -11,6 +11,7 @@
 using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
@@ -171,6 +172,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     read-only list or a read-only dictionary of such values. A character, a date, a time, a duration and an identifier are a
     ///     <see cref="string" /> in one invariant format, and an enum is its number.
     /// </returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public IReadOnlyDictionary<string, object?> GetValue()
     {
         return _values.ToPlainMembers(MetadataConversion.Plain);
@@ -197,6 +199,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// <param name="options">The options of the host that writes the response.</param>
     /// <returns>The values, as <see cref="GetValue()" /> returns them.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public IReadOnlyDictionary<string, object?> GetValue(MetadataTypeRegistry registry, JsonSerializerOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(registry);
@@ -243,6 +246,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryRead(string? value, [NotNullWhen(true)] out Metadata? item)
     {
         item = MetadataDictionary.TryRead(value, out var dictionary)
@@ -267,6 +271,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryRead(string? value, MetadataTypeRegistry registry, [NotNullWhen(true)] out Metadata? item)
     {
         ArgumentNullException.ThrowIfNull(registry);
@@ -292,6 +297,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     <see langword="true" /> if at least one entry was read; otherwise, <see langword="false" />. An entry whose value is of a type
     ///     that is not written, or has a text that is not valid Unicode (e.g., a lone surrogate), is left out. This method never throws.
     /// </returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out Metadata? item)
     {
         item = MetadataDictionary.TryReadValue(value, out var dictionary)
@@ -319,6 +325,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     </para>
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead(string, out Metadata)" /> reads back as the same values.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write()
     {
         return _values.Write(MetadataConversion.Typed);
@@ -335,6 +342,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// <param name="registry">The registered types. The registry becomes read-only.</param>
     /// <returns>The text, which <see cref="TryRead(string, MetadataTypeRegistry, out Metadata)" /> reads back as the same values.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write(MetadataTypeRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);

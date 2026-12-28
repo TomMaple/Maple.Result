@@ -13,6 +13,7 @@ using Maple.Results.Http;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Maple.Results;
@@ -115,6 +116,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     ///     A read-only list with a read-only dictionary for each error detail, which has its <c>detail</c>, its <c>pointer</c> if it has
     ///     one, and its <c>detailTemplated</c> (with <c>templateId</c> and <c>params</c>) if it has one.
     /// </returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public IReadOnlyList<IReadOnlyDictionary<string, object?>> GetValue()
     {
         return ErrorDetailsFormat.ToPlainList(_items);
@@ -140,6 +142,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     ///     not valid Unicode (e.g., a lone surrogate).
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryRead(string? value, [NotNullWhen(true)] out ErrorDetails? item)
     {
         item = ErrorDetailsFormat.TryRead(value, out var items)
@@ -162,6 +165,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     /// <returns>
     ///     <see langword="true" /> if at least one error detail was read; otherwise, <see langword="false" />. This method never throws.
     /// </returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out ErrorDetails? item)
     {
         item = ErrorDetailsFormat.TryReadValue(value, out var items)
@@ -181,6 +185,7 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     ///     its invariant text, and is a text when it is read back.
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead" /> reads back.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write()
     {
         return ErrorDetailsFormat.Write(_items);

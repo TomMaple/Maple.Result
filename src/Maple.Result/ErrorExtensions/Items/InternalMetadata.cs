@@ -11,6 +11,7 @@
 using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Maple.Results;
@@ -176,6 +177,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryRead(string? value, [NotNullWhen(true)] out InternalMetadata? item)
     {
         item = MetadataDictionary.TryRead(value, out var dictionary)
@@ -200,6 +202,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// </param>
     /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryRead(string? value, MetadataTypeRegistry registry, [NotNullWhen(true)] out InternalMetadata? item)
     {
         ArgumentNullException.ThrowIfNull(registry);
@@ -231,6 +234,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     ///     </para>
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead(string, out InternalMetadata)" /> reads back as the same values.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write()
     {
         return _values.Write(MetadataConversion.Typed);
@@ -247,6 +251,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// <param name="registry">The registered types. The registry becomes read-only.</param>
     /// <returns>The text, which <see cref="TryRead(string, MetadataTypeRegistry, out InternalMetadata)" /> reads back as the same values.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write(MetadataTypeRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
