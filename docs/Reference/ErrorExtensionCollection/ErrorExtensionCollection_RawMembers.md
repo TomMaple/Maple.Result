@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L98" target="_blank">ErrorExtensionCollection.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorExtensions/ErrorExtensionCollection.cs#L104" target="_blank">ErrorExtensionCollection.cs</a>
 
 Gets the members of a problem details object that are not standard members, as they were read, by their names.
 
