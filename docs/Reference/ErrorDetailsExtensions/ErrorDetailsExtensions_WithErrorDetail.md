@@ -13,7 +13,7 @@ Returns a copy of an [Error](../Error/Error.md) with an individual occurrence of
 
 
 ## WithErrorDetail(Error, ErrorDetail)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L58" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L64" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Returns a copy of the error with an error detail added to its error details.
 
@@ -50,7 +50,7 @@ var error = Error.Validation(
 
 
 ## WithErrorDetail(Error, String, String, String, ReadOnlySpan&lt;(String, Object)&gt;)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L90" target="_blank">ErrorDetailsExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetailsExtensions.cs#L102" target="_blank">ErrorDetailsExtensions.cs</a>
 
 Returns a copy of the error with an error detail, created from its parts, added to its error details.
 
@@ -109,6 +109,8 @@ var error = Error.Validation(
 These methods **do not modify** the current error; they return a new one. The other members, the other extension items and the error details that the error already has are kept.
 
 **Each call copies the error and the error details that it has so far.** That is fine for a detail or two. To add several error details, e.g., one for each invalid property, use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)) and [AddErrorDetail](ErrorDetailsExtensions_AddErrorDetail.md), which adds them in place and builds the error once. A call for each detail, e.g., in a loop, copies everything that the calls before it added.
+
+The member `errors` of the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md) is removed, as the item takes its place. The error details that can be read from it are kept, before the new one; what cannot be read is not (see [ErrorDetails.TryReadValue](../ErrorDetails/ErrorDetails_TryReadValue.md)).
 
 ## See Also
 * [ErrorDetailsExtensions](ErrorDetailsExtensions.md)

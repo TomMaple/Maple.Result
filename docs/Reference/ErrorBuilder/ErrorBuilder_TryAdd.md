@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/ErrorBuilder.cs#L448" target="_blank">ErrorBuilder.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorBuilder.cs#L477" target="_blank">ErrorBuilder.cs</a>
 
 Adds the specified extension item to the [Extensions](../Error/Error_Extensions.md) of the error to build, unless they have an entry of its type.
 
@@ -32,12 +32,15 @@ The `item` is `null`.
 ## Remarks
 Use it for a default that must not replace what another layer has set. It returns a value instead of the builder, so it ends a chain of calls. To replace the item, use [Set&lt;T&gt;(T)](ErrorBuilder_Set.md).
 
+A public item takes the place of the raw member that has its name ([MemberName](../IPublicErrorExtensionT/IPublicErrorExtensionT_MemberName.md)), which is removed from the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md). An item that is only in that member does not count as an item of the type, so ask for it with [Error.Has&lt;T&gt;()](../Error/Error_Has.md) first if it must be kept.
+
 ## Examples
 ```csharp
 var builder = error.ToBuilder();
 
-// Keeps the quota that the downstream service reported, if there is one.
-builder.TryAdd(new QuotaDetails(Limit: 100, Remaining: 0));
+// Keeps the quota that the downstream service reported, if there is one, also when it is only in the raw members.
+if (!error.Has<QuotaDetails>())
+    builder.TryAdd(new QuotaDetails(Limit: 100, Remaining: 0));
 
 var result = builder.Build();
 ```

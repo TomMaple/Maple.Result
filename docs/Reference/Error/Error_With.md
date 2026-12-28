@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.6/src/Maple.Result/Error.cs#L252" target="_blank">Error.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/Error.cs#L256" target="_blank">Error.cs</a>
 
 Returns a copy of the [Error](Error.md) with the specified extension item, which replaces the item of its type if there is one.
 
@@ -33,6 +33,7 @@ The `item` is `null`.
 * **An item of the type that already exists is never an error:** it is replaced. Code that receives an error from another layer can set an item without checking first.
 * **The item is the last one of the copy,** also when it replaces another.
 * **The item is not checked against the other items.** Two items that write a member of the same name are both kept, and so is an item whose member is named like a standard member (e.g., `title`): the package that writes the response decides what is written. An error is often built while a failure is being handled, and an exception there would replace the failure.
+* **A public item takes the place of the raw member that has its name** ([MemberName](../IPublicErrorExtensionT/IPublicErrorExtensionT_MemberName.md)), which is removed from the [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md), so the error does not keep the value that was replaced. A [Metadata](../Metadata/Metadata.md) item leaves the raw members as they are, as other items are read from them too.
 
 To add several items, use [ToBuilder()](Error_ToBuilder.md) and [ErrorBuilder.Set&lt;T&gt;(T)](../ErrorBuilder/ErrorBuilder_Set.md), which does not copy the error for each one. To add an item only when there is none of its type, or to change the one that is there, use [ErrorBuilder.TryAdd&lt;T&gt;(T)](../ErrorBuilder/ErrorBuilder_TryAdd.md) or [ErrorBuilder.Update&lt;T&gt;(Func&lt;T, T&gt;)](../ErrorBuilder/ErrorBuilder_Update.md).
 

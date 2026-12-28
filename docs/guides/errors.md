@@ -193,7 +193,7 @@ error = error.Without<QuotaDetails>();
 
 `With()` and `Without()` return a copy of the error. An [ErrorBuilder](#errorbuilder) has `Set()`, `TryAdd()`, `Remove()` and `Update()`, which change the builder in place.
 
-An item of an error that was read from a response may only be in its raw members (`error.Extensions.RawMembers`) until the code asks for it. Removing an item, or a metadata value, removes the raw member that it is read from too, so the value is in neither the error nor its log.
+An item of an error that was read from a response may only be in its raw members (`error.Extensions.RawMembers`) until the code asks for it. Removing or replacing an item, or a metadata value, removes the raw member with its name too, so the old value is in neither the error nor its log (e.g., `error.WithMetadata("orderId", "***")` masks it).
 
 See more: [Error.Extensions](../Reference/Error/Error_Extensions.md), [ErrorExtensionCollection](../Reference/ErrorExtensionCollection/ErrorExtensionCollection.md), [Extension items in the problem details format](../problem-details.md#extension-items-extension-members)
 
