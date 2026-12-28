@@ -188,7 +188,8 @@ internal readonly partial struct MetadataValue
         return FromMembers(converted);
     }
 
-    // An object keeps the last value of a name that is repeated.
+    // No value is created from an element with a text or a name that cannot be read, at any depth. An object keeps the last value of a name
+    // that is repeated.
     private static MetadataValue? FromElement(JsonElement element, int depth)
     {
         return element.ValueKind switch
@@ -248,7 +249,7 @@ internal readonly partial struct MetadataValue
             TimeSpan duration => duration,
             Guid identifier => identifier,
             UnresolvedMetadataValue unresolved => FromUnresolved(unresolved),
-            JsonElement element => FromReceivedElement(element, depth),
+            JsonElement element => FromElement(element, depth),
             IDictionary dictionary => FromDictionary(dictionary, depth, conversion),
             IEnumerable<KeyValuePair<string, object?>> members => FromPlainMembers(members, depth, conversion),
             IEnumerable items => FromPlainItems(items, depth, conversion),
@@ -266,12 +267,15 @@ internal readonly partial struct MetadataValue
 
         foreach (var property in element.EnumerateObject())
         {
+            if (!JsonElementHelper.TryGetName(property, out var name))
+                return null;
+
             var value = FromElement(property.Value, depth + 1);
 
             if (value is null)
                 return null;
 
-            members[property.Name] = value.GetValueOrDefault();
+            members[name] = value.GetValueOrDefault();
         }
 
         return FromMembers(members);
@@ -327,23 +331,13 @@ internal readonly partial struct MetadataValue
         return FromMembers(converted);
     }
 
-    private static MetadataValue FromStringElement(JsonElement element)
+    private static MetadataValue? FromStringElement(JsonElement element)
     {
-        var text = element.GetString();
-        return FromText(text);
-    }
-
-    // The element comes from the calling code, so it may have a text or a name that cannot be read: no value is created from it then.
-    private static MetadataValue? FromReceivedElement(JsonElement element, int depth)
-    {
-        try
-        {
-            return FromElement(element, depth);
-        }
-        catch (InvalidOperationException exception) when (JsonElementHelper.IsUnreadableText(exception))
-        {
+        // Not a conditional expression: its null would be converted to a value, as a text is.
+        if (!JsonElementHelper.TryGetText(element, out var text))
             return null;
-        }
+
+        return FromText(text);
     }
 
     private static bool IsSameNumber(decimal number, double floatingPoint)
@@ -355,11 +349,11 @@ internal readonly partial struct MetadataValue
         return decimalAsDouble.Equals(floatingPoint);
     }
 
-    // A text is not JSON (JsonException), is not valid UTF-16 itself (ArgumentException), or has a text or a name that cannot be read.
+    // A text is not JSON (JsonException), is not valid UTF-16 itself (ArgumentException), or has a text or a name that is not valid Unicode
+    // (InvalidOperationException).
     private static bool IsUnreadableJson(Exception exception)
     {
-        return exception is JsonException or ArgumentException
-            || JsonElementHelper.IsUnreadableText(exception);
+        return exception is JsonException or ArgumentException or InvalidOperationException;
     }
 
     private ReadOnlyCollection<object?> ToPlainList()
