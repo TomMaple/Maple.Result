@@ -118,9 +118,31 @@ The `builder` or the `key` is `null`.
 ## Remarks
 The overloads of an [Error](../Error/Error.md) **do not modify** it; they return a new error. When the last value is removed, the error has no [Metadata](../Metadata/Metadata.md) item any more, so it is equal to an error that never had metadata.
 
-The metadata of an error that was read from a response is read from its [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md), so they are removed too: the one with the name of the `key`, or all of them when the metadata is removed. An item that is only read from such a member is removed with it: without its metadata, an error from a response has no [ErrorDetails](../ErrorDetails/ErrorDetails.md) either (the member `errors`), unless they were added as an item. To keep them, remove the metadata by its keys.
+The metadata of an error that was read from a response is read from its [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md), so they are removed too: the one with the name of the `key`, or all of them when the metadata is removed.
+
+**An item that was added stays,** e.g., the [ErrorDetails](../ErrorDetails/ErrorDetails.md) that were added with [WithErrorDetail](../ErrorDetailsExtensions/ErrorDetailsExtensions_WithErrorDetail.md) or [Error.With&lt;T&gt;(T)](../Error/Error_With.md): only the metadata and the raw members are removed. An item that was never added, and is only read from a raw member (e.g., the error details of a response, from the member `errors`), is removed with that member; reading it with [Error.TryGet&lt;T&gt;(T)](../Error/Error_TryGet.md) does not add it. To keep such an item, remove the metadata by its keys, or add the item to the new error (see the example).
 
 Each call of an overload of an [Error](../Error/Error.md) copies the error and its metadata. To change several values, use an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md) ([Error.ToBuilder()](../Error/Error_ToBuilder.md)), which changes them in place and builds the error once.
+
+## Examples
+Error details that were added are an item of their own, so they stay when the metadata is removed:
+```csharp
+var error = ErrorBuilder.Failure(ErrorUri.None, "Cannot create the order.")
+    .AddErrorDetail(new ErrorDetail("#/name", "The name is required."))
+    .WithMetadata("limit", 100)
+    .Build();
+
+var cleaned = error.WithoutMetadata();  // Has the error details, and no metadata.
+```
+
+Only error details that were read from a response, and not added since, have to be added to the new error to keep them:
+```csharp
+var cleaned = responseError.WithoutMetadata();
+
+// Read from the original error, as the new one does not have the member "errors" any more.
+if (responseError.TryGet<ErrorDetails>(out var details))
+    cleaned = cleaned.With(details);
+```
 
 ## See Also
 * [MetadataExtensions](MetadataExtensions.md)
