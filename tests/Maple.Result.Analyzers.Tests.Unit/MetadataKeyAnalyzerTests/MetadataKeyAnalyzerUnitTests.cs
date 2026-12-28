@@ -60,6 +60,8 @@ public class MetadataKeyAnalyzerUnitTests
     [InlineData("var b = MetadataExtensions.WithMetadata(err.ToBuilder(), \"title\", 1);")]
     [InlineData("var b = err.ToBuilder().WithMetadata((\"title\", 1));")]
     [InlineData("var b = err.ToBuilder().WithMetadata(new Dictionary<string, object?> { [\"title\"] = 1 });")]
+    [InlineData("var added = err.ToBuilder().TryAddMetadata(\"title\", 1);")]
+    [InlineData("var added = MetadataExtensions.TryAddMetadata(value: 1, key: \"title\", builder: err.ToBuilder());")]
     [InlineData("var m = Metadata.Empty.With(\"title\", 1);")]
     public void Analyze_KeyThatAResponseCannotHave_ReportsTheKey(string statements)
     {
@@ -163,6 +165,7 @@ public class MetadataKeyAnalyzerUnitTests
     [InlineData("var e = err.WithInternalMetadata(\"title\", 1);")]
     [InlineData("var e = err.WithInternalMetadata((\"title\", 1));")]
     [InlineData("var b = err.ToBuilder().WithInternalMetadata(\"title\", 1);")]
+    [InlineData("var added = err.ToBuilder().TryAddInternalMetadata(\"title\", 1);")]
     [InlineData("var m = InternalMetadata.Empty.With(\"title\", 1);")]
     [InlineData("var e = err.WithoutMetadata(\"title\");")]
     [InlineData("var m = Metadata.Empty.Without(\"title\");")]

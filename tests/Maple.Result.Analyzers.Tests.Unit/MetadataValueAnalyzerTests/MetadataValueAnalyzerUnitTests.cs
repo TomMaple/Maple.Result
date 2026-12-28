@@ -91,6 +91,8 @@ public class MetadataValueAnalyzerUnitTests
     [InlineData("var e = InternalMetadataExtensions.WithInternalMetadata(err, \"a\", uri);")]
     [InlineData("var e = err.WithInternalMetadata((\"a\", uri));")]
     [InlineData("var b = err.ToBuilder().WithInternalMetadata(\"a\", uri);")]
+    [InlineData("var added = err.ToBuilder().TryAddMetadata(\"a\", uri);")]
+    [InlineData("var added = err.ToBuilder().TryAddInternalMetadata(\"a\", uri);")]
     [InlineData("var m = Metadata.Empty.With(\"a\", uri);")]
     [InlineData("var m = InternalMetadata.Empty.With(\"a\", uri);")]
     public void Analyze_TypeThatIsNotRegistered_ReportsTheValue(string statements)

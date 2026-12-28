@@ -117,14 +117,14 @@ internal sealed class KnownTypes
         => method.Name == "Pointer" && Same(method.ContainingType, _errorDetail);
 
     /// <summary>
-    ///     Whether the <paramref name="method" /> adds values to the internal metadata: <c>InternalMetadata.With</c>, or an overload of
-    ///     <c>InternalMetadataExtensions.WithInternalMetadata</c>.
+    ///     Whether the <paramref name="method" /> adds values to the internal metadata: <c>InternalMetadata.With</c>, or
+    ///     <c>TryAddInternalMetadata</c> or an overload of <c>WithInternalMetadata</c> of <c>InternalMetadataExtensions</c>.
     /// </summary>
     public bool IsInternalMetadataSetter(IMethodSymbol method)
         => method.Name switch
         {
             "With" => Same(method.ContainingType, _internalMetadata),
-            "WithInternalMetadata" => IsExtensionOf(method, _internalMetadataExtensions),
+            "TryAddInternalMetadata" or "WithInternalMetadata" => IsExtensionOf(method, _internalMetadataExtensions),
             _ => false,
         };
 
@@ -135,14 +135,14 @@ internal sealed class KnownTypes
         => type is { Name: "KeyValuePair", ContainingNamespace: { Name: "Generic", ContainingNamespace.Name: "Collections" } };
 
     /// <summary>
-    ///     Whether the <paramref name="method" /> adds values to the metadata that is part of a response: <c>Metadata.With</c>, or an overload
-    ///     of <c>MetadataExtensions.WithMetadata</c>.
+    ///     Whether the <paramref name="method" /> adds values to the metadata that is part of a response: <c>Metadata.With</c>, or
+    ///     <c>TryAddMetadata</c> or an overload of <c>WithMetadata</c> of <c>MetadataExtensions</c>.
     /// </summary>
     public bool IsMetadataSetter(IMethodSymbol method)
         => method.Name switch
         {
             "With" => Same(method.ContainingType, _metadata),
-            "WithMetadata" => IsExtensionOf(method, _metadataExtensions),
+            "TryAddMetadata" or "WithMetadata" => IsExtensionOf(method, _metadataExtensions),
             _ => false,
         };
 
