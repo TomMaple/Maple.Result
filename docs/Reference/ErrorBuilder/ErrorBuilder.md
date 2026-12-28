@@ -91,7 +91,7 @@ The builder is not thread-safe. Use one builder per thread, or synchronize acces
 | [SetRawMember(String, Object)](ErrorBuilder_SetRawMember.md) | Adds or replaces a member of a problem details object that no extension item has claimed. |
 | [SetUnresolved(String, String)](ErrorBuilder_SetUnresolved.md) | Adds or replaces an extension item as it was read: the name of its type and its written value. |
 | [Timeout(ErrorUri, String)](ErrorBuilder_Timeout.md) | Returns a new builder of the *Timeout* category. |
-| [TryAdd&lt;T&gt;(T)](ErrorBuilder_TryAdd.md) | Adds the specified extension item, unless there is an entry of its type. |
+| [TryAdd&lt;T&gt;(T)](ErrorBuilder_TryAdd.md) | Adds the specified extension item, unless there is an item or an entry of its type. |
 | [Unauthenticated(ErrorUri, String)](ErrorBuilder_Unauthenticated.md) | Returns a new builder of the *Unauthenticated* category. |
 | [Unavailable(ErrorUri, String)](ErrorBuilder_Unavailable.md) | Returns a new builder of the *Unavailable* category. |
 | [Update&lt;T&gt;(Func&lt;T, T&gt;)](ErrorBuilder_Update.md) | Replaces the extension item of the specified type with the one that the function builds from it. |
