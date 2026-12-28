@@ -18,6 +18,8 @@ The raw members of the collection. Never `null`; empty by default.
 ## Remarks
 A reader of problem details (e.g., of the body of a response of another service) keeps the members that are not standard members here, with their values as it read them; see [ErrorBuilder.SetRawMember(String, Object)](../ErrorBuilder/ErrorBuilder_SetRawMember.md). [TryGet&lt;T&gt;(T)](ErrorExtensionCollection_TryGet.md) reads a public item from the member that has its name, and [Metadata](../Metadata/Metadata.md) from all of them.
 
+Adding an item does not change the raw members. Removing one, e.g., with [Error.Without&lt;T&gt;()](../Error/Error_Without.md) or [WithoutMetadata(Error, String)](../MetadataExtensions/MetadataExtensions_WithoutMetadata.md#withoutmetadataerror-string), removes those that it is read from.
+
 * **Names are compared ignoring case:** the lookups of the dictionary (the indexer, `ContainsKey`, `TryGetValue`) find a name in any case. The stored spelling is the one that is enumerated.
 * **The values are as they were read:** their types depend on the reader (e.g., a [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)). A value can be `null`.
 * The dictionary is read-only and cannot be modified, also through a cast (modifying methods of `IDictionary<string, object?>` throw a [NotSupportedException](https://learn.microsoft.com/dotnet/api/system.notsupportedexception)). The order of the members is not defined.

@@ -132,6 +132,13 @@ An error that another process wrote can hold an item that the reading process ca
 
 **The core does not repair a text that is not valid Unicode.** JSON allows the escape of a lone surrogate (`\ud800`), which is not valid Unicode, and RFC 8259 calls what software does with it unpredictable: some libraries replace it with `U+FFFD`, some keep it, and `System.Text.Json` throws when the text is read. The core treats it as any other damaged value: the item is not read, and a `JsonElement` that was added as a value is left out when the item is written. A text that cannot be left out (a raw member in `Error.ToString()`, a parameter of a template) is shown as its JSON. Repairing is up to the package that reads the response: it knows that the text comes from another service, and it reads the title and the detail of the error from the same response.
 
+### Removing an item removes the raw members that it is read from
+An item without an entry is read from the raw members of the error, so an item that is removed only from the entries would be back at the next call. `Without<T>()` of a public item therefore removes the raw member with its name too, `WithoutMetadata(key)` the raw member with that name, and `WithoutMetadata()` all of them, as the metadata is read from all of them. The raw members come from another service, and an application removes a value before the error is logged or passed on (e.g., an internal identifier).
+
+* **Hiding a removed item was not enough:** its value would stay in the raw members, and in the text of the error in a log.
+* **Removing all the metadata also removes the items that are only read from a raw member,** e.g., the error details of a response (`errors`). Keeping `errors` would leave it in the metadata too, so the metadata would not be empty. An application that wants to keep such an item removes the metadata by its keys.
+* **`ErrorBuilder` has no method that removes a raw member:** `WithoutMetadata(key)` removes any of them.
+
 ### `errors` is assembled where the response is written
 The `errors` member does not belong to one item. The `ErrorDetails` item has the error details of the core and suggests the name `errors` for them, an item of another package can contribute its own (e.g., localized ones), and the package that writes the response merges them. The shape of the member, the array of RFC 9457 or the dictionary of ASP.NET Core, is an option of that package too: the code that creates an error does not know which response it ends up in, so it does not choose the wire format with the type of an item.
 
