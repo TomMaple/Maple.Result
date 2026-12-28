@@ -13,11 +13,12 @@ Writes the item as a text, for another .NET process.
 
 
 ## Write()
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L232" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L238" target="_blank">InternalMetadata.cs</a>
 
 Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
 
 ```csharp
+[EditorBrowsable(EditorBrowsableState.Never)]
 public string Write();
 ```
 
@@ -58,11 +59,12 @@ Console.WriteLine(item.Write());
 
 
 ## Write(MetadataTypeRegistry)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L248" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L255" target="_blank">InternalMetadata.cs</a>
 
 Writes the item as a text, as [Write()](#write) does, also with the values of the registered types.
 
 ```csharp
+[EditorBrowsable(EditorBrowsableState.Never)]
 public string Write(MetadataTypeRegistry registry);
 ```
 

@@ -11,6 +11,7 @@
 using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Maple.Results;
@@ -114,65 +115,6 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     }
 
     /// <summary>
-    ///     Reads an item from the text that <see cref="Write()" /> returned.
-    /// </summary>
-    /// <remarks>
-    ///     <para>
-    ///         A value that was written with its type is read as that type, e.g., an <see cref="int" /> as an <see cref="int" /> and a
-    ///         <see cref="DateOnly" /> as a <see cref="DateOnly" />. A list is read as a read-only list, and a dictionary as a read-only
-    ///         dictionary with text keys.
-    ///     </para>
-    ///     <para>
-    ///         A text of plain JSON is read too. A number without a type is a <see cref="long" />, or the first of <see cref="ulong" />,
-    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not known here
-    ///         (e.g., an enum or a type of an application), or with a text that its type cannot read, is an
-    ///         <see cref="UnresolvedMetadataValue" />, which is written back unchanged.
-    ///     </para>
-    /// </remarks>
-    /// <param name="value">The written text: a JSON object.</param>
-    /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
-    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
-    /// </param>
-    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
-    public static bool TryRead(string? value, [NotNullWhen(true)] out InternalMetadata? item)
-    {
-        item = MetadataDictionary.TryRead(value, out var dictionary)
-            ? new InternalMetadata(dictionary)
-            : null;
-
-        return item is not null;
-    }
-
-    /// <summary>
-    ///     Reads an item from the text that <see cref="Write(MetadataTypeRegistry)" /> returned, with the values of the registered types.
-    /// </summary>
-    /// <remarks>
-    ///     A value of a registered type is read as that type. The other values are read as <see cref="TryRead(string, out InternalMetadata)" />
-    ///     reads them: one whose type is not known, or whose text its type cannot read, is an <see cref="UnresolvedMetadataValue" />.
-    /// </remarks>
-    /// <param name="value">The written text: a JSON object.</param>
-    /// <param name="registry">The registered types. The registry becomes read-only.</param>
-    /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
-    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
-    /// </param>
-    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
-    public static bool TryRead(string? value, MetadataTypeRegistry registry, [NotNullWhen(true)] out InternalMetadata? item)
-    {
-        ArgumentNullException.ThrowIfNull(registry);
-
-        registry.MakeReadOnly();
-
-        item = MetadataDictionary.TryRead(value, out var dictionary, registry)
-            ? new InternalMetadata(dictionary)
-            : null;
-
-        return item is not null;
-    }
-
-    /// <summary>
     ///     Returns a copy of the item with the <paramref name="value" /> under the <paramref name="key" />.
     /// </summary>
     /// <param name="key">
@@ -211,6 +153,69 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
         return new InternalMetadata(dictionary);
     }
 
+    #region serialization
+
+    /// <summary>
+    ///     Reads an item from the text that <see cref="Write()" /> returned.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         A value that was written with its type is read as that type, e.g., an <see cref="int" /> as an <see cref="int" /> and a
+    ///         <see cref="DateOnly" /> as a <see cref="DateOnly" />. A list is read as a read-only list, and a dictionary as a read-only
+    ///         dictionary with text keys.
+    ///     </para>
+    ///     <para>
+    ///         A text of plain JSON is read too. A number without a type is a <see cref="long" />, or the first of <see cref="ulong" />,
+    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not known here
+    ///         (e.g., an enum or a type of an application), or with a text that its type cannot read, is an
+    ///         <see cref="UnresolvedMetadataValue" />, which is written back unchanged.
+    ///     </para>
+    /// </remarks>
+    /// <param name="value">The written text: a JSON object.</param>
+    /// <param name="item">
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
+    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
+    /// </param>
+    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static bool TryRead(string? value, [NotNullWhen(true)] out InternalMetadata? item)
+    {
+        item = MetadataDictionary.TryRead(value, out var dictionary)
+            ? new InternalMetadata(dictionary)
+            : null;
+
+        return item is not null;
+    }
+
+    /// <summary>
+    ///     Reads an item from the text that <see cref="Write(MetadataTypeRegistry)" /> returned, with the values of the registered types.
+    /// </summary>
+    /// <remarks>
+    ///     A value of a registered type is read as that type. The other values are read as <see cref="TryRead(string, out InternalMetadata)" />
+    ///     reads them: one whose type is not known, or whose text its type cannot read, is an <see cref="UnresolvedMetadataValue" />.
+    /// </remarks>
+    /// <param name="value">The written text: a JSON object.</param>
+    /// <param name="registry">The registered types. The registry becomes read-only.</param>
+    /// <param name="item">
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
+    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
+    /// </param>
+    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static bool TryRead(string? value, MetadataTypeRegistry registry, [NotNullWhen(true)] out InternalMetadata? item)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.MakeReadOnly();
+
+        item = MetadataDictionary.TryRead(value, out var dictionary, registry)
+            ? new InternalMetadata(dictionary)
+            : null;
+
+        return item is not null;
+    }
+
     /// <summary>
     ///     Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
     /// </summary>
@@ -229,6 +234,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     ///     </para>
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead(string, out InternalMetadata)" /> reads back as the same values.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write()
     {
         return _values.Write(MetadataConversion.Typed);
@@ -245,6 +251,7 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// <param name="registry">The registered types. The registry becomes read-only.</param>
     /// <returns>The text, which <see cref="TryRead(string, MetadataTypeRegistry, out InternalMetadata)" /> reads back as the same values.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write(MetadataTypeRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
@@ -254,4 +261,6 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
 
         return _values.Write(conversion);
     }
+
+    #endregion
 }

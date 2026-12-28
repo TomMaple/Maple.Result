@@ -11,6 +11,7 @@
 using Maple.Results.Helpers;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
@@ -83,14 +84,6 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     public static Metadata Empty { get; } = new(MetadataDictionary.NoValues);
 
     /// <summary>
-    ///     The name that the item suggests for its value: <c>metadata</c>.
-    /// </summary>
-    /// <remarks>
-    ///     A package that writes problem details does not use it: it writes each value as a member of the response, under its key.
-    /// </remarks>
-    public static string MemberName => "metadata";
-
-    /// <summary>
     ///     The values by their keys, as they were given. A key is found whatever its case.
     /// </summary>
     public IReadOnlyDictionary<string, object?> Values => _values;
@@ -123,141 +116,6 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     public override int GetHashCode()
     {
         return _values.GetValuesHashCode();
-    }
-
-    /// <summary>
-    ///     Returns the values as plain values, each under its key. A value of a type that is not written is left out.
-    /// </summary>
-    /// <remarks>
-    ///     A package that writes problem details writes each entry as a member of the response; a library that does not know the type of
-    ///     the item writes the dictionary under the suggested name (<see cref="MemberName" />).
-    /// </remarks>
-    /// <returns>
-    ///     The values. A value is <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (a
-    ///     <see cref="long" />, or the first of <see cref="ulong" />, <see cref="decimal" /> and <see cref="double" /> that holds it), a
-    ///     read-only list or a read-only dictionary of such values. A character, a date, a time, a duration and an identifier are a
-    ///     <see cref="string" /> in one invariant format, and an enum is its number.
-    /// </returns>
-    public IReadOnlyDictionary<string, object?> GetValue()
-    {
-        return _values.ToPlainMembers(MetadataConversion.Plain);
-    }
-
-    /// <summary>
-    ///     Returns the values as plain values, each under its key, also those of the registered types.
-    /// </summary>
-    /// <remarks>
-    ///     <para>
-    ///         A value of a type that was registered with its JSON type information is the plain value of its JSON (e.g., a read-only
-    ///         dictionary), and a value of any other registered type is its text. A value of a type that is neither built in nor registered
-    ///         is left out, as is one whose function or converter throws.
-    ///     </para>
-    ///     <para>
-    ///         An enum is written as the <paramref name="options" /> say, e.g., as a text with a
-    ///         <see cref="System.Text.Json.Serialization.JsonStringEnumConverter" />. It is its number when there are no options, or when
-    ///         they have no information for its type (e.g., under Native AOT). Options without a
-    ///         <see cref="JsonSerializerOptions.TypeInfoResolver" /> get the default one and become read-only, as when a
-    ///         <see cref="JsonSerializer" /> uses them.
-    ///     </para>
-    /// </remarks>
-    /// <param name="registry">The registered types. The registry becomes read-only.</param>
-    /// <param name="options">The options of the host that writes the response.</param>
-    /// <returns>The values, as <see cref="GetValue()" /> returns them.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
-    public IReadOnlyDictionary<string, object?> GetValue(MetadataTypeRegistry registry, JsonSerializerOptions? options = null)
-    {
-        ArgumentNullException.ThrowIfNull(registry);
-
-        registry.MakeReadOnly();
-        var conversion = new MetadataConversion(false, registry, options);
-
-        return _values.ToPlainMembers(conversion);
-    }
-
-    /// <inheritdoc />
-    object? IPublicErrorExtension.GetValue()
-    {
-        return GetValue();
-    }
-
-    /// <summary>
-    ///     Reads an item from the text that <see cref="Write()" /> returned.
-    /// </summary>
-    /// <remarks>
-    ///     <para>
-    ///         A value that was written with its type is read as that type, e.g., an <see cref="int" /> as an <see cref="int" /> and a
-    ///         <see cref="DateOnly" /> as a <see cref="DateOnly" />. A list is read as a read-only list, and a dictionary as a read-only
-    ///         dictionary with text keys.
-    ///     </para>
-    ///     <para>
-    ///         A text of plain JSON is read too. A number without a type is a <see cref="long" />, or the first of <see cref="ulong" />,
-    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not known here
-    ///         (e.g., an enum or a type of an application), or with a text that its type cannot read, is an
-    ///         <see cref="UnresolvedMetadataValue" />, which is written back unchanged.
-    ///     </para>
-    /// </remarks>
-    /// <param name="value">The written text: a JSON object.</param>
-    /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
-    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
-    /// </param>
-    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
-    public static bool TryRead(string? value, [NotNullWhen(true)] out Metadata? item)
-    {
-        item = MetadataDictionary.TryRead(value, out var dictionary)
-            ? new Metadata(dictionary)
-            : null;
-
-        return item is not null;
-    }
-
-    /// <summary>
-    ///     Reads an item from the text that <see cref="Write(MetadataTypeRegistry)" /> returned, with the values of the registered types.
-    /// </summary>
-    /// <remarks>
-    ///     A value of a registered type is read as that type. The other values are read as <see cref="TryRead(string, out Metadata)" />
-    ///     reads them: one whose type is not known, or whose text its type cannot read, is an <see cref="UnresolvedMetadataValue" />.
-    /// </remarks>
-    /// <param name="value">The written text: a JSON object.</param>
-    /// <param name="registry">The registered types. The registry becomes read-only.</param>
-    /// <param name="item">
-    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
-    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
-    /// </param>
-    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
-    public static bool TryRead(string? value, MetadataTypeRegistry registry, [NotNullWhen(true)] out Metadata? item)
-    {
-        ArgumentNullException.ThrowIfNull(registry);
-
-        registry.MakeReadOnly();
-
-        item = MetadataDictionary.TryRead(value, out var dictionary, registry)
-            ? new Metadata(dictionary)
-            : null;
-
-        return item is not null;
-    }
-
-    /// <summary>
-    ///     Reads an item from the value that <see cref="GetValue()" /> returned: each entry becomes a plain value (see
-    ///     <see cref="TryRead(string, out Metadata)" />).
-    /// </summary>
-    /// <param name="value">
-    ///     A dictionary with text keys of plain values or JSON elements, or a <see cref="JsonElement" /> that is an object.
-    /// </param>
-    /// <param name="item">The item, or <see langword="null" /> if no entry was read.</param>
-    /// <returns>
-    ///     <see langword="true" /> if at least one entry was read; otherwise, <see langword="false" />. An entry whose value is of a type
-    ///     that is not written, or has a text that is not valid Unicode (e.g., a lone surrogate), is left out. This method never throws.
-    /// </returns>
-    public static bool TryReadValue(object? value, [NotNullWhen(true)] out Metadata? item)
-    {
-        item = MetadataDictionary.TryReadValue(value, out var dictionary)
-            ? new Metadata(dictionary)
-            : null;
-
-        return item is not null;
     }
 
     /// <summary>
@@ -299,6 +157,156 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
         return new Metadata(dictionary);
     }
 
+    #region serialization
+
+    /// <summary>
+    ///     Returns the values as plain values, each under its key. A value of a type that is not written is left out.
+    /// </summary>
+    /// <remarks>
+    ///     A package that writes problem details writes each entry as a member of the response; a library that does not know the type of
+    ///     the item writes the dictionary under the suggested name (<see cref="MemberName" />).
+    /// </remarks>
+    /// <returns>
+    ///     The values. A value is <see langword="null" />, a <see cref="bool" />, a <see cref="string" />, a number (a
+    ///     <see cref="long" />, or the first of <see cref="ulong" />, <see cref="decimal" /> and <see cref="double" /> that holds it), a
+    ///     read-only list or a read-only dictionary of such values. A character, a date, a time, a duration and an identifier are a
+    ///     <see cref="string" /> in one invariant format, and an enum is its number.
+    /// </returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public IReadOnlyDictionary<string, object?> GetValue()
+    {
+        return _values.ToPlainMembers(MetadataConversion.Plain);
+    }
+
+    /// <summary>
+    ///     Returns the values as plain values, each under its key, also those of the registered types.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         A value of a type that was registered with its JSON type information is the plain value of its JSON (e.g., a read-only
+    ///         dictionary), and a value of any other registered type is its text. A value of a type that is neither built in nor registered
+    ///         is left out, as is one whose function or converter throws.
+    ///     </para>
+    ///     <para>
+    ///         An enum is written as the <paramref name="options" /> say, e.g., as a text with a
+    ///         <see cref="System.Text.Json.Serialization.JsonStringEnumConverter" />. It is its number when there are no options, or when
+    ///         they have no information for its type (e.g., under Native AOT). Options without a
+    ///         <see cref="JsonSerializerOptions.TypeInfoResolver" /> get the default one and become read-only, as when a
+    ///         <see cref="JsonSerializer" /> uses them.
+    ///     </para>
+    /// </remarks>
+    /// <param name="registry">The registered types. The registry becomes read-only.</param>
+    /// <param name="options">The options of the host that writes the response.</param>
+    /// <returns>The values, as <see cref="GetValue()" /> returns them.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public IReadOnlyDictionary<string, object?> GetValue(MetadataTypeRegistry registry, JsonSerializerOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.MakeReadOnly();
+        var conversion = new MetadataConversion(false, registry, options);
+
+        return _values.ToPlainMembers(conversion);
+    }
+
+    /// <inheritdoc />
+    object? IPublicErrorExtension.GetValue()
+    {
+        return GetValue();
+    }
+
+    /// <summary>
+    ///     The name that the item suggests for its value: <c>metadata</c>.
+    /// </summary>
+    /// <remarks>
+    ///     A package that writes problem details does not use it: it writes each value as a member of the response, under its key.
+    /// </remarks>
+    public static string MemberName => "metadata";
+
+    /// <summary>
+    ///     Reads an item from the text that <see cref="Write()" /> returned.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         A value that was written with its type is read as that type, e.g., an <see cref="int" /> as an <see cref="int" /> and a
+    ///         <see cref="DateOnly" /> as a <see cref="DateOnly" />. A list is read as a read-only list, and a dictionary as a read-only
+    ///         dictionary with text keys.
+    ///     </para>
+    ///     <para>
+    ///         A text of plain JSON is read too. A number without a type is a <see cref="long" />, or the first of <see cref="ulong" />,
+    ///         <see cref="decimal" /> and <see cref="double" /> that holds it. A value with the name of a type that is not known here
+    ///         (e.g., an enum or a type of an application), or with a text that its type cannot read, is an
+    ///         <see cref="UnresolvedMetadataValue" />, which is written back unchanged.
+    ///     </para>
+    /// </remarks>
+    /// <param name="value">The written text: a JSON object.</param>
+    /// <param name="item">
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
+    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
+    /// </param>
+    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />. This method never throws.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static bool TryRead(string? value, [NotNullWhen(true)] out Metadata? item)
+    {
+        item = MetadataDictionary.TryRead(value, out var dictionary)
+            ? new Metadata(dictionary)
+            : null;
+
+        return item is not null;
+    }
+
+    /// <summary>
+    ///     Reads an item from the text that <see cref="Write(MetadataTypeRegistry)" /> returned, with the values of the registered types.
+    /// </summary>
+    /// <remarks>
+    ///     A value of a registered type is read as that type. The other values are read as <see cref="TryRead(string, out Metadata)" />
+    ///     reads them: one whose type is not known, or whose text its type cannot read, is an <see cref="UnresolvedMetadataValue" />.
+    /// </remarks>
+    /// <param name="value">The written text: a JSON object.</param>
+    /// <param name="registry">The registered types. The registry becomes read-only.</param>
+    /// <param name="item">
+    ///     The item, or <see langword="null" /> if the <paramref name="value" /> is not a JSON object, has a text or a name that is not valid
+    ///     Unicode (e.g., a lone surrogate), or is nested deeper than an item writes.
+    /// </param>
+    /// <returns><see langword="true" /> if the item was read; otherwise, <see langword="false" />.</returns>
+    /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static bool TryRead(string? value, MetadataTypeRegistry registry, [NotNullWhen(true)] out Metadata? item)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.MakeReadOnly();
+
+        item = MetadataDictionary.TryRead(value, out var dictionary, registry)
+            ? new Metadata(dictionary)
+            : null;
+
+        return item is not null;
+    }
+
+    /// <summary>
+    ///     Reads an item from the value that <see cref="GetValue()" /> returned: each entry becomes a plain value (see
+    ///     <see cref="TryRead(string, out Metadata)" />).
+    /// </summary>
+    /// <param name="value">
+    ///     A dictionary with text keys of plain values or JSON elements, or a <see cref="JsonElement" /> that is an object.
+    /// </param>
+    /// <param name="item">The item, or <see langword="null" /> if no entry was read.</param>
+    /// <returns>
+    ///     <see langword="true" /> if at least one entry was read; otherwise, <see langword="false" />. An entry whose value is of a type
+    ///     that is not written, or has a text that is not valid Unicode (e.g., a lone surrogate), is left out. This method never throws.
+    /// </returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static bool TryReadValue(object? value, [NotNullWhen(true)] out Metadata? item)
+    {
+        item = MetadataDictionary.TryReadValue(value, out var dictionary)
+            ? new Metadata(dictionary)
+            : null;
+
+        return item is not null;
+    }
+
     /// <summary>
     ///     Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
     /// </summary>
@@ -317,6 +325,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     ///     </para>
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead(string, out Metadata)" /> reads back as the same values.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write()
     {
         return _values.Write(MetadataConversion.Typed);
@@ -333,6 +342,7 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// <param name="registry">The registered types. The registry becomes read-only.</param>
     /// <returns>The text, which <see cref="TryRead(string, MetadataTypeRegistry, out Metadata)" /> reads back as the same values.</returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="registry" /> is <see langword="null" />.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public string Write(MetadataTypeRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
@@ -342,4 +352,6 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
 
         return _values.Write(conversion);
     }
+
+    #endregion
 }

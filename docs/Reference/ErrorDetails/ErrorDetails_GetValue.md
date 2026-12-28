@@ -2,11 +2,12 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorExtensions/Items/ErrorDetails.cs#L92" target="_blank">ErrorDetails.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/ErrorDetails.cs#L120" target="_blank">ErrorDetails.cs</a>
 
 Returns the error details as plain values.
 
 ```csharp
+[EditorBrowsable(EditorBrowsableState.Never)]
 public IReadOnlyList<IReadOnlyDictionary<string, object?>> GetValue();
 ```
 
