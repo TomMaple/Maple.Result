@@ -23,8 +23,9 @@ namespace Maple.Results.Analyzers;
 ///     that writes the response leaves it out.
 /// </summary>
 /// <remarks>
-///     The keys are those of <c>WithMetadata</c> (of an error and of a builder) and of <c>Metadata.With</c>, as they are written in the call
-///     (see <see cref="MetadataEntries" />). The internal metadata is not part of a response, so its keys are not looked at.
+///     The keys are those of <c>WithMetadata</c> (of an error and of a builder), of <c>TryAddMetadata</c> and of <c>Metadata.With</c>, as they
+///     are written in the call (see <see cref="MetadataEntries" />). The internal metadata is not part of a response, so its keys are not
+///     looked at.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MetadataKeyAnalyzer : ResultAnalyzer

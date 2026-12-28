@@ -33,10 +33,33 @@ The methods are in the namespace of [Error](../Error/Error.md), so they need no 
 
 The members are declared in C# 14 extension blocks (`extension(Error error)` and `extension(ErrorBuilder builder)`). They compile to the static extension methods shown on their pages, which every C# version and other .NET languages can call.
 
+### A key that is in the raw members
+The metadata of an error that was read from a response is read from its [RawMembers](../ErrorExtensionCollection/ErrorExtensionCollection_RawMembers.md) until the error has a [Metadata](../Metadata/Metadata.md) item. The table shows what each method does to an error that has no such item, but the raw members `limit` = 50 and `orderId` = 7; `metadata` is an item with only `limit` = 100:
+
+| Call | Returns | The metadata afterwards | The raw members afterwards |
+| ---- | ------- | ----------------------- | -------------------------- |
+| `WithMetadata("limit", 100)` | the builder or a new error | `limit` = 100, `orderId` = 7 | `orderId` |
+| `TryAddMetadata("limit", 100)` | `false` | not changed | not changed |
+| `WithoutMetadata("limit")` | the builder or a new error | `orderId` = 7 | `orderId` |
+| `WithoutMetadata()` | the builder or a new error | none | none |
+| `Error.With(metadata)`, `ErrorBuilder.Set(metadata)` | a new error, the builder | only `limit` = 100 | not changed |
+| `ErrorBuilder.TryAdd(metadata)` | `false` | not changed | not changed |
+| `ErrorBuilder.Update<Metadata>(…)`, which sets `limit` to 100 | the builder | `limit` = 100, `orderId` = 7 | not changed |
+| `ErrorBuilder.SetRawMember("limit", 100)` | the builder | `limit` = 100, `orderId` = 7 | `limit` = 100, `orderId` = 7 |
+| `WithInternalMetadata("limit", 1)` | the builder or a new error | not changed | not changed |
+| `TryAddInternalMetadata("limit", 1)` | `true` | not changed | not changed |
+
+The members of an [Error](../Error/Error.md) return a new error, and leave the error as it is. See also [Error.With](../Error/Error_With.md), and [Set](../ErrorBuilder/ErrorBuilder_Set.md), [TryAdd](../ErrorBuilder/ErrorBuilder_TryAdd.md), [Update](../ErrorBuilder/ErrorBuilder_Update.md) and [SetRawMember](../ErrorBuilder/ErrorBuilder_SetRawMember.md) of an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md).
+
+* **To replace a value that must not stay in the error,** e.g., in its log, use `WithMetadata`: a whole item that is added or updated leaves the value of the response in the raw members. They can also hold other items (e.g., the member `errors`), which adding metadata must not remove.
+* **The case of the key does not matter:** `WithMetadata("LIMIT", 100)` replaces the raw member `limit` too, and the key is then spelled `LIMIT`.
+* **A raw member that is set after the error got a `Metadata` item is not part of the metadata.** `TryAddMetadata("limit", 100)` then returns `true`, and the value takes the place of the raw member.
+
 ## Methods
 | Name | Description |
 | ---- | ----------- |
 | [GetMetadata(Error)](MetadataExtensions_GetMetadata.md) | Gets the metadata of the error. |
+| [TryAddMetadata(ErrorBuilder, String, Object)](MetadataExtensions_TryAddMetadata.md) | Adds a value to the metadata, unless it has the key. |
 | [TryGetMetadata&lt;T&gt;(Error, String, T)](MetadataExtensions_TryGetMetadata.md) | Reads the value of a key of the metadata as the specified type. |
 | [WithMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerror-ienumerablekeyvaluepairstring-object) | Returns a copy of the error with the values of a sequence in its metadata. |
 | [WithMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)](MetadataExtensions_WithMetadata.md#withmetadataerror-readonlyspanstring-object) | Returns a copy of the error with several values in its metadata. |

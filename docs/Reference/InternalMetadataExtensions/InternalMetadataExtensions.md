@@ -36,6 +36,7 @@ The members are declared in C# 14 extension blocks (`extension(Error error)` and
 | Name | Description |
 | ---- | ----------- |
 | [GetInternalMetadata(Error)](InternalMetadataExtensions_GetInternalMetadata.md) | Gets the internal metadata of the error. |
+| [TryAddInternalMetadata(ErrorBuilder, String, Object)](InternalMetadataExtensions_TryAddInternalMetadata.md) | Adds a value to the internal metadata, unless it has the key. |
 | [TryGetInternalMetadata&lt;T&gt;(Error, String, T)](InternalMetadataExtensions_TryGetInternalMetadata.md) | Reads the value of a key of the internal metadata as the specified type. |
 | [WithInternalMetadata(Error, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerror-ienumerablekeyvaluepairstring-object) | Returns a copy of the error with the values of a sequence in its internal metadata. |
 | [WithInternalMetadata(Error, ReadOnlySpan&lt;(String, Object)&gt;)](InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerror-readonlyspanstring-object) | Returns a copy of the error with several values in its internal metadata. |

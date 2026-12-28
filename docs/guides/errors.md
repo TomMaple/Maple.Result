@@ -173,8 +173,8 @@ Besides the properties above, an error holds *extension items*: objects of types
 | Item | Holds | In a response | Read with | Changed with |
 | ---- | ----- | ------------- | --------- | ------------ |
 | [`ErrorDetails`](#error-details-validation-errors) | A list of error details, e.g., one per invalid field. | Yes, as `errors` | `GetErrorDetails()` | `WithErrorDetail()`, `WithoutErrorDetails()` |
-| [`Metadata`](#metadata) | Values by their keys, for the clients. | Yes, each value as a member of its own | `GetMetadata()`, `TryGetMetadata<T>()` | `WithMetadata()`, `WithoutMetadata()` |
-| [`InternalMetadata`](#internal-metadata) | Values by their keys, for the code and the logs of the service. | **No** | `GetInternalMetadata()`, `TryGetInternalMetadata<T>()` | `WithInternalMetadata()`, `WithoutInternalMetadata()` |
+| [`Metadata`](#metadata) | Values by their keys, for the clients. | Yes, each value as a member of its own | `GetMetadata()`, `TryGetMetadata<T>()` | `WithMetadata()`, `TryAddMetadata()`, `WithoutMetadata()` |
+| [`InternalMetadata`](#internal-metadata) | Values by their keys, for the code and the logs of the service. | **No** | `GetInternalMetadata()`, `TryGetInternalMetadata<T>()` | `WithInternalMetadata()`, `TryAddInternalMetadata()`, `WithoutInternalMetadata()` |
 
 The methods that read all the values return an empty collection when the error has none.
 
@@ -257,6 +257,7 @@ if (error.TryGetMetadata<int>("limit", out var limit))
 ```
 
 * `WithMetadata()` and `WithoutMetadata()` return a **copy**; the original error is not modified. Each call copies the error and its metadata, so add several values in one call, `WithMetadata(("limit", 100), ("remaining", 0))`, or with an [ErrorBuilder](#errorbuilder).
+* `TryAddMetadata()` of an [ErrorBuilder](#errorbuilder) adds a **default**: `builder.TryAddMetadata("limit", 100)` returns `false` and changes nothing if the metadata has the key, also when the value is one of a response.
 * `WithoutMetadata()` without a key also removes every raw member of an error that was read from a response, as its metadata is read from all of them, and so the error details and the other items that are only read from there. To keep those, remove the values by their keys, `WithoutMetadata("orderId")`.
 * A value of **any type** is stored as it is, and `TryGetMetadata<T>()` returns it as its own type (e.g., an object of a type of the application). A response carries the values of these types: a text, a boolean, a number, a date, a time, a `TimeSpan`, a `Guid`, an enum (as the JSON options of the host say), and a list or a dictionary with text keys of them (e.g., `new[] { 1, 2 }`). A value of another type (e.g., a `Uri` or a type of the application) is written when its type is [registered](#values-of-your-own-types); otherwise it stays in the service and is left out of the response. See the [problem details format](../problem-details.md#metadata).
 * **No key is rejected** (only `null` throws), so that adding a value never throws while a failure is handled. A package that writes a response leaves out a value whose key the response cannot have: the name of a member of the format (`type`, `title`, `status`, `detail`, `instance`, `errors` or `detailTemplated`, in any case), or a key that is empty or starts or ends with white space. The analyzer reports such a key where it is a constant ([MR0008](../Analyzers/MR0008.md)). Each other value becomes a top-level member of the problem details object; see the [problem details format](../problem-details.md#metadata).

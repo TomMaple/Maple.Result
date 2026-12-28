@@ -66,7 +66,7 @@ The `error` or the `key` is `null`.
 
 
 ## WithoutMetadata(ErrorBuilder)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L328" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L358" target="_blank">MetadataExtensions.cs</a>
 
 Removes the metadata: the [Metadata](../Metadata/Metadata.md) item.
 
@@ -90,7 +90,7 @@ The `builder` is `null`.
 
 
 ## WithoutMetadata(ErrorBuilder, String)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L347" target="_blank">MetadataExtensions.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/MetadataExtensions.cs#L377" target="_blank">MetadataExtensions.cs</a>
 
 Removes the value of a key of the metadata.
 

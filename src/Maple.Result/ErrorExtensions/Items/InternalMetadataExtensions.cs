@@ -203,6 +203,30 @@ public static class InternalMetadataExtensions
     extension(ErrorBuilder builder)
     {
         /// <summary>
+        ///     Adds the <paramref name="value" /> under the <paramref name="key" /> of the internal metadata, unless the internal metadata has
+        ///     the key.
+        /// </summary>
+        /// <remarks>
+        ///     Use it for a default that must not replace what another layer has set. A key whose value is <see langword="null" /> is there too.
+        /// </remarks>
+        /// <param name="key">The key, which is found whatever its case.</param>
+        /// <param name="value">The value, of any type. It is stored as it is.</param>
+        /// <returns>
+        ///     <see langword="true" /> if the value was added; <see langword="false" /> if the internal metadata has the key, and then nothing is
+        ///     changed.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">
+        ///     If the <paramref name="builder" /> or the <paramref name="key" /> is <see langword="null" />.
+        /// </exception>
+        public bool TryAddInternalMetadata(string key, object? value)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(key);
+
+            return MetadataErrorExtensionHelper.TryAdd<InternalMetadata>(builder, key, value);
+        }
+
+        /// <summary>
         ///     Sets the <paramref name="value" /> under the <paramref name="key" /> of the internal metadata.
         /// </summary>
         /// <remarks>

@@ -109,6 +109,8 @@ The builder is not thread-safe. Use one builder per thread, or synchronize acces
 | ---- | ----------- |
 | [AddErrorDetail(ErrorBuilder, ErrorDetail)](../ErrorDetailsExtensions/ErrorDetailsExtensions_AddErrorDetail.md#adderrordetailerrorbuilder-errordetail) | Adds the specified error detail. |
 | [AddErrorDetail(ErrorBuilder, String, String, String, ReadOnlySpan&lt;(String, Object)&gt;)](../ErrorDetailsExtensions/ErrorDetailsExtensions_AddErrorDetail.md#adderrordetailerrorbuilder-string-string-string-readonlyspanstring-object) | Adds a new error detail. |
+| [TryAddInternalMetadata(ErrorBuilder, String, Object)](../InternalMetadataExtensions/InternalMetadataExtensions_TryAddInternalMetadata.md) | Adds a value to the internal metadata, unless it has the key. |
+| [TryAddMetadata(ErrorBuilder, String, Object)](../MetadataExtensions/MetadataExtensions_TryAddMetadata.md) | Adds a value to the metadata, unless it has the key. |
 | [WithInternalMetadata(ErrorBuilder, IEnumerable&lt;KeyValuePair&lt;String, Object&gt;&gt;)](../InternalMetadataExtensions/InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-ienumerablekeyvaluepairstring-object) | Sets the values of a sequence in the internal metadata. |
 | [WithInternalMetadata(ErrorBuilder, ReadOnlySpan&lt;(String, Object)&gt;)](../InternalMetadataExtensions/InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-readonlyspanstring-object) | Sets several values in the internal metadata. |
 | [WithInternalMetadata(ErrorBuilder, String, Object)](../InternalMetadataExtensions/InternalMetadataExtensions_WithInternalMetadata.md#withinternalmetadataerrorbuilder-string-object) | Sets a value in the internal metadata. |
