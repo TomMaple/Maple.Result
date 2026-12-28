@@ -38,16 +38,18 @@ The metadata of an error that was read from a response is read from its [RawMemb
 
 | Call | Returns | The metadata afterwards | The raw members afterwards |
 | ---- | ------- | ----------------------- | -------------------------- |
-| [WithMetadata("limit", 100)](MetadataExtensions_WithMetadata.md) | the builder or a new error | `limit` = 100, `orderId` = 7 | `orderId` |
-| [TryAddMetadata("limit", 100)](MetadataExtensions_TryAddMetadata.md) | `false` | not changed | not changed |
-| [WithoutMetadata("limit")](MetadataExtensions_WithoutMetadata.md) | the builder or a new error | `orderId` = 7 | `orderId` |
-| [WithoutMetadata()](MetadataExtensions_WithoutMetadata.md) | the builder or a new error | none | none |
-| [Error.With(metadata)](../Error/Error_With.md), [ErrorBuilder.Set(metadata)](../ErrorBuilder/ErrorBuilder_Set.md) | a new error, the builder | only `limit` = 100 | not changed |
-| [ErrorBuilder.TryAdd(metadata)](../ErrorBuilder/ErrorBuilder_TryAdd.md) | `false` | not changed | not changed |
-| [ErrorBuilder.Update&lt;Metadata&gt;(…)](../ErrorBuilder/ErrorBuilder_Update.md) that sets `limit` to 100 | the builder | `limit` = 100, `orderId` = 7 | not changed |
-| [ErrorBuilder.SetRawMember("limit", 100)](../ErrorBuilder/ErrorBuilder_SetRawMember.md) | the builder | `limit` = 100, `orderId` = 7 | `limit` = 100, `orderId` = 7 |
-| [WithInternalMetadata("limit", 1)](../InternalMetadataExtensions/InternalMetadataExtensions_WithInternalMetadata.md) | the builder or a new error | not changed | not changed |
-| [TryAddInternalMetadata("limit", 1)](../InternalMetadataExtensions/InternalMetadataExtensions_TryAddInternalMetadata.md) | `true` | not changed | not changed |
+| `WithMetadata("limit", 100)` | the builder or a new error | `limit` = 100, `orderId` = 7 | `orderId` |
+| `TryAddMetadata("limit", 100)` | `false` | not changed | not changed |
+| `WithoutMetadata("limit")` | the builder or a new error | `orderId` = 7 | `orderId` |
+| `WithoutMetadata()` | the builder or a new error | none | none |
+| `Error.With(metadata)`, `ErrorBuilder.Set(metadata)` | a new error, the builder | only `limit` = 100 | not changed |
+| `ErrorBuilder.TryAdd(metadata)` | `false` | not changed | not changed |
+| `ErrorBuilder.Update<Metadata>(…)`, which sets `limit` to 100 | the builder | `limit` = 100, `orderId` = 7 | not changed |
+| `ErrorBuilder.SetRawMember("limit", 100)` | the builder | `limit` = 100, `orderId` = 7 | `limit` = 100, `orderId` = 7 |
+| `WithInternalMetadata("limit", 1)` | the builder or a new error | not changed | not changed |
+| `TryAddInternalMetadata("limit", 1)` | `true` | not changed | not changed |
+
+The members of an [Error](../Error/Error.md) return a new error, and leave the error as it is. See also [Error.With](../Error/Error_With.md), and [Set](../ErrorBuilder/ErrorBuilder_Set.md), [TryAdd](../ErrorBuilder/ErrorBuilder_TryAdd.md), [Update](../ErrorBuilder/ErrorBuilder_Update.md) and [SetRawMember](../ErrorBuilder/ErrorBuilder_SetRawMember.md) of an [ErrorBuilder](../ErrorBuilder/ErrorBuilder.md).
 
 * **To replace a value that must not stay in the error,** e.g., in its log, use `WithMetadata`: a whole item that is added or updated leaves the value of the response in the raw members. They can also hold other items (e.g., the member `errors`), which adding metadata must not remove.
 * **The case of the key does not matter:** `WithMetadata("LIMIT", 100)` replaces the raw member `limit` too, and the key is then spelled `LIMIT`.
