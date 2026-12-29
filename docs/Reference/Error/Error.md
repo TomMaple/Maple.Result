@@ -68,7 +68,7 @@ The library has three items of its own, each with extension methods that read an
 To write an item type, see [IErrorExtension&lt;TSelf&gt;](../IErrorExtensionT/IErrorExtensionT.md).
 
 ### Text representation
-`ToString()` writes all members, including the entries of the [Extensions](Error_Extensions.md) (the name of the type and the written value of each) and their raw members, e.g., `Error { Category = NotFound, TypeUri = about:blank, Title = Missing, …, Extensions = [], RawMembers = {} }`. It writes the value of every item, also of those that no response carries, so the text is for the logs of the service and not for its clients.
+`ToString()` writes all members, including the entries of the [Extensions](Error_Extensions.md) (the name of the type and the written value of each) and their raw members, e.g., `Error { Category = NotFound, TypeUri = about:blank, Title = Missing, …, Extensions = [], RawMembers = {} }`. It writes the value of every item, also of those that no response carries, so the text is for the logs of the service and not for its clients. The texts are written as they are, also a line break in the title of an error that another service sent: see [Errors of other services](../../guides/errors.md#errors-of-other-services).
 
 The debugger shows a short form instead: the category, the title and the number of extension items, if there are any (e.g., `Validation "Invalid request" (2 extensions)`).
 
