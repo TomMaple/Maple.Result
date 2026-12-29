@@ -158,12 +158,14 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     /// <remarks>
     ///     The value has to be a list. An entry that has no <c>detail</c> is left out, and so is a <c>pointer</c> or a
     ///     <c>detailTemplated</c> that cannot be read: the response of another service is not trusted to follow the format. A
-    ///     <see cref="System.Text.Json.JsonElement" /> that has a text that is not valid Unicode (e.g., a lone surrogate) is not read.
+    ///     <see cref="System.Text.Json.JsonElement" /> that has a text that is not valid Unicode (e.g., a lone surrogate) is not read, nor is
+    ///     a list that throws while it is enumerated.
     /// </remarks>
     /// <param name="value">The list, with plain values or JSON elements, or a <see cref="System.Text.Json.JsonElement" /> that is an array.</param>
     /// <param name="item">The item, or <see langword="null" /> if no error detail was read.</param>
     /// <returns>
-    ///     <see langword="true" /> if at least one error detail was read; otherwise, <see langword="false" />. This method never throws.
+    ///     <see langword="true" /> if at least one error detail was read; otherwise, <see langword="false" />. This method throws only for an
+    ///     element of a disposed <see cref="System.Text.Json.JsonDocument" />.
     /// </returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out ErrorDetails? item)
@@ -182,7 +184,8 @@ public sealed class ErrorDetails : IPublicErrorExtension<ErrorDetails>
     ///     The text is the JSON of the list that <see cref="GetValue" /> returns. An error detail is written with the names of the
     ///     format (<c>detail</c>, <c>pointer</c>, and <c>detailTemplated</c> with <c>templateId</c> and <c>params</c>). A parameter of a
     ///     template is written as JSON holds it: a number, a boolean, a text; a value of another type (e.g., an enum) is written as
-    ///     its invariant text, and is a text when it is read back.
+    ///     its invariant text, and is a text when it is read back. A value whose <see cref="object.ToString" /> throws is written as
+    ///     <see langword="null" />.
     /// </remarks>
     /// <returns>The text, which <see cref="TryRead" /> reads back.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]

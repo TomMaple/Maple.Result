@@ -43,7 +43,9 @@ namespace Maple.Results;
 ///         <see cref="System.Collections.IEnumerable" /> or <see cref="System.Collections.IDictionary" />, which is enumerated when
 ///         the item is written). An enum is written too. A value of another type is written when its type is in the
 ///         <see cref="MetadataTypeRegistry" /> that the writer passes; otherwise, it stays in the process: it is left out when the item
-///         is written, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels.
+///         is written, and so is a list or a dictionary that holds one, that is nested deeper than 64 levels, or that throws while it
+///         is enumerated. An element of a disposed <see cref="System.Text.Json.JsonDocument" /> throws an
+///         <see cref="ObjectDisposedException" />.
 ///     </para>
 ///     <para>
 ///         The text of the item has the type of each value (see <see cref="Write()" />), so another .NET process reads a value as the

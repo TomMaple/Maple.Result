@@ -46,7 +46,8 @@ namespace Maple.Results;
 ///         <see cref="System.Collections.IEnumerable" /> or <see cref="System.Collections.IDictionary" />, which is enumerated when
 ///         the item is written). An enum is written too. A value of another type is written when its type is in the
 ///         <see cref="MetadataTypeRegistry" /> that the writer passes; otherwise, it stays in the process: it is left out when the item
-///         is written, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels.
+///         is written, and so is a list or a dictionary that holds one, that is nested deeper than 64 levels, or that throws while it
+///         is enumerated. An element of a disposed <see cref="JsonDocument" /> throws an <see cref="ObjectDisposedException" />.
 ///     </para>
 ///     <para>
 ///         The text of the item has the type of each value (see <see cref="Write()" />), so another .NET process reads a value as the
@@ -295,7 +296,8 @@ public sealed partial class Metadata : IPublicErrorExtension<Metadata>, IEquatab
     /// <param name="item">The item, or <see langword="null" /> if no entry was read.</param>
     /// <returns>
     ///     <see langword="true" /> if at least one entry was read; otherwise, <see langword="false" />. An entry whose value is of a type
-    ///     that is not written, or has a text that is not valid Unicode (e.g., a lone surrogate), is left out. This method never throws.
+    ///     that is not written, has a text that is not valid Unicode (e.g., a lone surrogate), or is a collection that throws while it is
+    ///     enumerated, is left out. This method throws only for an element of a disposed <see cref="JsonDocument" />.
     /// </returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static bool TryReadValue(object? value, [NotNullWhen(true)] out Metadata? item)
