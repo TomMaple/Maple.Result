@@ -161,7 +161,9 @@ public sealed class ResultTryExceptionPathsUnitTests
             return ValueTask.FromException(exception);
 
         var argument = taskType.GetGenericArguments()[0];
-        var definition = taskType.GetGenericTypeDefinition() == typeof(Task<>) ? typeof(Task) : typeof(ValueTask);
+        var definition = taskType.GetGenericTypeDefinition() == typeof(Task<>)
+            ? typeof(Task)
+            : typeof(ValueTask);
 
         return definition.GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Single(m => m is { Name: nameof(Task.FromException), IsGenericMethodDefinition: true })

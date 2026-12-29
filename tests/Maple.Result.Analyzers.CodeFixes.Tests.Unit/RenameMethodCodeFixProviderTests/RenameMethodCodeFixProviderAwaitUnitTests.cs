@@ -385,14 +385,18 @@ public sealed class RenameMethodCodeFixProviderAwaitUnitTests
     [Theory]
     [InlineData(
         "    static readonly object gate = new();\n"
-        + Start + "lock (gate) { ok.IfSuccess(x => {|MR0002:SaveAsync()|}); } }",
+        + Start
+        + "lock (gate) { ok.IfSuccess(x => {|MR0002:SaveAsync()|}); } }",
         "    static readonly object gate = new();\n"
-        + Start + "lock (gate) { ok.IfSuccessAsync(x => SaveAsync()); } }")]
+        + Start
+        + "lock (gate) { ok.IfSuccessAsync(x => SaveAsync()); } }")]
     [InlineData(
         "    static Result<int>? maybe = ok;\n"
-        + Start + "var r = maybe?.IfSuccess(x => {|MR0002:SaveAsync()|}); }",
+        + Start
+        + "var r = maybe?.IfSuccess(x => {|MR0002:SaveAsync()|}); }",
         "    static Result<int>? maybe = ok;\n"
-        + Start + "var r = maybe?.IfSuccessAsync(x => SaveAsync()); }")]
+        + Start
+        + "var r = maybe?.IfSuccessAsync(x => SaveAsync()); }")]
     [InlineData(
         "    static Task M()\n    {\n        ok.IfSuccess(x => {|MR0002:SaveAsync()|});\n        lock (ok) { return SaveAsync(); }\n    }",
         "    static Task M()\n    {\n        ok.IfSuccessAsync(x => SaveAsync());\n        lock (ok) { return SaveAsync(); }\n    }")]
@@ -482,9 +486,11 @@ public sealed class RenameMethodCodeFixProviderAwaitUnitTests
     [Theory]
     [InlineData(
         "    static readonly object gate = new();\n"
-        + Start + "var a = ok.{|MR0001:Then|}(x => GetIntAsync()); lock (gate) { var b = ok.{|MR0001:Then|}(x => GetIntAsync()); } }",
+        + Start
+        + "var a = ok.{|MR0001:Then|}(x => GetIntAsync()); lock (gate) { var b = ok.{|MR0001:Then|}(x => GetIntAsync()); } }",
         "    static readonly object gate = new();\n"
-        + Start + "var a = await ok.ThenAsync(x => GetIntAsync()); lock (gate) { var b = ok.ThenAsync(x => GetIntAsync()); } }")]
+        + Start
+        + "var a = await ok.ThenAsync(x => GetIntAsync()); lock (gate) { var b = ok.ThenAsync(x => GetIntAsync()); } }")]
     public async Task RegisterCodeFixes_RenamedAndAwaitedCalls_FixesAll(string members, string fixedMembers)
     {
         // Act & Assert

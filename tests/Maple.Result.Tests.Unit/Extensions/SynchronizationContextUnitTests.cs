@@ -112,6 +112,7 @@ public sealed class SynchronizationContextUnitTests : IDisposable
                 captured = SynchronizationContext.Current;
                 return Task.CompletedTask;
             };
+
             Func<Error, Task> ifError = _ => Task.CompletedTask;
 
             var chain = source.Task.MatchAsync(ifSuccess, ifError);

@@ -96,7 +96,9 @@ internal sealed class MetadataValueTypes
             return array.ElementType;
 
         var sequences = type.AllInterfaces
-            .Concat(type is INamedTypeSymbol named ? [named] : [])
+            .Concat(type is INamedTypeSymbol named
+                ? [named]
+                : [])
             .Where(static candidate => candidate.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T)
             .ToArray();
 

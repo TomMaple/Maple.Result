@@ -307,14 +307,14 @@ public sealed record Error
     public bool Equals(Error? other)
     {
         return other is not null
-               && EqualityContract == other.EqualityContract
-               && Category == other.Category
-               && TypeUri == other.TypeUri
-               && Title == other.Title
-               && Detail == other.Detail
-               && DetailTemplated == other.DetailTemplated
-               && InstanceUri == other.InstanceUri
-               && Extensions.Equals(other.Extensions);
+            && EqualityContract == other.EqualityContract
+            && Category == other.Category
+            && TypeUri == other.TypeUri
+            && Title == other.Title
+            && Detail == other.Detail
+            && DetailTemplated == other.DetailTemplated
+            && InstanceUri == other.InstanceUri
+            && Extensions.Equals(other.Extensions);
     }
 
     /// <summary>

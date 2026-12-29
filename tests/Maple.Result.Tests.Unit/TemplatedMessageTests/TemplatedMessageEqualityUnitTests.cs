@@ -39,6 +39,7 @@ public sealed class TemplatedMessageEqualityUnitTests
             ["userName"] = "johnny",
             ["bonusPoints"] = 100
         });
+
         var second = new Sut("template.id", new Dictionary<string, object?>
         {
             ["userName"] = "johnny",
@@ -60,6 +61,7 @@ public sealed class TemplatedMessageEqualityUnitTests
             ["userName"] = "johnny",
             ["bonusPoints"] = 100
         });
+
         var second = new Sut("template.id", new Dictionary<string, object?>
         {
             ["bonusPoints"] = 100,

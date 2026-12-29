@@ -33,9 +33,9 @@ internal static class UriOtherValidator
     // NonBacktracking: the value can come from another service (ErrorUri.Parse and TryParse), and this engine runs in linear time
     // whatever the pattern (#189). [GeneratedRegex] cannot be used with NonBacktracking (SYSLIB1044); revisit in .NET 12.
     private static readonly Regex AbsoluteUriPattern = new(
-        @"^[A-Za-z][A-Za-z0-9+\-.]*:" +
-        @"(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*" +
-        @"(?:#(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*)?\z",
+        @"^[A-Za-z][A-Za-z0-9+\-.]*:"
+        + @"(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*"
+        + @"(?:#(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     #endregion

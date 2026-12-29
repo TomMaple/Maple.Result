@@ -363,6 +363,7 @@ public sealed class ErrorUnitTests
         var detailTemplated = new TemplatedMessage("message-id", ("key", "value"));
         var expected = Sut.Validation(typeUri, "Test title", "Test description.", instanceUri, detailTemplated)
             .WithMetadata("traceId", "abc");
+
         var original = expected.WithErrorDetail("#/property", "Detail");
 
         // Act
@@ -508,7 +509,8 @@ public sealed class ErrorUnitTests
         const string Expected = "Error { Category = NotFound, TypeUri = about:blank, Title = Missing, Detail = , "
             + "DetailTemplated = , InstanceUri = , Extensions = [ MyApp.Flag =  ], RawMembers = {} }";
 
-        var sut = Sut.NotFound(ErrorUri.None, "Missing").ToBuilder()
+        var sut = Sut.NotFound(ErrorUri.None, "Missing")
+            .ToBuilder()
             .SetUnresolved("MyApp.Flag", null)
             .Build();
 
@@ -2039,7 +2041,8 @@ public sealed class ErrorUnitTests
     public void Serialize_AllPropertiesAndMicrosoftSerializer_ReturnsSerializedValueWithAllProperties()
     {
         // Arrange
-        const string ExpectedText = """{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]}""";
+        const string ExpectedText =
+            """{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]}""";
 
         var sut = Sut.NotFound(
             ErrorUri.Tag("tag:test.com,2024:Test"),
@@ -2059,7 +2062,8 @@ public sealed class ErrorUnitTests
     public void Serialize_AllPropertiesAndNewtonsoftSerializer_ReturnsSerializedValueWithAllProperties()
     {
         // Arrange
-        const string ExpectedText = """{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]}""";
+        const string ExpectedText =
+            """{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]}""";
 
         var sut = Sut.NotFound(
             ErrorUri.Tag("tag:test.com,2024:Test"),

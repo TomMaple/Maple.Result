@@ -45,7 +45,7 @@ public sealed class AsyncExtensionsPriorityUnitTests
         // Act
         var mismatched = taskPart
             .Where(m => !valueTaskPart.TryGetValue(Signature(m, withValueTaskFunction: true), out var twin)
-                        || OverloadReflectionHelper.Priority(m) != OverloadReflectionHelper.Priority(twin) + 1)
+                || OverloadReflectionHelper.Priority(m) != OverloadReflectionHelper.Priority(twin) + 1)
             .Select(m => m.ToString())
             .ToList();
 
@@ -73,7 +73,7 @@ public sealed class AsyncExtensionsPriorityUnitTests
         // Act
         var mismatched = onATask
             .Where(m => (Delegates(m).All(OverloadReflectionHelper.IsTaskFunction) && OverloadReflectionHelper.Priority(m) != 1)
-                        || (Delegates(m).All(OverloadReflectionHelper.IsValueTaskFunction) && OverloadReflectionHelper.Priority(m) != 0))
+                || (Delegates(m).All(OverloadReflectionHelper.IsValueTaskFunction) && OverloadReflectionHelper.Priority(m) != 0))
             .Select(m => m.ToString())
             .ToList();
 
@@ -107,7 +107,9 @@ public sealed class AsyncExtensionsPriorityUnitTests
             .Where(t => typeof(Delegate).IsAssignableFrom(t))
             .ToArray();
 
-        return delegates.Length == 0 ? [typeof(object)] : delegates;
+        return delegates.Length == 0
+            ? [typeof(object)]
+            : delegates;
     }
 
     private static string Format(Type type, bool withValueTask)
@@ -122,7 +124,10 @@ public sealed class AsyncExtensionsPriorityUnitTests
             return type.FullName ?? type.Name;
 
         var definition = type.GetGenericTypeDefinition();
-        var name = withValueTask && definition == typeof(Task<>) ? typeof(ValueTask<>).FullName! : definition.FullName!;
+        var name = withValueTask && definition == typeof(Task<>)
+            ? typeof(ValueTask<>).FullName!
+            : definition.FullName!;
+
         var arguments = type.GetGenericArguments().Select(a => Format(a, withValueTask));
 
         return $"{name}[{string.Join(", ", arguments)}]";

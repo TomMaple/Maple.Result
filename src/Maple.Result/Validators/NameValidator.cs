@@ -41,7 +41,7 @@ internal static class NameValidator
     internal static bool IsValid(string name)
     {
         return name.Length > 0
-               && !char.IsWhiteSpace(name[0])
-               && !char.IsWhiteSpace(name[^1]);
+            && !char.IsWhiteSpace(name[0])
+            && !char.IsWhiteSpace(name[^1]);
     }
 }

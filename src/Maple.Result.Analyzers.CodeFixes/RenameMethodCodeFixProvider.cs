@@ -81,7 +81,8 @@ public sealed class RenameMethodCodeFixProvider : CodeFixProvider
 
             // A synchronous method renamed to its asynchronous form returns a task: it is awaited where that is possible.
             var becomesAsynchronous = newName.EndsWith(AsyncSuffix, StringComparison.Ordinal)
-                                      && !name.Identifier.ValueText.EndsWith(AsyncSuffix, StringComparison.Ordinal);
+                && !name.Identifier.ValueText.EndsWith(AsyncSuffix, StringComparison.Ordinal);
+
             var awaitedCall = becomesAsynchronous
                 ? AwaitedCall.TryCreate(name, model!, context.CancellationToken)
                 : null;
@@ -96,6 +97,7 @@ public sealed class RenameMethodCodeFixProvider : CodeFixProvider
                     ? RenameAsync(context.Document, name, newName, cancellationToken)
                     : Task.FromResult(context.Document.WithSyntaxRoot(awaitedCall.Apply(root, newName))),
                 equivalenceKey: EquivalenceKey);
+
             context.RegisterCodeFix(action, diagnostic);
         }
     }

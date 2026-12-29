@@ -201,9 +201,9 @@ public sealed record TemplatedMessage
     public bool Equals(TemplatedMessage? other)
     {
         return other is not null
-               && EqualityContract == other.EqualityContract
-               && TemplateId == other.TemplateId
-               && DictionaryHelper.Equal(ParametersDictionary, other.ParametersDictionary);
+            && EqualityContract == other.EqualityContract
+            && TemplateId == other.TemplateId
+            && DictionaryHelper.Equal(ParametersDictionary, other.ParametersDictionary);
     }
 
     /// <summary>
@@ -262,8 +262,8 @@ public sealed record TemplatedMessage
             ParameterRejectionReason.RepeatedName => new ArgumentException($"The parameter ‘{rejection.Name}’ is repeated.", parameterName),
 
             _ => new ArgumentException(
-                $"The parameter names ‘{rejection.EarlierName}’ and ‘{rejection.Name}’ differ only in case. " +
-                "Names that differ only in case would be the same placeholder and the same member of ‘params’; use one spelling.",
+                $"The parameter names ‘{rejection.EarlierName}’ and ‘{rejection.Name}’ differ only in case. "
+                + "Names that differ only in case would be the same placeholder and the same member of ‘params’; use one spelling.",
                 parameterName)
         };
     }
@@ -275,7 +275,7 @@ public sealed record TemplatedMessage
     private static bool IsValidTemplateId([NotNullWhen(true)] string? templateId)
     {
         return !string.IsNullOrWhiteSpace(templateId)
-               && NameValidator.IsValid(templateId);
+            && NameValidator.IsValid(templateId);
     }
 
     /// <summary>

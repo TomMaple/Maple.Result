@@ -40,8 +40,8 @@ public sealed class ConvertedResultValueAnalyzer : ResultAnalyzer
 
         // Only the operator that takes the value (T); the operator that takes an Error gives a failed result.
         var isValueConversion = conversionOperator is { Name: "op_Implicit" }
-                                && types.IsLibraryMember(conversionOperator)
-                                && conversionOperator.OriginalDefinition.Parameters[0].Type is ITypeParameterSymbol;
+            && types.IsLibraryMember(conversionOperator)
+            && conversionOperator.OriginalDefinition.Parameters[0].Type is ITypeParameterSymbol;
 
         if (!isValueConversion || conversion.Type is null)
             return;

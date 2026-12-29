@@ -39,15 +39,34 @@ internal static class UriUrnValidator
     // NonBacktracking: the value can come from another service (ErrorUri.Parse and TryParse), and this engine runs in linear time
     // whatever the pattern (#189). [GeneratedRegex] cannot be used with NonBacktracking (SYSLIB1044); revisit in .NET 12.
     private static readonly Regex UrnPattern = new(
-        "^(?i:urn):" +
+        "^(?i:urn):"
+        +
         // NID
-        "[A-Za-z0-9][A-Za-z0-9-]{0,30}[A-Za-z0-9]:" +
+        "[A-Za-z0-9][A-Za-z0-9-]{0,30}[A-Za-z0-9]:"
+        +
         // NSS
-        PChar + "(?:" + PChar + "|/)*" +
+        PChar
+        + "(?:"
+        + PChar
+        + "|/)*"
+        +
         // rq-components and f-component
-        @"(?:\?\+" + PChar + "(?:" + PCharWithoutEquals + "|/|=|" + @"\?+(?:" + PCharWithoutEquals + @"|/))*\?*)?" +
-        @"(?:\?=" + PChar + "(?:" + PChar + "|[/?])*)?" +
-        "(?:#(?:" + PChar + @"|[/?])*)?\z",
+        @"(?:\?\+"
+        + PChar
+        + "(?:"
+        + PCharWithoutEquals
+        + "|/|=|"
+        + @"\?+(?:"
+        + PCharWithoutEquals
+        + @"|/))*\?*)?"
+        + @"(?:\?="
+        + PChar
+        + "(?:"
+        + PChar
+        + "|[/?])*)?"
+        + "(?:#(?:"
+        + PChar
+        + @"|[/?])*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     #endregion

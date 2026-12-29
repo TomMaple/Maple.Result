@@ -76,9 +76,9 @@ public sealed class IgnoredValueAnalyzer : ResultAnalyzer
         // The overloads for a ValueTask with a value name the type of that value, whatever the form of the function (#289). Otherwise
         // it is the type of the expression body, awaited when it is a task; a block body has none.
         var returned = types.AwaitedValue(function.Invoke.ReturnType)
-                       ?? (function.IsAsyncLambda
-                           ? function.ReturnedType
-                           : types.AwaitedValue(function.ReturnedType) ?? function.ReturnedType);
+            ?? (function.IsAsyncLambda
+                ? function.ReturnedType
+                : types.AwaitedValue(function.ReturnedType) ?? function.ReturnedType);
 
         if (!SymbolEqualityComparer.Default.Equals(returned, valueType))
             return;

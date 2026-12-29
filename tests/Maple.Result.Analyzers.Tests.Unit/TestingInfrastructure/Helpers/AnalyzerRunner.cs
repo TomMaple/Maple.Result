@@ -137,6 +137,7 @@ internal static class AnalyzerRunner
         var trees = sources
             .Select(source => CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest)))
             .ToArray();
+
         var references = referenceLibrary
             ? References
             : References.RemoveAt(References.Length - 1);

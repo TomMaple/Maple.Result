@@ -407,6 +407,7 @@ public sealed class LinqValueTaskAsyncExtensionsUnitTests
 
         static ValueTask<Result<int>> Function1(int value)
             => ValueTask.FromResult(Result.FromValue(value + 10));
+
         static ValueTask<Result<string>> Function2(int value)
             => ValueTask.FromResult(Result.FromValue(value.ToString()));
 

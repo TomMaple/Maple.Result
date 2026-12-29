@@ -93,7 +93,9 @@ public sealed class OverloadResolutionPriorityUnitTests
     {
         // Arrange
         var sut = Methods[method];
-        int? expected = HasPriority(sut) ? 1 : null;
+        int? expected = HasPriority(sut)
+            ? 1
+            : null;
 
         // Act
         var result = sut.GetCustomAttribute<OverloadResolutionPriorityAttribute>()?.Priority;
@@ -123,7 +125,7 @@ public sealed class OverloadResolutionPriorityUnitTests
             .Any(t => typeof(Delegate).IsAssignableFrom(t) && OverloadReflectionHelper.IsTaskFunction(t));
 
         return takesAFunctionReturningATask
-               && (method.DeclaringType != typeof(LinqAsyncExtensions) || OverloadReflectionHelper.HasSynchronousReceiver(method));
+            && (method.DeclaringType != typeof(LinqAsyncExtensions) || OverloadReflectionHelper.HasSynchronousReceiver(method));
     }
 
     private static IEnumerable<MethodInfo> TryMethods()

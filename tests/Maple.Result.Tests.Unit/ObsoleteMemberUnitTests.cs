@@ -32,7 +32,9 @@ public sealed class ObsoleteMemberUnitTests
         var result = types
             .Concat(types.SelectMany(t => t.GetMembers(PublicMembers)))
             .Where(m => m.IsDefined(typeof(ObsoleteAttribute), inherit: false))
-            .Select(m => m is Type ? m.ToString() : $"{m.DeclaringType}: {m}")
+            .Select(m => m is Type
+                ? m.ToString()
+                : $"{m.DeclaringType}: {m}")
             .ToList();
 
         // Assert

@@ -171,13 +171,14 @@ public static partial class LinqAsyncExtensions
             var resultValue = Guard.EnsureNotNullAwaited(awaitedResult, nameof(result));
 
             return await resultValue.ThenAsync(async ValueTask<Result<TNext>> (x) =>
-            {
-                var collectionTask = collectionSelector(x);
-                var returnedResult = await collectionTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
-                var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
+                {
+                    var collectionTask = collectionSelector(x);
+                    var returnedResult = await collectionTask.ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+                    var collectionResult = Guard.EnsureNotNullReturned(returnedResult, nameof(collectionSelector));
 
-                return collectionResult.Then(y => resultSelector(x, y));
-            }).ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
+                    return collectionResult.Then(y => resultSelector(x, y));
+                })
+                .ConfigureAwait(ResultConfiguration.ContinueOnCapturedContext);
         }
     }
 

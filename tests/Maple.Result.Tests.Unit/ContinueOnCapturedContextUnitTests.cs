@@ -216,7 +216,11 @@ public sealed class ContinueOnCapturedContextUnitTests : IDisposable
                 return After(gate, argument, CreateValue(argument, gate, successful));
 
             if (definition == typeof(ValueTask<>))
-                return type.GetConstructor([typeof(Task<>).MakeGenericType(argument)])!.Invoke([After(gate, argument, CreateValue(argument, gate, successful))]);
+            {
+                return type.GetConstructor([typeof(Task<>).MakeGenericType(argument)])!.Invoke([
+                    After(gate, argument, CreateValue(argument, gate, successful))
+                ]);
+            }
         }
 
         throw new NotSupportedException($"No test value for {type}.");

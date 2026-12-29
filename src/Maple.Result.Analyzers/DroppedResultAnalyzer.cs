@@ -67,9 +67,9 @@ public sealed class DroppedResultAnalyzer : ResultAnalyzer
 
             var isSideEffect = function.Invoke.ReturnsVoid || isAsyncAction || ignoredTaskValue is not null;
             var dropped = ignoredTaskValue
-                          ?? (function.Invoke.ReturnsVoid || function.IsAsyncLambda
-                              ? function.ReturnedType
-                              : types.AwaitedValue(function.ReturnedType));
+                ?? (function.Invoke.ReturnsVoid || function.IsAsyncLambda
+                    ? function.ReturnedType
+                    : types.AwaitedValue(function.ReturnedType));
 
             if (!isSideEffect || dropped is null || !types.IsResultOrError(dropped))
                 continue;
@@ -93,7 +93,11 @@ public sealed class DroppedResultAnalyzer : ResultAnalyzer
             var nameLocations = ImmutableArray.Create(CalledName(invocation).GetLocation());
 
             // A function with a block body has no type of its own: an async lambda returns what is dropped, another one returns the task.
-            var returnedType = function.ReturnedType ?? (function.IsAsyncLambda ? dropped : function.Invoke.ReturnType);
+            var returnedType = function.ReturnedType
+                ?? (function.IsAsyncLambda
+                    ? dropped
+                    : function.Invoke.ReturnType);
+
             var droppedName = KnownTypes.Display(returnedType);
             var diagnostic = Diagnostic.Create(Rules.DroppedResult, location, nameLocations, RenameTo(invocation, newName), method.Name, droppedName, advice);
             context.ReportDiagnostic(diagnostic);

@@ -330,6 +330,7 @@ public sealed class ErrorBuilderUnitTests
         // Assert
         result.DetailTemplated.ShouldBeNull();
     }
+
     [Fact]
     public void WithDetailTemplated_TemplateIdAndNullValues_BuildsNullParameters()
     {
@@ -355,6 +356,7 @@ public sealed class ErrorBuilderUnitTests
         result.DetailTemplated.ShouldNotBeNull();
         result.DetailTemplated.Parameters.ShouldBeNull();
     }
+
     [Fact]
     public void WithDetailTemplated_DuplicateName_ThrowsArgumentException()
     {
@@ -594,6 +596,7 @@ public sealed class ErrorBuilderUnitTests
         // Arrange
         var sut = Sut.Validation(ErrorUri.None, "Test title")
             .AddErrorDetail("#/first", "First detail");
+
         var built = sut.Build();
 
         // Act

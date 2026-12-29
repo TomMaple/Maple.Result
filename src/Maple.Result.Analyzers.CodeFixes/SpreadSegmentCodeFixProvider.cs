@@ -73,6 +73,7 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
                 Title,
                 cancellationToken => SpreadAsync(context.Document, segments, cancellationToken),
                 equivalenceKey: Title);
+
             context.RegisterCodeFix(action, diagnostic);
         }
     }
@@ -120,6 +121,7 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
             var elements = collection.Elements.Select(element => element is ExpressionElementSyntax expressionElement
                 ? ToElement(expressionElement.Expression)
                 : element);
+
             var separators = collection.Elements.GetSeparators();
             var elementList = SyntaxFactory.SeparatedList(elements, separators);
 

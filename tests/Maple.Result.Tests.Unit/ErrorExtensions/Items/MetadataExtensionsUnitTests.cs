@@ -191,6 +191,7 @@ public sealed class MetadataExtensionsUnitTests
         // Arrange
         var sut = CreateSut()
             .WithMetadata("orderId", 7);
+
         var built = sut.Build();
 
         // Act

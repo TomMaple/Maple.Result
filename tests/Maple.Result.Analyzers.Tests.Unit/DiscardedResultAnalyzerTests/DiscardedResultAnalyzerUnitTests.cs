@@ -151,7 +151,9 @@ public sealed class DiscardedResultAnalyzerUnitTests
         result.CompilerErrorIds.ShouldBeEmpty(result.CompilerErrors);
         var diagnostic = result.Diagnostics.ShouldHaveSingleItem();
         var hasFix = diagnostic.Properties.TryGetValue(Rules.DiscardFixProperty, out var value);
-        (hasFix ? value : null).ShouldBe(fix);
+        (hasFix
+            ? value
+            : null).ShouldBe(fix);
     }
 
     [Fact]

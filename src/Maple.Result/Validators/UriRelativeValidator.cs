@@ -33,10 +33,19 @@ internal static class UriRelativeValidator
     // whatever the pattern (#189). [GeneratedRegex] cannot be used with NonBacktracking (SYSLIB1044); revisit in .NET 12.
     private static readonly Regex RelativePattern = new(
         // path-absolute
-        "^/(?:" + PChar + "+(?:/" + PChar + "*)*)?" +
+        "^/(?:"
+        + PChar
+        + "+(?:/"
+        + PChar
+        + "*)*)?"
+        +
         // query and fragment
-        @"(?:\?(?:" + PChar + "|[/?])*)?" +
-        "(?:#(?:" + PChar + @"|[/?])*)?\z",
+        @"(?:\?(?:"
+        + PChar
+        + "|[/?])*)?"
+        + "(?:#(?:"
+        + PChar
+        + @"|[/?])*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     #endregion

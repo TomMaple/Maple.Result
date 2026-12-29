@@ -331,7 +331,7 @@ internal sealed class AwaitedCall
         var value = WithoutSuppression(returned);
 
         return value.IsKind(SyntaxKind.NullLiteralExpression)
-               || (IsDefault(value) && model.GetTypeInfo(value, cancellationToken).ConvertedType is { IsReferenceType: true });
+            || (IsDefault(value) && model.GetTypeInfo(value, cancellationToken).ConvertedType is { IsReferenceType: true });
     }
 
     // Task or ValueTask, also with the whole namespace. The nodes are rewritten already, so there is no symbol to ask for; a type that is

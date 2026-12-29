@@ -107,7 +107,9 @@ public sealed class LinqOverloadsUnitTests
         var result = await InvokeAndAwait(Methods[method], arguments);
 
         // Assert
-        result.Error.ShouldBeSameAs(lastSelectorReturnsError ? SelectedError : null);
+        result.Error.ShouldBeSameAs(lastSelectorReturnsError
+            ? SelectedError
+            : null);
     }
 
     #region helper methods

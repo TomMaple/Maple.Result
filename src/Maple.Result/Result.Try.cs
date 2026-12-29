@@ -1376,7 +1376,8 @@ public sealed partial record Result
     /// </returns>
     /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> result.</exception>
-    public static ValueTask<Result<T>> TryAsync<T>(Func<ValueTask<Result<T>>> function, Func<Exception, Error?> mapException, bool? continueOnCapturedContext = null)
+    public static ValueTask<Result<T>> TryAsync<T>(Func<ValueTask<Result<T>>> function, Func<Exception, Error?> mapException,
+        bool? continueOnCapturedContext = null)
     {
         return TryAsync<T, Exception>(function, mapException, continueOnCapturedContext);
     }
@@ -1573,7 +1574,7 @@ public sealed partial record Result
         where TException : Exception
     {
         return exception is not OperationCanceledException
-               || typeof(TException).IsAssignableTo(typeof(OperationCanceledException));
+            || typeof(TException).IsAssignableTo(typeof(OperationCanceledException));
     }
 
     #endregion

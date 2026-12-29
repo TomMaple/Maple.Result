@@ -88,7 +88,7 @@ public sealed record ErrorDetail(string? PropertyPointer, string Detail, Templat
     public static bool IsValidPointer([NotNullWhen(true)] string? pointer)
     {
         return pointer is not null
-               && JsonPointerValidator.IsValid(pointer);
+            && JsonPointerValidator.IsValid(pointer);
     }
 
     /// <summary>

@@ -70,6 +70,7 @@ public sealed class DiscardResultCodeFixProvider : CodeFixProvider
                 title,
                 cancellationToken => DiscardAsync(context.Document, expression, awaits, cancellationToken),
                 equivalenceKey: title);
+
             context.RegisterCodeFix(action, diagnostic);
         }
     }

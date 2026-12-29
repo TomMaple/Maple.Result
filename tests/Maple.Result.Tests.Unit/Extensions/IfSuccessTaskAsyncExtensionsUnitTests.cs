@@ -602,10 +602,12 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
     {
         // Act
         var overloads = OverloadReflectionHelper.TaskPartMethods(typeof(IfSuccessAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(Task<>)
-                        && m.GetParameters().Where(p => p.ParameterType.Name.StartsWith("Func`", StringComparison.Ordinal))
-                            .All(p => OverloadReflectionHelper.IsValueTaskFunction(p.ParameterType))
-                        && m.GetParameters().Any(p => OverloadReflectionHelper.IsValueTaskFunction(p.ParameterType)))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(Task<>)
+                && m.GetParameters()
+                    .Where(p => p.ParameterType.Name.StartsWith("Func`", StringComparison.Ordinal))
+                    .All(p => OverloadReflectionHelper.IsValueTaskFunction(p.ParameterType))
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsValueTaskFunction(p.ParameterType)))
             .ToList();
 
         // Assert
@@ -618,8 +620,9 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
     {
         // Act
         var priorities = OverloadReflectionHelper.TaskPartMethods(typeof(IfSuccessAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(Task<>)
-                        && OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(Task<>)
+                && OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
@@ -633,9 +636,10 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
     {
         // Act
         var priorities = OverloadReflectionHelper.TaskPartMethods(typeof(IfSuccessAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(Task<>)
-                        && !OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType)
-                        && !OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(Task<>)
+                && !OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType)
+                && !OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
@@ -658,7 +662,11 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.IfSuccessAsync(() => { called = true; return ValueTask.CompletedTask; });
+        var result = await sut.IfSuccessAsync(() =>
+        {
+            called = true;
+            return ValueTask.CompletedTask;
+        });
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -673,7 +681,11 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.IfSuccessAsync(() => { called = true; return ValueTask.CompletedTask; });
+        var result = await sut.IfSuccessAsync(() =>
+        {
+            called = true;
+            return ValueTask.CompletedTask;
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -688,7 +700,11 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
         var passed = 0;
 
         // Act
-        var result = await sut.IfSuccessAsync(x => { passed = x; return ValueTask.CompletedTask; });
+        var result = await sut.IfSuccessAsync(x =>
+        {
+            passed = x;
+            return ValueTask.CompletedTask;
+        });
 
         // Assert
         result.Value.ShouldBe(5);
@@ -703,7 +719,11 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
         var passed = 0;
 
         // Act
-        var result = await sut.IfSuccessAsync(x => { passed = x; return ValueTask.CompletedTask; });
+        var result = await sut.IfSuccessAsync(x =>
+        {
+            passed = x;
+            return ValueTask.CompletedTask;
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -730,7 +750,11 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
         async Task Run()
         {
             var sut = source.Task;
-            _ = await sut.IfSuccessAsync(x => { called = true; return ValueTask.CompletedTask; });
+            _ = await sut.IfSuccessAsync(x =>
+            {
+                called = true;
+                return ValueTask.CompletedTask;
+            });
         }
     }
 
@@ -817,7 +841,11 @@ public sealed class IfSuccessTaskAsyncExtensionsUnitTests
         var passed = 0;
 
         // Act
-        var result = await sut.IfSuccessAsync(x => { passed = x; return new ValueTask<string>("ignored"); });
+        var result = await sut.IfSuccessAsync(x =>
+        {
+            passed = x;
+            return new ValueTask<string>("ignored");
+        });
 
         // Assert
         result.ShouldBeSameAs(source);

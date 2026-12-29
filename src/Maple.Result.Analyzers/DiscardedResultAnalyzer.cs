@@ -65,7 +65,9 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
         var source = invocation?.TargetMethod.Name ?? awaited!.Operation.Syntax.ToString();
         // A task can be awaited only in an async function; elsewhere no fix keeps the code compiling and the failure visible.
         var fix = isTask
-            ? CanAwait(statement) ? Rules.AwaitAndDiscardFix : null
+            ? CanAwait(statement)
+                ? Rules.AwaitAndDiscardFix
+                : null
             : Rules.DiscardFix;
 
         var (state, advice) = isTask
@@ -169,7 +171,9 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
 
     // The call that produces the receiver of an extension method of the library, or null when the receiver is not a call.
     private static IInvocationOperation? Receiver(IInvocationOperation invocation)
-        => ReceiverArgument(invocation) is { } receiver ? Call(receiver.Value) : null;
+        => ReceiverArgument(invocation) is { } receiver
+            ? Call(receiver.Value)
+            : null;
 
     // The expression body of a lambda passed to a method of the library: MR0002 and MR0004 report what such a function drops. A statement
     // in a block body is reported here, as in any other method.
@@ -182,7 +186,7 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
                 Parent: IDelegateCreationOperation { Parent: IArgumentOperation { Parent: IInvocationOperation call } },
             },
         }
-        && types.IsLibraryMember(call.TargetMethod);
+            && types.IsLibraryMember(call.TargetMethod);
 
     #endregion
 }

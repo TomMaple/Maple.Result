@@ -210,8 +210,9 @@ public sealed class NullCheckUnitTests
 
     private static bool IsAwaitable(Type type)
     {
-        return type == typeof(Task) || type == typeof(ValueTask)
-               || (type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>)));
+        return type == typeof(Task)
+            || type == typeof(ValueTask)
+            || (type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>)));
     }
 
     private static bool IsDelegate(Type type)

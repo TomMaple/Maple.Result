@@ -61,7 +61,8 @@ public sealed class ErrorDebuggerDisplayUnitTests
     {
         // Arrange
         const string Expected = "Validation \"Invalid request\" (3 extensions)";
-        var sut = Sut.Validation(ErrorUri.None, "Invalid request").ToBuilder()
+        var sut = Sut.Validation(ErrorUri.None, "Invalid request")
+            .ToBuilder()
             .Set(new LegacyMarker(100, 0))
             .Set(new AuditNote("Note."))
             .SetUnresolved("MyApp.Unknown", "payload")
@@ -79,7 +80,8 @@ public sealed class ErrorDebuggerDisplayUnitTests
     {
         // Arrange
         const string Expected = "Conflict \"Already exists\"";
-        var sut = Sut.Conflict(ErrorUri.None, "Already exists", "The user already exists.").ToBuilder()
+        var sut = Sut.Conflict(ErrorUri.None, "Already exists", "The user already exists.")
+            .ToBuilder()
             .SetRawMember("userId", 42)
             .Build();
 

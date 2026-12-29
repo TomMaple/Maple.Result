@@ -683,8 +683,7 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         const Result<int>? Sut = null;
 
         // Act
-        var exception = await Record.ExceptionAsync(
-            () => Sut!.ThenAsync(x => ValueTask.FromResult(Result.FromValue(x.ToString()))).AsTask());
+        var exception = await Record.ExceptionAsync(() => Sut!.ThenAsync(x => ValueTask.FromResult(Result.FromValue(x.ToString()))).AsTask());
 
         // Assert
         exception.ShouldNotBeNull();
@@ -1715,7 +1714,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(() => { called = true; return 7; });
+        var result = await sut.ThenAsync(() =>
+        {
+            called = true;
+            return 7;
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(SyncTestError);
@@ -1821,7 +1824,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(value => { called = true; return value * 2; });
+        var result = await sut.ThenAsync(value =>
+        {
+            called = true;
+            return value * 2;
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(SyncTestError);
@@ -1943,7 +1950,12 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var sut = new ValueTask<Result<int>>(source.Task);
 
         // Act
-        var task = sut.ThenAsync(value => { called = true; return value; });
+        var task = sut.ThenAsync(value =>
+        {
+            called = true;
+            return value;
+        });
+
         var calledBeforeCompletion = called;
         source.SetResult(Result.FromValue(5));
         await task;
@@ -1971,10 +1983,12 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var overloads = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ThenAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
-                        && m.GetParameters().Where(p => p.ParameterType.Name.StartsWith("Func`", StringComparison.Ordinal))
-                            .All(p => OverloadReflectionHelper.IsTaskFunction(p.ParameterType))
-                        && m.GetParameters().Any(p => OverloadReflectionHelper.IsTaskFunction(p.ParameterType)))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                && m.GetParameters()
+                    .Where(p => p.ParameterType.Name.StartsWith("Func`", StringComparison.Ordinal))
+                    .All(p => OverloadReflectionHelper.IsTaskFunction(p.ParameterType))
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsTaskFunction(p.ParameterType)))
             .ToList();
 
         // Assert
@@ -1989,8 +2003,9 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var priorities = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ThenAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
-                        && OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                && OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
@@ -2004,8 +2019,9 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var priorities = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ThenAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
-                        && OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                && OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
@@ -2019,9 +2035,10 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var priorities = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ThenAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
-                        && !OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType)
-                        && !OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                && !OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType)
+                && !OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
@@ -2057,7 +2074,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(() => { called = true; return Task.FromResult(7); });
+        var result = await sut.ThenAsync(() =>
+        {
+            called = true;
+            return Task.FromResult(7);
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -2085,7 +2106,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(() => { called = true; return Task.FromResult(Result.Success()); });
+        var result = await sut.ThenAsync(() =>
+        {
+            called = true;
+            return Task.FromResult(Result.Success());
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -2113,7 +2138,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(() => { called = true; return Task.FromResult(Result.FromValue("next")); });
+        var result = await sut.ThenAsync(() =>
+        {
+            called = true;
+            return Task.FromResult(Result.FromValue("next"));
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -2141,7 +2170,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(() => { called = true; return Task.FromResult(OtherKindReplacement); });
+        var result = await sut.ThenAsync(() =>
+        {
+            called = true;
+            return Task.FromResult(OtherKindReplacement);
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -2169,7 +2202,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(x => { called = true; return Task.FromResult(x * 2); });
+        var result = await sut.ThenAsync(x =>
+        {
+            called = true;
+            return Task.FromResult(x * 2);
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -2197,7 +2234,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(x => { called = true; return Task.FromResult(Result.Success()); });
+        var result = await sut.ThenAsync(x =>
+        {
+            called = true;
+            return Task.FromResult(Result.Success());
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -2225,7 +2266,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(x => { called = true; return Task.FromResult(Result.FromValue(x.ToString())); });
+        var result = await sut.ThenAsync(x =>
+        {
+            called = true;
+            return Task.FromResult(Result.FromValue(x.ToString()));
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -2253,7 +2298,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ThenAsync(x => { called = true; return Task.FromResult(OtherKindReplacement); });
+        var result = await sut.ThenAsync(x =>
+        {
+            called = true;
+            return Task.FromResult(OtherKindReplacement);
+        });
 
         // Assert
         result.Error.ShouldBeSameAs(OtherKindError);
@@ -2280,7 +2329,11 @@ public sealed class ThenValueTaskAsyncExtensionsUnitTests
         async Task Run()
         {
             var sut = new ValueTask<Result<int>>(source.Task);
-            _ = await sut.ThenAsync(x => { called = true; return Task.FromResult(x); });
+            _ = await sut.ThenAsync(x =>
+            {
+                called = true;
+                return Task.FromResult(x);
+            });
         }
     }
 

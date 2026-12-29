@@ -420,10 +420,12 @@ public sealed class MatchTaskAsyncExtensionsUnitTests
     {
         // Act
         var overloads = OverloadReflectionHelper.TaskPartMethods(typeof(MatchAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(Task<>)
-                        && m.GetParameters().Where(p => p.ParameterType.Name.StartsWith("Func`", StringComparison.Ordinal))
-                            .All(p => OverloadReflectionHelper.IsValueTaskFunction(p.ParameterType))
-                        && m.GetParameters().Any(p => OverloadReflectionHelper.IsValueTaskFunction(p.ParameterType)))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(Task<>)
+                && m.GetParameters()
+                    .Where(p => p.ParameterType.Name.StartsWith("Func`", StringComparison.Ordinal))
+                    .All(p => OverloadReflectionHelper.IsValueTaskFunction(p.ParameterType))
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsValueTaskFunction(p.ParameterType)))
             .ToList();
 
         // Assert
@@ -496,7 +498,15 @@ public sealed class MatchTaskAsyncExtensionsUnitTests
         var log = "";
 
         // Act
-        await sut.MatchAsync(() => { log += "success"; return ValueTask.CompletedTask; }, e => { log += "error"; return ValueTask.CompletedTask; });
+        await sut.MatchAsync(() =>
+        {
+            log += "success";
+            return ValueTask.CompletedTask;
+        }, e =>
+        {
+            log += "error";
+            return ValueTask.CompletedTask;
+        });
 
         // Assert
         log.ShouldBe("success");
@@ -510,7 +520,15 @@ public sealed class MatchTaskAsyncExtensionsUnitTests
         var log = "";
 
         // Act
-        await sut.MatchAsync(() => { log += "success"; return ValueTask.CompletedTask; }, e => { log += "error"; return ValueTask.CompletedTask; });
+        await sut.MatchAsync(() =>
+        {
+            log += "success";
+            return ValueTask.CompletedTask;
+        }, e =>
+        {
+            log += "error";
+            return ValueTask.CompletedTask;
+        });
 
         // Assert
         log.ShouldBe("error");
@@ -550,7 +568,15 @@ public sealed class MatchTaskAsyncExtensionsUnitTests
         var log = "";
 
         // Act
-        await sut.MatchAsync(x => { log += x; return ValueTask.CompletedTask; }, e => { log += "error"; return ValueTask.CompletedTask; });
+        await sut.MatchAsync(x =>
+        {
+            log += x;
+            return ValueTask.CompletedTask;
+        }, e =>
+        {
+            log += "error";
+            return ValueTask.CompletedTask;
+        });
 
         // Assert
         log.ShouldBe("5");
@@ -564,7 +590,15 @@ public sealed class MatchTaskAsyncExtensionsUnitTests
         var log = "";
 
         // Act
-        await sut.MatchAsync(x => { log += x; return ValueTask.CompletedTask; }, e => { log += "error"; return ValueTask.CompletedTask; });
+        await sut.MatchAsync(x =>
+        {
+            log += x;
+            return ValueTask.CompletedTask;
+        }, e =>
+        {
+            log += "error";
+            return ValueTask.CompletedTask;
+        });
 
         // Assert
         log.ShouldBe("error");
@@ -590,7 +624,11 @@ public sealed class MatchTaskAsyncExtensionsUnitTests
         async Task Run()
         {
             var sut = source.Task;
-            _ = await sut.MatchAsync(x => { called = true; return ValueTask.FromResult(x); }, e => ValueTask.FromResult(0));
+            _ = await sut.MatchAsync(x =>
+            {
+                called = true;
+                return ValueTask.FromResult(x);
+            }, e => ValueTask.FromResult(0));
         }
     }
 

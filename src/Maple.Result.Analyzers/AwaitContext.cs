@@ -34,12 +34,13 @@ internal static class AwaitContext
     ///     is not allowed.
     /// </summary>
     public static bool IsUnsafe(SyntaxNode node)
-        => node.AncestorsAndSelf().Any(static ancestor => ancestor switch
-        {
-            MemberDeclarationSyntax member => member.Modifiers.Any(SyntaxKind.UnsafeKeyword),
-            LocalFunctionStatementSyntax localFunction => localFunction.Modifiers.Any(SyntaxKind.UnsafeKeyword),
-            _ => false,
-        });
+        => node.AncestorsAndSelf()
+            .Any(static ancestor => ancestor switch
+            {
+                MemberDeclarationSyntax member => member.Modifiers.Any(SyntaxKind.UnsafeKeyword),
+                LocalFunctionStatementSyntax localFunction => localFunction.Modifiers.Any(SyntaxKind.UnsafeKeyword),
+                _ => false,
+            });
 
     #region helper methods
 

@@ -28,6 +28,7 @@ public sealed class RoslynVersionUnitTests
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .Single(attribute => attribute.Key == "TestRoslynVersion")
             .Value;
+
         var expected = Version.Parse(configured!);
 
         // Act
