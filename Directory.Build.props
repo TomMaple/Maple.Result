@@ -8,8 +8,9 @@
   <!-- NuGet lock files (packages.lock.json, committed) pin every direct and transitive package by version and hash.
        A local restore updates them; CI restores in locked mode and fails when they are out of date. -->
   <!-- Not for the library: its only package is Microsoft.NET.ILLink.Tasks, which the SDK adds implicitly for
-       IsAotCompatible in the version of the installed runtime, so its lock file would break on every SDK patch. -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Maple.Result'">
+       IsAotCompatible in the version of the installed runtime, so its lock file would break on every SDK patch. Not for the
+       Native AOT test application either: PublishAot adds packages in the same way, and it has no others. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Maple.Result' and '$(MSBuildProjectName)' != 'Maple.Result.Tests.Aot'">
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 

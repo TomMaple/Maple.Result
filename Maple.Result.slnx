@@ -246,6 +246,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Maple.Result.Analyzers.CodeFixes.Tests.Unit/Maple.Result.Analyzers.CodeFixes.Tests.Unit.csproj" />
     <Project Path="tests/Maple.Result.Analyzers.Tests.Unit/Maple.Result.Analyzers.Tests.Unit.csproj" />
+    <Project Path="tests/Maple.Result.Tests.Aot/Maple.Result.Tests.Aot.csproj" />
     <Project Path="tests/Maple.Result.Tests.Unit/Maple.Result.Tests.Unit.csproj" />
   </Folder>
 </Solution>
