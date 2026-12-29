@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.DroppedResultAnalyzerTests;
 ///     Tests that the <see cref="DroppedResultAnalyzer" /> (MR0004) reports a result that a side effect method drops,
 ///     on call shapes that compile without a diagnostic of the compiler: calls of Then, Else, IfSuccess and IfError.
 /// </summary>
-public class DroppedResultAnalyzerThenElseUnitTests
+public sealed class DroppedResultAnalyzerThenElseUnitTests
 {
     #region consts
 

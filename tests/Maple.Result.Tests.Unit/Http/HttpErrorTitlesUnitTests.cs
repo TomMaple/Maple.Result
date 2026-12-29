@@ -12,7 +12,7 @@ using Maple.Results.Http;
 
 namespace Maple.Results.Tests.Unit.Http;
 
-public class HttpErrorTitlesUnitTests
+public sealed class HttpErrorTitlesUnitTests
 {
     #region titles
 

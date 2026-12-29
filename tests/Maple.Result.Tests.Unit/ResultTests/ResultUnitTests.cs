@@ -15,7 +15,7 @@ using Sut = Maple.Results.Result;
 
 namespace Maple.Results.Tests.Unit.ResultTests;
 
-public class ResultUnitTests
+public sealed class ResultUnitTests
 {
     #region Result, implicit operator
 
@@ -1291,7 +1291,7 @@ public class ResultUnitTests
 
     #region nested types
 
-    private class TestClass
+    private sealed class TestClass
     {
         public string? Text { get; init; }
         public int Number { get; init; }

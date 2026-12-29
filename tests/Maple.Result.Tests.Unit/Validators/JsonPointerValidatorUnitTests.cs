@@ -13,7 +13,7 @@ using System;
 
 namespace Maple.Results.Tests.Unit.Validators;
 
-public class JsonPointerValidatorUnitTests
+public sealed class JsonPointerValidatorUnitTests
 {
     #region IsValid
 

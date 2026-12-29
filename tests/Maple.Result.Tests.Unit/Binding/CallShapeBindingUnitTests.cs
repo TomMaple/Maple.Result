@@ -20,7 +20,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     something wrong (e.g., a task that nobody awaits) are reported by the analyzer (rules MR0001 to MR0006 of
 ///     <c>Maple.Result.Analyzers</c>) and tested with it.
 /// </summary>
-public class CallShapeBindingUnitTests
+public sealed class CallShapeBindingUnitTests
 {
     [Fact]
     public void Compile_ValidSnippet_HasNoErrors()

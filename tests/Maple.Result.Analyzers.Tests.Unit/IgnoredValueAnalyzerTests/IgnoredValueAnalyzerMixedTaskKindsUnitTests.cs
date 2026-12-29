@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.IgnoredValueAnalyzerTests;
 ///     Tests that the <see cref="IgnoredValueAnalyzer" /> (MR0005) reports a value that <c>IfSuccess</c> or <c>IfError</c> ignores,
 ///     on call shapes that compile without a diagnostic of the compiler: calls that mix Task and ValueTask.
 /// </summary>
-public class IgnoredValueAnalyzerMixedTaskKindsUnitTests
+public sealed class IgnoredValueAnalyzerMixedTaskKindsUnitTests
 {
     #region consts
 

@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.DiscardedResultAnalyzerTests;
 ///     Tests that the <see cref="DiscardedResultAnalyzer" /> (MR0006) reports a result that a statement discards,
 ///     on call shapes that compile without a diagnostic of the compiler: functions that return a task, and Result.Try.
 /// </summary>
-public class DiscardedResultAnalyzerTaskFunctionUnitTests
+public sealed class DiscardedResultAnalyzerTaskFunctionUnitTests
 {
     #region consts
 

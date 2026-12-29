@@ -15,7 +15,7 @@ using System.Linq;
 
 namespace Maple.Results.Tests.Unit.ErrorUriTests;
 
-public class ErrorUriParseUnitTests
+public sealed class ErrorUriParseUnitTests
 {
     #region consts
 

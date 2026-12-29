@@ -16,7 +16,7 @@ using System.Reflection;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class SwitchExtensionsUnitTests
+public sealed class SwitchExtensionsUnitTests
 {
     #region consts
 

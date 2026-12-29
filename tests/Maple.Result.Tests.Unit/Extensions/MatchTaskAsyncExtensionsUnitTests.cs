@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class MatchTaskAsyncExtensionsUnitTests
+public sealed class MatchTaskAsyncExtensionsUnitTests
 {
     #region consts
 

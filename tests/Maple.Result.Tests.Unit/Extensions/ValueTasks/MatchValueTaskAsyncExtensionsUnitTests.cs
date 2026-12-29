@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace Maple.Results.Tests.Unit.Extensions.ValueTasks;
 
-public class MatchValueTaskAsyncExtensionsUnitTests
+public sealed class MatchValueTaskAsyncExtensionsUnitTests
 {
     #region consts
 

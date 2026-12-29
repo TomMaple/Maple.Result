@@ -16,7 +16,7 @@ namespace Maple.Results.Tests.Unit.ErrorTests;
 
 // Error.WithMetadata goes through ErrorBuilder; these tests check the public behaviour of Error (ErrorBuilderMetadataKeyCaseUnitTests
 // covers each case in detail). Keys are compared ignoring case; a key in another case replaces the entry and its spelling (#349).
-public class ErrorMetadataKeyCaseUnitTests
+public sealed class ErrorMetadataKeyCaseUnitTests
 {
     [Fact]
     public void WithMetadata_KeyDifferingOnlyInCaseFromExistingKey_ReplacesTheEntryAndItsSpelling()

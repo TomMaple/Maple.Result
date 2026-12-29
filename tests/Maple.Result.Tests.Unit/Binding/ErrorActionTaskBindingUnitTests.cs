@@ -20,7 +20,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     their own tests (#255). Two functions of <c>Match</c> that return a task still give the task, and a statement lambda that
 ///     discards the task still compiles.
 /// </summary>
-public class ErrorActionTaskBindingUnitTests
+public sealed class ErrorActionTaskBindingUnitTests
 {
     #region consts
 

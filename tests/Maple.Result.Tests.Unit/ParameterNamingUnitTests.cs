@@ -18,7 +18,7 @@ namespace Maple.Results.Tests.Unit;
 
 // A delegate that returns a Task or a ValueTask without a value is an asynchronous action: its parameter is named …Action (or action), like
 // the parameter of an Action, even though its type is a Func. The LINQ parameters keep the names of the query pattern.
-public class ParameterNamingUnitTests
+public sealed class ParameterNamingUnitTests
 {
     #region consts
 

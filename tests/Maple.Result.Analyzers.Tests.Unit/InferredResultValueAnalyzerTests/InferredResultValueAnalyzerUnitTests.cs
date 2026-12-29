@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.InferredResultValueAnalyzerTests;
 ///     Tests of the <see cref="InferredResultValueAnalyzer" /> (MR0001): what it marks, what its message advises, the method name it offers
 ///     to a code fix, and the calls that keep a task, a result or an <c>Error</c> as a value on purpose, which it does not report.
 /// </summary>
-public class InferredResultValueAnalyzerUnitTests
+public sealed class InferredResultValueAnalyzerUnitTests
 {
     #region consts
 

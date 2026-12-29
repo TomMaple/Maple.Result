@@ -15,7 +15,7 @@ namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 
 // An ArgumentException carries the name of a parameter of the called method (#203): the batch overloads of WithMetadata report
 // "metadata" for a null key, the only key that is rejected (#393); the single-key overload reports "key" (#250).
-public class ErrorBuilderMetadataParamNameUnitTests
+public sealed class ErrorBuilderMetadataParamNameUnitTests
 {
     [Fact]
     public void WithMetadataEnumerable_NullKey_ThrowsArgumentNullExceptionThatReportsMetadata()

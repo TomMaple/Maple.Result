@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 ///     Tests that no analyzer reports the call shapes that are correct, or that keep a task or an <c>Error</c> as a value on
 ///     purpose: functions that return a value.
 /// </summary>
-public class NoDiagnosticValueFunctionUnitTests
+public sealed class NoDiagnosticValueFunctionUnitTests
 {
     #region consts
 

@@ -10,7 +10,7 @@
 
 namespace Maple.Results.Tests.Unit.ResultTests;
 
-public class ResultToStringUnitTests
+public sealed class ResultToStringUnitTests
 {
     #region consts
 

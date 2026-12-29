@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.InferredResultValueAnalyzerTests;
 ///     Tests that the <see cref="InferredResultValueAnalyzer" /> (MR0001) reports a task inferred as the value of a result,
 ///     on call shapes that compile without a diagnostic of the compiler: functions that return a task, and Result.Try.
 /// </summary>
-public class InferredResultValueAnalyzerTaskFunctionUnitTests
+public sealed class InferredResultValueAnalyzerTaskFunctionUnitTests
 {
     #region consts
 

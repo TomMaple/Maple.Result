@@ -17,7 +17,7 @@ namespace Maple.Results.Tests.Unit;
 
 // The package ID and the assembly name stay Maple.Result; the namespaces are Maple.Results.*,
 // so that `Result` is not shadowed by a namespace of the same name (see NamespaceShadowingUnitTests).
-public class NamespaceUnitTests
+public sealed class NamespaceUnitTests
 {
     [Theory]
     [InlineData(typeof(Result))]

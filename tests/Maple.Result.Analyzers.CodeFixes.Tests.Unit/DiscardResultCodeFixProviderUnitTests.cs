@@ -28,7 +28,7 @@ namespace Maple.Results.Analyzers.CodeFixes.Tests.Unit;
 ///     Tests of the <see cref="DiscardResultCodeFixProvider" />: the fix of MR0006 discards the result with <c>_ =</c>, keeps the rest of
 ///     the statement, and the fixed code compiles and is not reported again.
 /// </summary>
-public class DiscardResultCodeFixProviderUnitTests
+public sealed class DiscardResultCodeFixProviderUnitTests
 {
     [Theory]
     [InlineData("{|MR0006:GetResult()|};", "_ = GetResult();")]

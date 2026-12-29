@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.UnawaitedTaskAnalyzerTests;
 ///     Tests that the <see cref="UnawaitedTaskAnalyzer" /> (MR0002) reports a task that a side effect method does not await,
 ///     on call shapes that compile without a diagnostic of the compiler: functions that return a task, and Result.Try.
 /// </summary>
-public class UnawaitedTaskAnalyzerTaskFunctionUnitTests
+public sealed class UnawaitedTaskAnalyzerTaskFunctionUnitTests
 {
     #region consts
 

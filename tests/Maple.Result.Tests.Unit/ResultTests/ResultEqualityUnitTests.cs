@@ -10,7 +10,7 @@
 
 namespace Maple.Results.Tests.Unit.ResultTests;
 
-public class ResultEqualityUnitTests
+public sealed class ResultEqualityUnitTests
 {
     #region Result equality
 

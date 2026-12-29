@@ -14,7 +14,7 @@ using System.Reflection;
 
 namespace Maple.Results.Tests.Unit.ResultTests;
 
-public class ResultDebuggerDisplayUnitTests
+public sealed class ResultDebuggerDisplayUnitTests
 {
     #region Result
 

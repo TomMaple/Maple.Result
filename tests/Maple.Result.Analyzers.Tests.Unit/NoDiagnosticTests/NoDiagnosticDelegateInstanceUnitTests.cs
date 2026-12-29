@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 ///     Tests that no analyzer reports a delegate that is passed as an instance (a variable, or a delegate created from one): the rules look
 ///     at a lambda or a method group, where the function is written at the call.
 /// </summary>
-public class NoDiagnosticDelegateInstanceUnitTests
+public sealed class NoDiagnosticDelegateInstanceUnitTests
 {
     #region consts
 

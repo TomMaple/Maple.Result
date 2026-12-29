@@ -18,7 +18,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.MetadataValueAnalyzerTests;
 ///     neither built in nor registered is reported, also when it is the type of the elements of a collection; a value whose type is not known
 ///     is not.
 /// </summary>
-public class MetadataValueAnalyzerUnitTests
+public sealed class MetadataValueAnalyzerUnitTests
 {
     #region consts
 

@@ -15,7 +15,7 @@ using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
 
-public class ErrorMetadataUnitTests
+public sealed class ErrorMetadataUnitTests
 {
     #region Metadata
 

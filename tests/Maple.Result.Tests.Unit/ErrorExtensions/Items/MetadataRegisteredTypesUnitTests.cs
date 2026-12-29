@@ -25,7 +25,7 @@ namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 ///     The values of the types of an application: those of a <see cref="MetadataTypeRegistry" />, the enums, and the values of a type that
 ///     is not known.
 /// </summary>
-public class MetadataRegisteredTypesUnitTests
+public sealed class MetadataRegisteredTypesUnitTests
 {
     #region consts
 

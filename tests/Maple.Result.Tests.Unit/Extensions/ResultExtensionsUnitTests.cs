@@ -13,7 +13,7 @@ using System;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class ResultExtensionsUnitTests
+public sealed class ResultExtensionsUnitTests
 {
     [Fact]
     public void ToResult_NoGenericResult_ThrowsException()

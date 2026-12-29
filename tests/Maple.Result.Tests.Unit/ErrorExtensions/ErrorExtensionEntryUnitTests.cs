@@ -12,7 +12,7 @@ using Maple.Results.Tests.Unit.TestingInfrastructure.Fakes;
 
 namespace Maple.Results.Tests.Unit.ErrorExtensions;
 
-public class ErrorExtensionEntryUnitTests
+public sealed class ErrorExtensionEntryUnitTests
 {
     #region IsUnresolved
 

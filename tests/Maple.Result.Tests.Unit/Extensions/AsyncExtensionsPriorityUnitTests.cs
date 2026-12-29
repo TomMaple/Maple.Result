@@ -23,7 +23,7 @@ namespace Maple.Results.Tests.Unit.Extensions;
 ///     has a priority one above its twin in the <c>ValueTask</c>-based part (the same overload with a <c>ValueTask</c> function). Without it,
 ///     such a call is ambiguous (CS0121), and only a binding test of that exact shape would notice.
 /// </summary>
-public class AsyncExtensionsPriorityUnitTests
+public sealed class AsyncExtensionsPriorityUnitTests
 {
     [Theory]
     [InlineData(typeof(ThenAsyncExtensions), 8)]

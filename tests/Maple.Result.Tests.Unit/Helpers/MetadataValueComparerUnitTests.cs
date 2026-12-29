@@ -17,7 +17,7 @@ using System.Linq;
 
 namespace Maple.Results.Tests.Unit.Helpers;
 
-public class MetadataValueComparerUnitTests
+public sealed class MetadataValueComparerUnitTests
 {
     #region Equal
 

@@ -15,7 +15,7 @@ using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
 
-public class ErrorDebuggerDisplayUnitTests
+public sealed class ErrorDebuggerDisplayUnitTests
 {
     [Fact]
     public void DebuggerDisplayAttribute_Error_UsesTheDebuggerDisplayProperty()

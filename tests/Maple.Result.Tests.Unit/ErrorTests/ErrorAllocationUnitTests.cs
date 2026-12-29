@@ -13,7 +13,7 @@ using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
 
-public class ErrorAllocationUnitTests
+public sealed class ErrorAllocationUnitTests
 {
     #region metadata equality
 

@@ -16,7 +16,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     <see cref="IOperationResult" /> is closed (#277): only <see cref="Result" /> and <see cref="Result{T}" /> implement it. A type of
 ///     another assembly cannot implement the interface, whatever it declares, and code that only uses the interface is not affected.
 /// </summary>
-public class ClosedInterfaceBindingUnitTests
+public sealed class ClosedInterfaceBindingUnitTests
 {
     #region consts
 

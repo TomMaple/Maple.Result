@@ -25,7 +25,7 @@ namespace Maple.Results.Tests.Unit;
 ///     <c>LinqAsyncExtensions</c>, only the overloads on a synchronous first source have it. The library has no overload traps (#223),
 ///     which had most of the attributes before.
 /// </summary>
-public class OverloadResolutionPriorityUnitTests
+public sealed class OverloadResolutionPriorityUnitTests
 {
     #region consts
 

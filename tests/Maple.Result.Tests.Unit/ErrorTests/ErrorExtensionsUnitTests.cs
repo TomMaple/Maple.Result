@@ -14,7 +14,7 @@ using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
 
-public class ErrorExtensionsUnitTests
+public sealed class ErrorExtensionsUnitTests
 {
     #region Extensions
 

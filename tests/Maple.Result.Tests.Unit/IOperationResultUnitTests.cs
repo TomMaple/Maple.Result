@@ -17,7 +17,7 @@ namespace Maple.Results.Tests.Unit;
 
 // IOperationResult is closed (#277): an internal member without a body keeps a type of another assembly from implementing it, so that
 // Result and Result<T> are its only implementations. What the compiler reports for such a type is in ClosedInterfaceBindingUnitTests.
-public class IOperationResultUnitTests
+public sealed class IOperationResultUnitTests
 {
     #region consts
 

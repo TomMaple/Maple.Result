@@ -18,7 +18,7 @@ namespace Maple.Results.Analyzers.CodeFixes.Tests.Unit;
 // The snippets are compiled with the Roslyn packages of the version TestRoslynVersion (Directory.Build.props): 5.0.0 by
 // default, the oldest compiler that has to load the analyzers, and the compiler of the newer SDK in its CI job (#330).
 // This test fails when the version that the build was given is not the one that compiles the snippets.
-public class RoslynVersionUnitTests
+public sealed class RoslynVersionUnitTests
 {
     [Fact]
     public void CompilerVersion_Loaded_IsTheConfiguredVersion()

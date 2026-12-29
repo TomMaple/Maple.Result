@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class ThenExtensionsUnitTests
+public sealed class ThenExtensionsUnitTests
 {
     #region consts
 

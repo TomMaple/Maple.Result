@@ -17,7 +17,7 @@ using Sut = Maple.Results.Metadata;
 
 namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 
-public class MetadataUnitTests
+public sealed class MetadataUnitTests
 {
     #region Empty
 

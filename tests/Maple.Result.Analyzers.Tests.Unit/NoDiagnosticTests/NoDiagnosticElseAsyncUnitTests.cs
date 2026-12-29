@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 ///     Tests that no analyzer reports the call shapes that are correct, or that keep a task or an <c>Error</c> as a value on
 ///     purpose: calls of ElseAsync.
 /// </summary>
-public class NoDiagnosticElseAsyncUnitTests
+public sealed class NoDiagnosticElseAsyncUnitTests
 {
     #region consts
 

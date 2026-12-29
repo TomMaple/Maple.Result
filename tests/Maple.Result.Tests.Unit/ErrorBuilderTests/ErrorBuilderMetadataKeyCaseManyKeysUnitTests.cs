@@ -17,7 +17,7 @@ namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 
 // The rule of ErrorBuilderMetadataKeyCaseUnitTests with many keys (#234, #349): the extension members of a response from another service
 // become metadata, so the number of keys is not trusted, and finding the entry of a key in another case must not scan the other keys.
-public class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
+public sealed class ErrorBuilderMetadataKeyCaseManyKeysUnitTests
 {
     #region consts
 

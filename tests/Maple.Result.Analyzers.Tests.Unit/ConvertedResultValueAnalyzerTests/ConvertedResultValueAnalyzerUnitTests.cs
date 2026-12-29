@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.ConvertedResultValueAnalyzerTests;
 ///     Tests of the <see cref="ConvertedResultValueAnalyzer" /> (MR0003): a task, a result or an <c>Error</c> that the implicit conversion
 ///     from a value stores in a <c>Result&lt;T&gt;</c> is reported; a value, and an <c>Error</c> that becomes a failed result, are not.
 /// </summary>
-public class ConvertedResultValueAnalyzerUnitTests
+public sealed class ConvertedResultValueAnalyzerUnitTests
 {
     #region consts
 

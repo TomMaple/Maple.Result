@@ -15,7 +15,7 @@ using System.Text.Json.Serialization;
 
 namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 
-public class TemplatedMessageUnitTests
+public sealed class TemplatedMessageUnitTests
 {
     #region fields
 

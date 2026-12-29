@@ -18,7 +18,7 @@ using Sut = Maple.Results.Helpers.MetadataValue;
 
 namespace Maple.Results.Tests.Unit.Helpers;
 
-public class MetadataValueUnitTests
+public sealed class MetadataValueUnitTests
 {
     #region implicit operators
 

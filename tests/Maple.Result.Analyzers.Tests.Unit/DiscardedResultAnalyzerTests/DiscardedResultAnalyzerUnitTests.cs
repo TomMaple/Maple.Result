@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.DiscardedResultAnalyzerTests;
 ///     Tests of the <see cref="DiscardedResultAnalyzer" /> (MR0006): a statement that is a call whose result, or task of a result, is not
 ///     used is reported; a result that is used, discarded explicitly or whose error was handled is not.
 /// </summary>
-public class DiscardedResultAnalyzerUnitTests
+public sealed class DiscardedResultAnalyzerUnitTests
 {
     #region consts
 

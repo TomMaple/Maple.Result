@@ -21,7 +21,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     compile into something wrong (e.g., a task without a value in <c>ThenAsync</c>) are reported by the analyzer (rules MR0001 to
 ///     MR0006 of <c>Maple.Result.Analyzers</c>) and tested with it (#223).
 /// </summary>
-public class SyncDelegatesOnTaskResultsBindingUnitTests
+public sealed class SyncDelegatesOnTaskResultsBindingUnitTests
 {
     #region consts
 

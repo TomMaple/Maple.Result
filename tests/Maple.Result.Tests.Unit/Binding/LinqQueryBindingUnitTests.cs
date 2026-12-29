@@ -19,7 +19,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     compiles into a result of the task; the analyzer reports it (rules MR0001 to MR0006 of <c>Maple.Result.Analyzers</c>), and
 ///     those shapes are tested with the analyzer (#223).
 /// </summary>
-public class LinqQueryBindingUnitTests
+public sealed class LinqQueryBindingUnitTests
 {
     #region consts
 

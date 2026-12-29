@@ -20,7 +20,7 @@ namespace Maple.Results.Analyzers.Tests.Unit;
 ///     switched off by a pragma or by the compilation options and are reported in generated code, the warnings can and are not; and nothing
 ///     is analyzed in a compilation that does not reference the library.
 /// </summary>
-public class ResultAnalyzerUnitTests
+public sealed class ResultAnalyzerUnitTests
 {
     #region consts
 

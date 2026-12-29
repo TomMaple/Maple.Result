@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.UnawaitedTaskAnalyzerTests;
 ///     by the <see cref="UnawaitedTaskAnalyzer" /> (MR0002), and that it names the method that keeps what the task returns: <c>ThenAsync</c>
 ///     or <c>ElseAsync</c> for a result, an <c>Error</c>, or the type of the result’s value when the result of the call is used.
 /// </summary>
-public class UnawaitedTaskAnalyzerResultFunctionUnitTests
+public sealed class UnawaitedTaskAnalyzerResultFunctionUnitTests
 {
     #region consts
 

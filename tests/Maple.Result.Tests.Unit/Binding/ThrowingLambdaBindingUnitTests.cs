@@ -20,7 +20,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     <c>Maple.Result.Analyzers</c>), so those shapes are tested with the analyzer (#223). A task is kept on purpose in a result or
 ///     with explicit type arguments.
 /// </summary>
-public class ThrowingLambdaBindingUnitTests
+public sealed class ThrowingLambdaBindingUnitTests
 {
     #region consts
 

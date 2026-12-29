@@ -21,7 +21,7 @@ namespace Maple.Results.Tests.Unit.ErrorExtensions;
 ///     A text that is valid JSON syntax but not valid Unicode (a lone surrogate or invalid UTF-8) cannot be read as a .NET text. Nothing
 ///     that reads, writes, compares or prints an error throws for it.
 /// </summary>
-public class UnreadableJsonTextUnitTests
+public sealed class UnreadableJsonTextUnitTests
 {
     #region consts
 

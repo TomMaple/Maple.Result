@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace Maple.Results.Tests.Unit.ResultTests;
 
-public class ResultTryUnitTests
+public sealed class ResultTryUnitTests
 {
     #region consts
 
