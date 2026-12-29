@@ -153,7 +153,6 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
     private static SyntaxToken Token(SyntaxKind kind)
     {
         var noTrivia = SyntaxFactory.TriviaList();
-
         return SyntaxFactory.Token(noTrivia, kind, noTrivia);
     }
 

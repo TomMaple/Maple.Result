@@ -219,7 +219,6 @@ internal sealed class AwaitedCall
     private static SyntaxToken AsyncKeyword(SyntaxTriviaList leadingTrivia)
     {
         var space = SyntaxFactory.TriviaList(SyntaxFactory.Space);
-
         return SyntaxFactory.Token(leadingTrivia, SyntaxKind.AsyncKeyword, space);
     }
 
@@ -506,7 +505,6 @@ internal sealed class AwaitedCall
             if (_returnsValue)
             {
                 var awaitedValue = AwaitReturned(node.Expression, returnsValue: true);
-
                 return node.WithExpression(awaitedValue);
             }
 

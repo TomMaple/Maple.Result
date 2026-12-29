@@ -387,7 +387,6 @@ public sealed class ThrowingValueUnitTests
     private static IEnumerable<KeyValuePair<string, object?>> ReadMembers()
     {
         yield return new KeyValuePair<string, object?>("b", 1);
-
         throw new InvalidOperationException("The members cannot be read.");
     }
 
@@ -444,7 +443,6 @@ public sealed class ThrowingValueUnitTests
         public IEnumerator<int> GetEnumerator()
         {
             yield return 1;
-
             throw new InvalidOperationException("The sequence cannot be read.");
         }
 

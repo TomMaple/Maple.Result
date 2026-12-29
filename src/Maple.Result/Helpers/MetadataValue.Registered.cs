@@ -71,7 +71,6 @@ internal readonly partial struct MetadataValue
             if (typeInfo is null)
             {
                 var number = value.ToString(EnumNumberFormat);
-
                 return new MetadataValue(MetadataValueKind.Number, number);
             }
 

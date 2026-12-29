@@ -599,7 +599,6 @@ public sealed class ErrorBuilder
         if (isWritable)
         {
             RemoveReplacedRawMember<T>();
-
             return (T)CurrentEntries[index].Item!;
         }
 
