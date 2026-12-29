@@ -72,19 +72,19 @@ var userResult = await _userService.GetUserAsync(id)
 ## Query syntax
 The query syntax chains synchronous and asynchronous operations that return a `Result<T>`:
 ```csharp
-var userTokenResult =
-    await from userData in _validationService.ValidateUserDataAsync(userRequest)
+var userTokenResult = await (
+    from userData in _validationService.ValidateUserDataAsync(userRequest)
     from user in _userService.GetUserAsync(userData)
     from token in _loginService.GetUserTokenAsync(user)
-    select token;
+    select token);
 ```
 
 Synchronous and asynchronous `from` clauses can be mixed in one query; the query is then asynchronous and has to be awaited:
 ```csharp
-var userTokenResult =
-    await from userData in _validationService.ValidateUserData(userRequest)   // synchronous
+var userTokenResult = await (
+    from userData in _validationService.ValidateUserData(userRequest)         // synchronous
     from user in _userService.GetUserAsync(userData)                          // asynchronous
-    select user.Token;
+    select user.Token);
 ```
 
 A single-clause query that only projects a successful value (via `Select()`) is supported too—the projection runs only on success, while an error is propagated unchanged:

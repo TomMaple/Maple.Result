@@ -76,9 +76,9 @@ This method is used to enable the single-clause LINQ query syntax (a `from … s
 
 ### Examples
 ```csharp
-var displayNameResult =
-    await from user in _userService.GetUserAsync(userId)
-    select $"{user.FirstName} {user.LastName}";
+var displayNameResult = await (
+    from user in _userService.GetUserAsync(userId)
+    select $"{user.FirstName} {user.LastName}");
 ```
 
 
@@ -118,9 +118,9 @@ This overload makes a query that selects an [Error](../Error/Error.md) return a 
 
 ### Examples
 ```csharp
-var result =
-    await from user in _userService.GetUserAsync(userId)
-    select Error.Conflict(typeUri, $"The user {user.Name} already exists.");
+var result = await (
+    from user in _userService.GetUserAsync(userId)
+    select Error.Conflict(typeUri, $"The user {user.Name} already exists."));
 ```
 
 
@@ -415,9 +415,9 @@ This method is used to enable the single-clause LINQ query syntax (a `from … s
 
 ### Examples
 ```csharp
-var displayNameResult =
-    await from user in _userService.GetUserAsync(userId)
-    select $"{user.FirstName} {user.LastName}";
+var displayNameResult = await (
+    from user in _userService.GetUserAsync(userId)
+    select $"{user.FirstName} {user.LastName}");
 ```
 
 
@@ -457,9 +457,9 @@ This overload makes a query that selects an [Error](../Error/Error.md) return a 
 
 ### Examples
 ```csharp
-var result =
-    await from user in _userService.GetUserAsync(userId)
-    select Error.Conflict(typeUri, $"The user {user.Name} already exists.");
+var result = await (
+    from user in _userService.GetUserAsync(userId)
+    select Error.Conflict(typeUri, $"The user {user.Name} already exists."));
 ```
 
 
