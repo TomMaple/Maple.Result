@@ -27,12 +27,16 @@ Pushes to `main` never publish. The CI workflow only builds, tests and uploads a
    calculated (e.g., *Draft v3.0.0-rc.4*). GitHub names a run before its jobs run, so with an empty input the run name
    says that the version comes from the commits.
 1. **Review:** edit the notes of the draft in the GitHub UI.
-1. **Publish:** *Publish release* creates the tag `vX.Y.Z` and triggers the *Publish* workflow. Its `build` job packs
-   that version with a read-only token; its `publish` job runs in the `nuget` environment (deployments limited to
-   `v*` tags), attests the build provenance of the `.nupkg`, pushes it to NuGet (trusted publishing) and attaches the
-   `.nupkg`/`.snupkg` to the release, with the Sigstore bundle of the attestation (`<package>.sigstore.json`). The
-   attestation is in GitHub’s attestation store as well, but OpenSSF Scorecard (*Signed-Releases*) counts only the
-   assets of a release.
+1. **Publish:** *Publish release* creates the tag `vX.Y.Z` and triggers the *Publish* workflow, which has three jobs. The
+   first two run side by side, each on its own machine and with a read-only token:
+	* `test` builds and tests that version. Its package is not published; it only hands over the hashes of the files in it;
+	* `pack` builds the package that is published. It restores only the packages of the library and its analyzers, so
+	  that no package of the tests can change what is published;
+	* `publish` runs in the `nuget` environment (deployments limited to `v*` tags). It checks that the package has the
+	  same files as the tested one, attests the build provenance of the `.nupkg`, pushes it to NuGet (trusted
+	  publishing) and attaches the `.nupkg`/`.snupkg` to the release, with the Sigstore bundle of the attestation
+	  (`<package>.sigstore.json`). The attestation is in GitHub’s attestation store as well, but OpenSSF Scorecard
+	  (*Signed-Releases*) counts only the assets of a release.
 1. **Verify** the attestation of the package attached to the release (the file on nuget.org carries an extra
    repository signature, so its digest differs), from the attestation store and from the attached bundle. The command
    hashes a local file, so download the package first; without it, it fails with `Loading digest for … failed`:
@@ -46,9 +50,12 @@ Pushes to `main` never publish. The CI workflow only builds, tests and uploads a
 	It prints the result only in a terminal; in a script, check its exit code (0 when the attestation is valid) or pass
 	`--format json`.
 
-If *Publish* fails, fix the cause and use **Re-run failed jobs**: it reuses the package of the first build, and the
+If *Publish* fails, fix the cause and use **Re-run failed jobs**: it reuses the package that is already built, and the
 `publish` job skips whatever is already on NuGet or attached to the release. *Re-run all jobs* builds a new package,
-so it fails once the version is on NuGet, rather than attach a package that differs from the published one.
+so it fails once the version is on NuGet, rather than attach a package that differs from the published one. It is the
+way to go when the package is not the tested one and nothing is published yet: *Re-run failed jobs* would compare the
+same two builds again. The two can differ when a new .NET SDK came out between the jobs; if they differ again, find out
+why before publishing.
 
 Never create, move or delete a `v*` tag by hand: the `release-tags` ruleset protects them, and *Publish release*
 creates them.
