@@ -14,7 +14,7 @@ using System;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class IfSuccessExtensionsUnitTests
+public sealed class IfSuccessExtensionsUnitTests
 {
     #region IfSuccess (Result, Action)
 

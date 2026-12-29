@@ -20,7 +20,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     the rest binds as intended. The library has no overload traps (#223): a task that would not be awaited compiles, and the
 ///     analyzer (rules MR0001 to MR0006 of <c>Maple.Result.Analyzers</c>) reports it; those shapes are tested with the analyzer.
 /// </summary>
-public class ThenElseBindingUnitTests
+public sealed class ThenElseBindingUnitTests
 {
     #region consts
 

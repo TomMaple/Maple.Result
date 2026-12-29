@@ -15,7 +15,7 @@ namespace Maple.Results.Tests.Unit.Helpers;
 
 // What a pointer is built from, and how, is covered through the public members: the tests of ErrorDetail.Pointer. These tests cover what only
 // the helper has: the name of the parameter of its caller.
-public class JsonPointerBuilderUnitTests
+public sealed class JsonPointerBuilderUnitTests
 {
     #region Build
 

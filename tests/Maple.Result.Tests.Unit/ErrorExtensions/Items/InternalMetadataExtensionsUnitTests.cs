@@ -14,7 +14,7 @@ using System.Linq;
 
 namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 
-public class InternalMetadataExtensionsUnitTests
+public sealed class InternalMetadataExtensionsUnitTests
 {
     #region GetInternalMetadata
 

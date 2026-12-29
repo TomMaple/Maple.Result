@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.InferredResultValueAnalyzerTests;
 ///     Tests that the <see cref="InferredResultValueAnalyzer" /> (MR0001) finds the method name, and the type arguments that keep a task on
 ///     purpose, in every form of a call: as an extension method, as a static method, after a null-conditional access, and by its simple name.
 /// </summary>
-public class InferredResultValueAnalyzerCallFormUnitTests
+public sealed class InferredResultValueAnalyzerCallFormUnitTests
 {
     #region consts
 

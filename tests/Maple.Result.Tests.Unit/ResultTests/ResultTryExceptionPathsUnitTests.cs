@@ -22,7 +22,7 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 ///     (for <c>TryAsync</c>, before it returns its task), or the task of <c>TryAsync</c> faults; in each case, an error that the mapper returns
 ///     is the error of the result, and an exception that the mapper declines (returns <see langword="null" /> for) is rethrown as it is.
 /// </summary>
-public class ResultTryExceptionPathsUnitTests
+public sealed class ResultTryExceptionPathsUnitTests
 {
     #region consts
 

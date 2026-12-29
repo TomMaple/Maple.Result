@@ -17,7 +17,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     side effect (#197, #227, #238): the call compiles, in the expression form and in the statement form. The library has no overload
 ///     trap for a function whose value is discarded (#223).
 /// </summary>
-public class ValueLambdaBindingUnitTests
+public sealed class ValueLambdaBindingUnitTests
 {
     #region consts
 

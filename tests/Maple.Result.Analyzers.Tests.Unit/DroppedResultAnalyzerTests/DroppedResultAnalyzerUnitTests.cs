@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.DroppedResultAnalyzerTests;
 ///     Tests of the <see cref="DroppedResultAnalyzer" /> (MR0004): a function passed to a side effect method that returns a result or an
 ///     <c>Error</c> (or a task of one) is reported; a function that returns something else, or stores the result, is not.
 /// </summary>
-public class DroppedResultAnalyzerUnitTests
+public sealed class DroppedResultAnalyzerUnitTests
 {
     #region consts
 

@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class ResultTaskAsyncExtensionsUnitTests
+public sealed class ResultTaskAsyncExtensionsUnitTests
 {
     [Fact]
     public async Task ToResult_NoGenericResultTask_ThrowsException()

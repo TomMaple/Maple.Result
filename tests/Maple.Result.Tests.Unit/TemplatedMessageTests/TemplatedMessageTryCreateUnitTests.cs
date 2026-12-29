@@ -16,7 +16,7 @@ namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 
 // A reader of problem details drops a templated message of another service that the constructors reject: it creates the message with their
 // rules, without catching an exception (#355).
-public class TemplatedMessageTryCreateUnitTests
+public sealed class TemplatedMessageTryCreateUnitTests
 {
     #region consts
 

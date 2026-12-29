@@ -15,7 +15,7 @@ using System.Reflection;
 
 namespace Maple.Results.Tests.Unit.ErrorUriTests;
 
-public class ErrorUriUnitTests
+public sealed class ErrorUriUnitTests
 {
     #region None
 

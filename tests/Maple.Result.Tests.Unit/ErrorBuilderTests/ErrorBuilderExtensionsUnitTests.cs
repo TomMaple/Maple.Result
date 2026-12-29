@@ -15,7 +15,7 @@ using Sut = Maple.Results.ErrorBuilder;
 
 namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 
-public class ErrorBuilderExtensionsUnitTests
+public sealed class ErrorBuilderExtensionsUnitTests
 {
     #region consts
 

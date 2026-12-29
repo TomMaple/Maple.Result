@@ -23,7 +23,7 @@ namespace Maple.Results.Tests.Unit.Extensions;
 ///     returned with its error and no selector runs; a successful source runs every selector once and returns a successful result, or the
 ///     <see cref="Error" /> that the last selector returns.
 /// </summary>
-public class LinqOverloadsUnitTests
+public sealed class LinqOverloadsUnitTests
 {
     #region consts
 

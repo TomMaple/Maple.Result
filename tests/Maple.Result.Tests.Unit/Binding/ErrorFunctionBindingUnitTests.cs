@@ -17,7 +17,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     asynchronous forms and a query (#120); explicit type arguments keep a successful <c>Result&lt;Error&gt;</c>. Each shape is
 ///     assigned to a variable of the expected type.
 /// </summary>
-public class ErrorFunctionBindingUnitTests
+public sealed class ErrorFunctionBindingUnitTests
 {
     #region consts
 

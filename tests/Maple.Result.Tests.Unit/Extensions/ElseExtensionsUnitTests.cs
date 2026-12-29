@@ -18,7 +18,7 @@ using System.Reflection;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class ElseExtensionsUnitTests
+public sealed class ElseExtensionsUnitTests
 {
     #region IfError (Result, Func<Error, Result>)
 

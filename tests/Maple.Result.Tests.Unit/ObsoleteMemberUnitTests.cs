@@ -19,7 +19,7 @@ namespace Maple.Results.Tests.Unit;
 ///     obsolete as an error, which turned an unsupported call into a compile error) were replaced by the analyzer (#223); a trap that
 ///     comes back fails this test.
 /// </summary>
-public class ObsoleteMemberUnitTests
+public sealed class ObsoleteMemberUnitTests
 {
     [Fact]
     public void PublicTypesAndMembers_OfTheLibrary_AreNotMarkedObsolete()

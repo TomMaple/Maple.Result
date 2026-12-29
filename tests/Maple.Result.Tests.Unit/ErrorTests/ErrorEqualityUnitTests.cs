@@ -14,7 +14,7 @@ using Sut = Maple.Results.Error;
 
 namespace Maple.Results.Tests.Unit.ErrorTests;
 
-public class ErrorEqualityUnitTests
+public sealed class ErrorEqualityUnitTests
 {
     #region value equality
 

@@ -12,7 +12,7 @@ using Maple.Results.Validators;
 
 namespace Maple.Results.Tests.Unit.Validators;
 
-public class NameValidatorUnitTests
+public sealed class NameValidatorUnitTests
 {
     [Theory]
     [InlineData("type")]

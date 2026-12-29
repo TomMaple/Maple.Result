@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.ConvertedResultValueAnalyzerTests;
 ///     Tests that the <see cref="ConvertedResultValueAnalyzer" /> (MR0003) reports a task, a result or an <c>Error</c> converted to the value of a result,
 ///     on call shapes that compile without a diagnostic of the compiler: calls of Then, Else, IfSuccess and IfError.
 /// </summary>
-public class ConvertedResultValueAnalyzerThenElseUnitTests
+public sealed class ConvertedResultValueAnalyzerThenElseUnitTests
 {
     #region consts
 

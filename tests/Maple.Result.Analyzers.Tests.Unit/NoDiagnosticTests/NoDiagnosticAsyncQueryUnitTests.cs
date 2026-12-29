@@ -16,7 +16,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.NoDiagnosticTests;
 ///     Tests that no analyzer reports the call shapes that are correct, or that keep a task or an <c>Error</c> as a value on
 ///     purpose: asynchronous LINQ queries and operators.
 /// </summary>
-public class NoDiagnosticAsyncQueryUnitTests
+public sealed class NoDiagnosticAsyncQueryUnitTests
 {
     #region consts
 

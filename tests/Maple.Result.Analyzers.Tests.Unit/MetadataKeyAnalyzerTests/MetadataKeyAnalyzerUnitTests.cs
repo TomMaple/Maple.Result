@@ -18,7 +18,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.MetadataKeyAnalyzerTests;
 ///     Tests of the <see cref="MetadataKeyAnalyzer" /> (MR0008): a constant key of a metadata value that a response cannot have is reported,
 ///     in every form of the call; another key, one that is not a constant, and a key of the internal metadata are not.
 /// </summary>
-public class MetadataKeyAnalyzerUnitTests
+public sealed class MetadataKeyAnalyzerUnitTests
 {
     #region consts
 

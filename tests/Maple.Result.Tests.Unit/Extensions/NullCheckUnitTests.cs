@@ -24,7 +24,7 @@ namespace Maple.Results.Tests.Unit.Extensions;
 ///     function where a result, an <see cref="Error" /> or a task is required throws an <see cref="InvalidOperationException" /> that names
 ///     the function.
 /// </summary>
-public class NullCheckUnitTests
+public sealed class NullCheckUnitTests
 {
     #region consts
 

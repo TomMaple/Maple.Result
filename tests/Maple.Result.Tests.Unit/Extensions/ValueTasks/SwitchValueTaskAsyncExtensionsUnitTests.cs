@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace Maple.Results.Tests.Unit.Extensions.ValueTasks;
 
-public class SwitchValueTaskAsyncExtensionsUnitTests
+public sealed class SwitchValueTaskAsyncExtensionsUnitTests
 {
     #region consts
 

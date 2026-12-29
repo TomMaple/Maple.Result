@@ -13,7 +13,7 @@ using System;
 
 namespace Maple.Results.Tests.Unit.Http;
 
-public class ProblemDetailsMembersUnitTests
+public sealed class ProblemDetailsMembersUnitTests
 {
     #region member names
 

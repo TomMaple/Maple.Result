@@ -18,7 +18,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.IgnoredValueAnalyzerTests;
 ///     of the result’s value, in a call whose result is used, is what version 2 code wrote to transform the result, and is reported as a
 ///     warning; a side effect that returns another type, or a call whose result is not used, is not.
 /// </summary>
-public class IgnoredValueAnalyzerUnitTests
+public sealed class IgnoredValueAnalyzerUnitTests
 {
     #region consts
 

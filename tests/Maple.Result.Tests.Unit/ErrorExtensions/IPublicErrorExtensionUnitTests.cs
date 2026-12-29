@@ -13,7 +13,7 @@ using System.Collections.Generic;
 
 namespace Maple.Results.Tests.Unit.ErrorExtensions;
 
-public class IPublicErrorExtensionUnitTests
+public sealed class IPublicErrorExtensionUnitTests
 {
     #region MemberName
 

@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.UnawaitedTaskAnalyzerTests;
 ///     Tests of the <see cref="UnawaitedTaskAnalyzer" /> (MR0002): what it marks, what its message advises, the method name it offers to a
 ///     code fix, and the functions that it does not report.
 /// </summary>
-public class UnawaitedTaskAnalyzerUnitTests
+public sealed class UnawaitedTaskAnalyzerUnitTests
 {
     #region consts
 

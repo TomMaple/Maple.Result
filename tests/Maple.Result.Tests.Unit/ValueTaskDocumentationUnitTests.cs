@@ -22,7 +22,7 @@ namespace Maple.Results.Tests.Unit;
 // The XML documentation of a ValueTask overload is often copied from its Task overload. A ValueTask is a struct, so it cannot be null and
 // is not checked for null, and a method that returns one does not return "a task" (#276). The documentation is read from Maple.Result.xml,
 // which the build copies next to the library.
-public class ValueTaskDocumentationUnitTests
+public sealed class ValueTaskDocumentationUnitTests
 {
     #region consts
 

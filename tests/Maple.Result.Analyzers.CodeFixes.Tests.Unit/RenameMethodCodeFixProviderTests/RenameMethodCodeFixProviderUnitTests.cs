@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.CodeFixes.Tests.Unit.RenameMethodCodeFixProvid
 ///     Tests of the <see cref="RenameMethodCodeFixProvider" />: the fix of MR0001, MR0002, MR0004 and MR0005 calls the method that the
 ///     diagnostic names, changes nothing else, and the fixed code compiles; a diagnostic that names no method gets no fix.
 /// </summary>
-public class RenameMethodCodeFixProviderUnitTests
+public sealed class RenameMethodCodeFixProviderUnitTests
 {
     [Theory]
     [InlineData("var r = ok.{|MR0001:Then|}(x => GetIntAsync());", "var r = ok.ThenAsync(x => GetIntAsync());")]

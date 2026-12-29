@@ -18,7 +18,7 @@ using System.Text.Json;
 
 namespace Maple.Results.Tests.Unit.ErrorExtensions;
 
-public class ErrorExtensionCollectionUnitTests
+public sealed class ErrorExtensionCollectionUnitTests
 {
     #region consts
 

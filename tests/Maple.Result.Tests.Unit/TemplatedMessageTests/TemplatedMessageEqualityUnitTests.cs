@@ -13,7 +13,7 @@ using Sut = Maple.Results.TemplatedMessage;
 
 namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 
-public class TemplatedMessageEqualityUnitTests
+public sealed class TemplatedMessageEqualityUnitTests
 {
     #region value equality
 

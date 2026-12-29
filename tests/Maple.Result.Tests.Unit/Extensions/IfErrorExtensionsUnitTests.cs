@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class IfErrorExtensionsUnitTests
+public sealed class IfErrorExtensionsUnitTests
 {
     #region IfError (Result, Action<Error>)
 

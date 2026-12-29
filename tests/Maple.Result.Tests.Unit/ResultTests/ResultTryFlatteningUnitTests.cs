@@ -15,7 +15,7 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 // A function that returns a Result, a Result<T> or an Error is flattened (#193): its result is returned as it is, and an Error
 // becomes a failed result, as in IfSuccess and Match. The declared types of the variables also check the overloads at compile
 // time: without the flattening overloads, `Result<int> result = Result.Try(() => GetResult(), Map)` does not compile.
-public class ResultTryFlatteningUnitTests
+public sealed class ResultTryFlatteningUnitTests
 {
     #region consts
 

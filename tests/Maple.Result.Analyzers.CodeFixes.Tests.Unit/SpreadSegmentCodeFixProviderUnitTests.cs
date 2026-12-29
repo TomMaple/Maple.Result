@@ -18,7 +18,7 @@ namespace Maple.Results.Analyzers.CodeFixes.Tests.Unit;
 ///     <c>ErrorDetail.Pointer</c> into a collection expression, with the other segments of the call, and the fixed code compiles and is not
 ///     reported again. A segment of another type has no fix.
 /// </summary>
-public class SpreadSegmentCodeFixProviderUnitTests
+public sealed class SpreadSegmentCodeFixProviderUnitTests
 {
     #region consts
 

@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Maple.Results.Tests.Unit.Extensions;
 
-public class LinqExtensionsUnitTests
+public sealed class LinqExtensionsUnitTests
 {
     #region consts
 

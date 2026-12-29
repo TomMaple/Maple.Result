@@ -19,7 +19,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     task compiles too, and nobody awaits the task: the library has no overload trap for it (#223), so the analyzer reports it
 ///     (rules MR0001 to MR0006 of <c>Maple.Result.Analyzers</c>), and those shapes are tested with the analyzer.
 /// </summary>
-public class AsyncQueryTaskBindingUnitTests
+public sealed class AsyncQueryTaskBindingUnitTests
 {
     #region consts
 

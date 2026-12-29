@@ -16,7 +16,7 @@ using System.Linq;
 
 namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 
-public class ErrorDetailUnitTests
+public sealed class ErrorDetailUnitTests
 {
     #region consts
 

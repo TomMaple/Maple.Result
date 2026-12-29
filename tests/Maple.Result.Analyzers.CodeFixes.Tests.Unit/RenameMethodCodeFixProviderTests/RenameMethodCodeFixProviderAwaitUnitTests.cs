@@ -19,7 +19,7 @@ namespace Maple.Results.Analyzers.CodeFixes.Tests.Unit.RenameMethodCodeFixProvid
 ///     makes the containing function <see langword="async" /> when it returns a task and is not asynchronous yet, and only renames the
 ///     call where it cannot be awaited.
 /// </summary>
-public class RenameMethodCodeFixProviderAwaitUnitTests
+public sealed class RenameMethodCodeFixProviderAwaitUnitTests
 {
     #region consts
 

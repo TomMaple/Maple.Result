@@ -21,7 +21,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     that names <c>Switch</c> (#223). There is no <c>MatchAsync</c> on a result: <c>Match</c> returns the task of the function that
 ///     ran. Each supported shape is assigned to a variable of the expected type.
 /// </summary>
-public class MatchBindingUnitTests
+public sealed class MatchBindingUnitTests
 {
     #region consts
 

@@ -16,7 +16,7 @@ using Sut = Maple.Results.ErrorDetails;
 
 namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 
-public class ErrorDetailsUnitTests
+public sealed class ErrorDetailsUnitTests
 {
     #region consts
 

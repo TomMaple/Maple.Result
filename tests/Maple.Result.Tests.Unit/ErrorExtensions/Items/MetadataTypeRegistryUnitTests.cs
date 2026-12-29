@@ -15,7 +15,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace Maple.Results.Tests.Unit.ErrorExtensions.Items;
 
-public class MetadataTypeRegistryUnitTests
+public sealed class MetadataTypeRegistryUnitTests
 {
     #region IsReadOnly
 

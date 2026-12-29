@@ -18,7 +18,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.PointerSegmentAnalyzerTests;
 ///     Tests of the <see cref="PointerSegmentAnalyzer" /> (MR0007): a segment of <c>ErrorDetail.Pointer</c> whose type is never a name or an
 ///     index is reported, e.g., a collection passed as one segment, a <c>char</c> or an enumeration value; a segment that may be one is not.
 /// </summary>
-public class PointerSegmentAnalyzerUnitTests
+public sealed class PointerSegmentAnalyzerUnitTests
 {
     #region consts
 

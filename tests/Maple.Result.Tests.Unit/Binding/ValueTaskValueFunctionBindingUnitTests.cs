@@ -19,7 +19,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     <c>ValueTask</c>, so without these overloads the call was a compile error on a result, and on a task of a result it bound to
 ///     the synchronous action, which does not await the task.
 /// </summary>
-public class ValueTaskValueFunctionBindingUnitTests
+public sealed class ValueTaskValueFunctionBindingUnitTests
 {
     #region consts
 

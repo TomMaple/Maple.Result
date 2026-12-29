@@ -15,7 +15,7 @@ namespace Maple.Results.Tests.Unit.ErrorTests;
 
 // The batch overloads of Error.WithMetadata report the same parameter name as those of ErrorBuilder: "metadata" for a null key, the
 // only key that is rejected (#393).
-public class ErrorMetadataParamNameUnitTests
+public sealed class ErrorMetadataParamNameUnitTests
 {
     [Fact]
     public void WithMetadataEnumerable_NullKey_ThrowsArgumentNullExceptionThatReportsMetadata()

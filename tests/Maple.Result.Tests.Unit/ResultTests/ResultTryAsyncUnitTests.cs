@@ -18,7 +18,7 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 
 // The functions return completed, faulted or canceled tasks directly (not async lambdas) where the overload matters:
 // a function that returns a ValueTask binds to the ValueTask overloads only when it is not an async lambda.
-public class ResultTryAsyncUnitTests
+public sealed class ResultTryAsyncUnitTests
 {
     #region consts
 

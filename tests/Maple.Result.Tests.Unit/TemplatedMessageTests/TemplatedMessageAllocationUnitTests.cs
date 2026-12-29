@@ -14,7 +14,7 @@ using System.Collections.Generic;
 
 namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 
-public class TemplatedMessageAllocationUnitTests
+public sealed class TemplatedMessageAllocationUnitTests
 {
     #region consts
 

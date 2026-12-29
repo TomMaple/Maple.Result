@@ -18,7 +18,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     implicit conversions: the shapes of the issue compile and give the stated result type, the shapes that compiled before still do,
 ///     and a function that returns a task without a value is a compile error that the compiler reports by itself.
 /// </summary>
-public class ElseAsyncValueOrErrorBindingUnitTests
+public sealed class ElseAsyncValueOrErrorBindingUnitTests
 {
     #region consts
 

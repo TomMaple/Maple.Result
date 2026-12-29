@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.Tests.Unit;
 // reference is warning CS9057, and the rules do nothing (#304). The oldest compiler that has to load them is the one of the
 // .NET 10 SDK, Roslyn 5.0 (docs/Analyzers/README.md). Dependabot ignores the compiler packages (#331); this test is the guard
 // that does not depend on its configuration.
-public class CompilerReferenceUnitTests
+public sealed class CompilerReferenceUnitTests
 {
     #region consts
 

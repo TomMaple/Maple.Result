@@ -21,7 +21,7 @@ namespace Maple.Results.Tests.Unit.Binding;
 ///     <c>Maple.Result.Analyzers</c>), and those shapes are tested with the analyzer. Two method groups that return a task are a
 ///     compile error that the compiler reports by itself.
 /// </summary>
-public class SwitchBindingUnitTests
+public sealed class SwitchBindingUnitTests
 {
     #region consts
 

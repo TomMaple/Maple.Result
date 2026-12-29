@@ -12,7 +12,7 @@ namespace Maple.Results.Tests.Unit.ResultTests;
 
 // Some tests also check the nullable annotations at compile time: they read the out values without `!`,
 // so a missing or wrong annotation is a nullable warning (an error in CI).
-public class ResultTryGetUnitTests
+public sealed class ResultTryGetUnitTests
 {
     #region consts
 

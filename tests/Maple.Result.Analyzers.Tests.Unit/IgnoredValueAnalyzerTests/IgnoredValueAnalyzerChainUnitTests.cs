@@ -17,7 +17,7 @@ namespace Maple.Results.Analyzers.Tests.Unit.IgnoredValueAnalyzerTests;
 ///     <c>IfError</c> to the <see cref="UnawaitedTaskAnalyzer" /> (MR0002), on call shapes that compile without a diagnostic of the compiler:
 ///     chained calls.
 /// </summary>
-public class IgnoredValueAnalyzerChainUnitTests
+public sealed class IgnoredValueAnalyzerChainUnitTests
 {
     #region consts
 

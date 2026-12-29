@@ -19,7 +19,7 @@ namespace Maple.Results.Tests.Unit.TemplatedMessageTests;
 // case of the keys would write both as the same member of "params". The rule of the metadata keys (#160) applies; the same name repeated
 // keeps its own message. Unlike the metadata, a message is created in one call, so the names are still rejected, while lookups ignore the
 // case (#349).
-public class TemplatedMessageParamNameCaseUnitTests
+public sealed class TemplatedMessageParamNameCaseUnitTests
 {
     #region consts
 

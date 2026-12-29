@@ -15,7 +15,7 @@ using Maple.Results;
 // (CS0234). This file is the compile-time check that it does not happen with Maple.Results.
 namespace Maple.NamespaceShadowing.Tests.Unit;
 
-public class NamespaceShadowingUnitTests
+public sealed class NamespaceShadowingUnitTests
 {
     [Fact]
     public void Success_CalledFromAnotherMapleNamespace_ReturnsSuccessResult()

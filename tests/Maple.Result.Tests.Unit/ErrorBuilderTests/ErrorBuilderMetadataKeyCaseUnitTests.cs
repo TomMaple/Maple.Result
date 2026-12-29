@@ -14,7 +14,7 @@ namespace Maple.Results.Tests.Unit.ErrorBuilderTests;
 
 // Keys that differ only in case are the same member of a problem details object (clients often read JSON case-insensitively, and naming
 // policies change the case), so they are one entry: a key in another case replaces the entry, and the spelling of the call is stored (#349).
-public class ErrorBuilderMetadataKeyCaseUnitTests
+public sealed class ErrorBuilderMetadataKeyCaseUnitTests
 {
     #region WithMetadata(string, object?)
 
