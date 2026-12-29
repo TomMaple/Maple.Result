@@ -185,6 +185,7 @@ They are left out on purpose: each would hide an error or make it something a cl
 * [The Result pattern](docs/guides/result-pattern.md) — benefits, a comparison with exceptions, and articles
 * [Problem details format](docs/problem-details.md) — how an `Error` is written as an RFC 9457 problem details object and read back
 * [Design decisions](docs/design-decisions.md) — what the library leaves out on purpose, and why
+* [Security review](docs/security-review.md) — the package against the CWE Top 25, the OWASP Top 10 and other lists of weaknesses
 * [Migration guide from 2.x to 3.0](docs/migration-v2-to-v3.md)
 
 ### Reference
