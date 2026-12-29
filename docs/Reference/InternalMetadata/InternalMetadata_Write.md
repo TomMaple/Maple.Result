@@ -13,7 +13,7 @@ Writes the item as a text, for another .NET process.
 
 
 ## Write()
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L240" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L241" target="_blank">InternalMetadata.cs</a>
 
 Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
 
@@ -59,7 +59,7 @@ Console.WriteLine(item.Write());
 
 
 ## Write(MetadataTypeRegistry)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L257" target="_blank">InternalMetadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/InternalMetadata.cs#L258" target="_blank">InternalMetadata.cs</a>
 
 Writes the item as a text, as [Write()](#write) does, also with the values of the registered types.
 
