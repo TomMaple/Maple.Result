@@ -6,6 +6,7 @@ How to chain operations that return results with the extension methods and the L
 * [Extension methods](#extension-methods)
 * [Asynchronous operations](#asynchronous-operations)
 * [Query syntax](#query-syntax)
+* [Deeply nested lambdas and the build time](#deeply-nested-lambdas-and-the-build-time)
 * [Turning exceptions into results](#turning-exceptions-into-results)
 * [Analyzer](#analyzer)
 * [Asynchronous methods in UI applications](#asynchronous-methods-in-ui-applications)
@@ -103,6 +104,53 @@ var orderResult =
 
 > [!NOTE]
 > A query cannot declare a range variable twice, so a second non-generic clause needs another name (e.g., `from active in …`). Mixing a `Task` and a `ValueTask` in one query is not supported. A `select` that returns a task is not awaited by the query, and the analyzer reports it as an error ([MR0001](../Analyzers/MR0001.md)): chain the operation in a `from` clause (with a function that returns `Task<Result<T>>`) or use `ThenAsync()`.
+
+## Deeply nested lambdas and the build time
+Nesting is a way to use the values of the earlier steps in a later one. Each level multiplies the work of the compiler, which checks a nested lambda again for every overload that it could match. From about four levels of `ThenAsync()`, a single expression makes the build noticeably slower.
+
+> [!NOTE]
+> This affects only the **compilation**, not the execution: the compiler chooses the overloads once, and the compiled code calls them directly. A chain of calls that are not nested in each other is not affected either.
+
+```csharp
+// Each lambda is inside the previous one: every further level multiplies the build time.
+var receiptResult = await _userService.GetUserAsync(id)
+    .ThenAsync(user => _cartService.GetCartAsync(user)
+        .ThenAsync(cart => _orderService.CreateOrderAsync(user, cart)
+            .ThenAsync(order => _paymentService.PayAsync(user, order))));
+```
+
+To keep the build fast, use one of these:
+
+* **The [query syntax](#query-syntax)**, where each step can use the values of all the earlier ones without nesting:
+  ```csharp
+  var receiptResult = await (
+      from user in _userService.GetUserAsync(id)
+      from cart in _cartService.GetCartAsync(user)
+      from order in _orderService.CreateOrderAsync(user, cart)
+      from receipt in _paymentService.PayAsync(user, order)
+      select receipt);
+  ```
+* **A named method** for the inner steps:
+  ```csharp
+  var receiptResult = await _userService.GetUserAsync(id)
+      .ThenAsync(user => CheckOutAsync(user));   // Task<Result<Receipt>> CheckOutAsync(User user)
+  ```
+* **The return type of each lambda**, when the nesting has to stay, so that the compiler does not have to try the other overloads:
+  ```csharp
+  var receiptResult = await _userService.GetUserAsync(id)
+      .ThenAsync(Task<Result<Receipt>> (User user) => _cartService.GetCartAsync(user)
+          .ThenAsync(Task<Result<Receipt>> (Cart cart) => _orderService.CreateOrderAsync(user, cart)
+              .ThenAsync(Task<Result<Receipt>> (Order order) => _paymentService.PayAsync(user, order))));
+  ```
+
+The compiler reports such a lambda with CS9236 (“Compiling requires binding the lambda expression at least … times”), but only as an information message, which a build does not show by default. To find these places, make it a warning in the `.editorconfig` file:
+
+```ini
+[*.cs]
+dotnet_diagnostic.CS9236.severity = warning
+```
+
+Its message suggests explicit parameter types. For these methods, the parameter types alone do not help; the return type does.
 
 ## Turning exceptions into results
 `Result.Try()` and `Result.TryAsync()` run code that can throw (e.g., a library or a database call) and return a failed result instead of the exception. The mapper from the exception to the `Error` is required: the library cannot pick the category, the type *URI* and the title, and it never copies the exception message into the error, which is meant for clients.
