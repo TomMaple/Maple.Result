@@ -26,7 +26,8 @@ internal static class UriOtherValidator
     // RFC 3986: absolute-URI with an optional fragment = scheme ":" hier-part [ "?" query ] [ "#" fragment ]
     //           scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
     // The rest is checked at the character level, as for a URI locator: only the RFC 3986 characters (unreserved, reserved
-    // and "%" as pct-encoded = "%" HEXDIG HEXDIG), and at most one "#", which starts the fragment. The value is stored as
+    // and "%" as pct-encoded = "%" HEXDIG HEXDIG), and at most one "#", which starts the fragment. As for a URI locator, "[" and
+    // "]" are accepted in every part, though RFC 3986 allows them only in the host (#442). The value is stored as
     // passed, so white space and characters that would need escaping are rejected. The pattern ends with \z, not $, which
     // would also match before a trailing newline.
     // NonBacktracking: the value can come from another service (ErrorUri.Parse and TryParse), and this engine runs in linear time

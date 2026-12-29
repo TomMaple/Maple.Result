@@ -33,7 +33,7 @@ The `uri` is not a valid absolute *URI*, its scheme has a factory method of its 
 
 The method validates the value against the *RFC 3986* syntax of an absolute *URI*, `scheme ":" hier-part [ "?" query ] [ "#" fragment ]`:
 * the scheme starts with a letter, followed by letters, digits, `+`, `-` or `.`; it is case-insensitive;
-* the rest consists of letters, digits, `-._~:/?[]@!$&'()*+,;=` and percent-encoded octets (`%XX`), with at most one `#`.
+* the rest consists of letters, digits, `-._~:/?[]@!$&'()*+,;=` and percent-encoded octets (`%XX`), with at most one `#`. Square brackets are accepted in every part, though *RFC 3986* allows them only in the host, as for a [locator](ErrorUri_Locator.md).
 
 The value is stored as passed, without normalization, so white space (including a trailing new line), invalid percent-encoding (e.g., `%zz`) and literal non-ASCII characters are rejected. Values are compared character by character, so `MAILTO:a` and `mailto:a` are different.
 

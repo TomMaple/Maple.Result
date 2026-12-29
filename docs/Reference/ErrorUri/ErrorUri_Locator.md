@@ -29,18 +29,21 @@ The `uriLocator` is `null`.
 The `uriLocator` is not a valid *URI Locator*.
 
 ## Remarks
-The method validates that the value is an absolute `http` or `https` *URI*. The value is stored as passed, without normalization, so it must already be a valid *URI* (*RFC 3986*):
+The method validates that the value is an absolute `http` or `https` *URI*. The value is stored as passed, without normalization, so it must already be a valid *URI* (*RFC 3986*), with one exception, the square brackets:
 
 | Value | Accepted |
 | ----- | -------- |
 | `https://example.com/probs/out-of-credit`, `https://example.com:8443/a?b=c#d`, `http://[::1]/a` | yes |
 | `https://example.com/caf%C3%A9`, `https://xn--mnchen-3ya.de/a` (percent-encoded, punycode) | yes |
+| `https://example.com/orders?ids[]=1`, `https://example.com/orders/[5]` (square brackets outside the host) | yes |
 | `" https://example.com/a"`, `"https://example.com/a\n"` (leading or trailing white space) | no |
 | `https://example.com/a b`, `https://example.com/a<b>` (characters that need escaping) | no |
 | `https://example.com/a%zz`, `https://example.com/a%` (invalid percent-encoding) | no |
 | `https://example.com/café`, `https://münchen.de/a` (literal non-ASCII characters) | no |
 | `https://example.com/a#b#c` (a second `#`) | no |
 | `mailto:…`, `tag:…`, `urn:…`, `/a/b` (another scheme or a relative reference) | no; use [Tag](ErrorUri_Tag.md), [Urn](ErrorUri_Urn.md) or [Relative](ErrorUri_Relative.md) |
+
+*RFC 3986* allows square brackets only around an IP address in the host (`http://[::1]/a`) and asks for `%5B` and `%5D` elsewhere. They are accepted all the same, as the addresses that other services write often have them, and [Parse(String)](ErrorUri_Parse.md) and [TryParse(String, ErrorUri)](ErrorUri_TryParse.md) would lose such an address. Prefer the percent-encoded form in an address that you write. The two forms are different values, as values are compared character by character.
 
 ## Examples
 ```csharp

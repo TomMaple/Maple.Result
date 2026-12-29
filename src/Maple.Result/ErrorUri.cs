@@ -118,6 +118,8 @@ public readonly record struct ErrorUri : IParsable<ErrorUri>
     ///     The value is stored as passed, so it must already be a valid <i>URI</i> (<i>RFC 3986</i>): leading or trailing white space,
     ///     spaces and other characters that would need escaping,
     ///     invalid percent-encoding (e.g., <c>%zz</c>) and a second <c>#</c> are rejected rather than normalized.
+    ///     The one exception is square brackets: they are accepted also outside the host (e.g., <c>https://example.com/orders?ids[]=1</c>),
+    ///     where <i>RFC 3986</i> asks for <c>%5B</c> and <c>%5D</c>. Prefer the percent-encoded form in an address that you write.
     /// </remarks>
     /// <exception cref="ArgumentNullException">If the <paramref name="uriLocator" /> is <see langword="null" />.</exception>
     /// <exception cref="UriFormatException">If the <paramref name="uriLocator" /> is not a valid <i>URI Locator</i>.</exception>
