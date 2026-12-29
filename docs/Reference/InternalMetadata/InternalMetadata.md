@@ -45,7 +45,7 @@ These types are written, to the text of the item ([Write()](InternalMetadata_Wri
 The text of the item has the type of each value, so another .NET process reads a value as the type that it had (an `Int32` as an `Int32`), a list as a read-only list and a dictionary as a read-only dictionary; see [Write()](InternalMetadata_Write.md#write).
 
 ### Equality
-Two items are equal when they have equal values under the same keys, in the same spelling and in any order. Values are compared with `Object.Equals`, so the `Int32` `100` is not equal to the `Int64` `100`. Collections are compared by their content: lists (any `ICollection`, e.g., an array or a `List<T>`) by their count and then element by element in their order, and dictionaries (any `IDictionary`) by their count and then by the value of each key. A sequence that cannot tell its count is not enumerated: it is compared with `Object.Equals`.
+Two items are equal when they have equal values under the same keys, in the same spelling and in any order. Values are compared with `Object.Equals`, so the `Int32` `100` is not equal to the `Int64` `100`. Collections are compared by their content: lists (any `ICollection`, e.g., an array or a `List<T>`) by their count and then element by element in their order, and dictionaries (any `IDictionary`) by their count and then by the value of each key. The keys of a dictionary are compared with `Object.Equals` too, whatever its comparer, so a key in another case is another key, also in a dictionary that ignores case. A sequence that cannot tell its count is not enumerated: it is compared with `Object.Equals`.
 
 The equality of an [Error](../Error/Error.md) compares two items like this; see [Equals](InternalMetadata_Equals.md).
 

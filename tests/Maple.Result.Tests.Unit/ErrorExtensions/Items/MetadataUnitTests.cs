@@ -11,6 +11,7 @@
 using Maple.Results.Tests.Unit.TestingInfrastructure.TestData;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Text.Json;
 using Sut = Maple.Results.Metadata;
@@ -266,6 +267,54 @@ public sealed class MetadataUnitTests
 
         // Act & Assert
         sut.Equals(other).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_DictionariesWithKeysOfDifferentTypes_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limits", new Dictionary<int, int> { [1] = 1 });
+        var other = Sut.Empty.With("limits", ImmutableDictionary<string, int>.Empty.Add("1", 1));
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+        other.Equals(sut).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_DictionaryThatIgnoresCaseWithAnotherSpellingOfAKey_ReturnsFalse()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("limits", new Dictionary<string, int> { ["A"] = 1 });
+        var other = Sut.Empty.With("limits", new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["a"] = 1 });
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeFalse();
+        other.Equals(sut).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equals_DefaultImmutableArrays_ReturnsTrue()
+    {
+        // Arrange
+        var sut = Sut.Empty.With("ids", default(ImmutableArray<int>));
+        var other = Sut.Empty.With("ids", default(ImmutableArray<int>));
+
+        // Act & Assert
+        sut.Equals(other).ShouldBeTrue();
+        sut.GetHashCode().ShouldBe(other.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ErrorsWithADefaultImmutableArrayAndAList_ReturnsFalse()
+    {
+        // Arrange
+        var error = Error.Failure(ErrorUri.None, "T").WithMetadata("ids", default(ImmutableArray<int>));
+        var other = Error.Failure(ErrorUri.None, "T").WithMetadata("ids", new[] { 1 });
+
+        // Act & Assert
+        error.Equals(other).ShouldBeFalse();
+        other.Equals(error).ShouldBeFalse();
     }
 
     [Fact]

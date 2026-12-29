@@ -12,6 +12,7 @@ using Maple.Results.Helpers;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Linq;
 
@@ -19,6 +20,19 @@ namespace Maple.Results.Tests.Unit.Helpers;
 
 public sealed class MetadataValueComparerUnitTests
 {
+    /// <summary>
+    ///     Pairs of dictionaries that have the same count, but no equal key of the same type.
+    /// </summary>
+    public static TheoryData<IDictionary, IDictionary> DictionariesWithKeysOfDifferentTypes
+        => new()
+        {
+            { new Dictionary<int, int> { [1] = 1 }, ImmutableDictionary<string, int>.Empty.Add("1", 1) },
+            { new Dictionary<int, int> { [1] = 1 }, ImmutableSortedDictionary<string, int>.Empty.Add("1", 1) },
+            { new Dictionary<int, int> { [1] = 1 }, new SortedDictionary<string, int> { ["1"] = 1 } },
+            { new Dictionary<int, int> { [1] = 1 }, new SortedList { ["1"] = 1 } },
+            { new Dictionary<int, int> { [1] = 1 }, new Dictionary<long, int> { [1L] = 1 } }
+        };
+
     #region Equal
 
     [Fact]
@@ -206,6 +220,110 @@ public sealed class MetadataValueComparerUnitTests
         anotherKeyType.ShouldBeFalse();
     }
 
+    [Theory]
+    [MemberData(nameof(DictionariesWithKeysOfDifferentTypes))]
+    public void Equal_DictionariesWithKeysOfDifferentTypes_ReturnsFalseInBothDirections(IDictionary left, IDictionary right)
+    {
+        // Act
+        var leftFirst = MetadataValueComparer.Equal(left, right);
+        var rightFirst = MetadataValueComparer.Equal(right, left);
+
+        // Assert
+        leftFirst.ShouldBeFalse();
+        rightFirst.ShouldBeFalse();
+    }
+
+    // The keys are compared with Equals, whatever the comparer of the dictionaries, as their spelling is written.
+    [Fact]
+    public void Equal_DictionaryThatIgnoresCaseWithAnotherSpellingOfAKey_ReturnsFalseInBothDirections()
+    {
+        // Arrange
+        var ordinal = new Dictionary<string, int> { ["A"] = 1 };
+        var ignoringCase = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["a"] = 1 };
+
+        // Act
+        var ordinalFirst = MetadataValueComparer.Equal(ordinal, ignoringCase);
+        var ignoringCaseFirst = MetadataValueComparer.Equal(ignoringCase, ordinal);
+
+        // Assert
+        ordinalFirst.ShouldBeFalse();
+        ignoringCaseFirst.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equal_DictionariesThatIgnoreCaseWithAnotherSpellingOfAKey_ReturnsFalse()
+    {
+        // Arrange
+        var left = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["A"] = 1 };
+        var right = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["a"] = 1 };
+
+        // Act
+        var result = MetadataValueComparer.Equal(left, right);
+
+        // Assert
+        result.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equal_DictionariesWithDifferentComparersAndTheSameSpellingOfTheKeys_ReturnsTrueInBothDirections()
+    {
+        // Arrange
+        var ordinal = new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 };
+        var ignoringCase = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["b"] = 2, ["a"] = 1 };
+
+        // Act
+        var ordinalFirst = MetadataValueComparer.Equal(ordinal, ignoringCase);
+        var ignoringCaseFirst = MetadataValueComparer.Equal(ignoringCase, ordinal);
+
+        // Assert
+        ordinalFirst.ShouldBeTrue();
+        ignoringCaseFirst.ShouldBeTrue();
+    }
+
+    // Only a dictionary with a comparer of its own has equal keys.
+    [Fact]
+    public void Equal_DictionaryWithEqualKeys_ReturnsFalseInBothDirections()
+    {
+        // Arrange
+        var equalKeys = new Dictionary<object, int>(ReferenceEqualityComparer.Instance) { [new string('a', 1)] = 1, [new string('a', 1)] = 1 };
+        var differentKeys = new Dictionary<object, int> { ["a"] = 1, ["b"] = 1 };
+
+        // Act
+        var equalKeysFirst = MetadataValueComparer.Equal(equalKeys, differentKeys);
+        var differentKeysFirst = MetadataValueComparer.Equal(differentKeys, equalKeys);
+
+        // Assert
+        equalKeysFirst.ShouldBeFalse();
+        differentKeysFirst.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equal_DefaultImmutableArrayAndAList_ReturnsFalseInBothDirections()
+    {
+        // Arrange
+        var defaultArray = default(ImmutableArray<int>);
+
+        // Act
+        var defaultFirst = MetadataValueComparer.Equal(defaultArray, new int[0]);
+        var defaultSecond = MetadataValueComparer.Equal(new int[0], defaultArray);
+        var emptyFirst = MetadataValueComparer.Equal(ImmutableArray<int>.Empty, defaultArray);
+
+        // Assert
+        defaultFirst.ShouldBeFalse();
+        defaultSecond.ShouldBeFalse();
+        emptyFirst.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Equal_TwoDefaultImmutableArrays_ReturnsTrue()
+    {
+        // Act
+        var result = MetadataValueComparer.Equal(default(ImmutableArray<int>), default(ImmutableArray<int>));
+
+        // Assert
+        result.ShouldBeTrue();
+    }
+
     [Fact]
     public void Equal_DictionariesWithListsAsValues_ComparesThemByElement()
     {
@@ -334,6 +452,32 @@ public sealed class MetadataValueComparerUnitTests
 
         // Assert
         leftHashCode.ShouldBe(rightHashCode);
+    }
+
+    [Fact]
+    public void GetHashCode_EqualDictionariesWithDifferentComparers_ReturnsTheSameHashCode()
+    {
+        // Arrange
+        var ordinal = new Dictionary<string, int> { ["a"] = 1 };
+        var ignoringCase = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["a"] = 1 };
+
+        // Act
+        var ordinalHashCode = MetadataValueComparer.GetHashCode(ordinal);
+        var ignoringCaseHashCode = MetadataValueComparer.GetHashCode(ignoringCase);
+
+        // Assert
+        ordinalHashCode.ShouldBe(ignoringCaseHashCode);
+    }
+
+    [Fact]
+    public void GetHashCode_DefaultImmutableArrays_ReturnsTheSameHashCode()
+    {
+        // Act
+        var first = MetadataValueComparer.GetHashCode(default(ImmutableArray<int>));
+        var second = MetadataValueComparer.GetHashCode(default(ImmutableArray<int>));
+
+        // Assert
+        first.ShouldBe(second);
     }
 
     [Fact]

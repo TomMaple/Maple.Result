@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 
 namespace Maple.Results.Helpers;
 
@@ -19,9 +20,10 @@ namespace Maple.Results.Helpers;
 /// <remarks>
 ///     <para>
 ///         Two values are equal when <see cref="object.Equals(object)" /> says so. Collections are compared by their content instead:
-///         two lists (any <see cref="ICollection" />, e.g., an array or a <see cref="System.Collections.Generic.List{T}" />) when they
-///         have the same count and equal elements in the same order, and two dictionaries (any <see cref="IDictionary" />) when they have
-///         the same count and equal values under the same keys.
+///         two lists (any <see cref="ICollection" />, e.g., an array or a <see cref="List{T}" />) when they have the same count and
+///         equal elements in the same order, and two dictionaries (any <see cref="IDictionary" />) when they have the same count and equal
+///         values under the same keys. The keys are compared with <see cref="object.Equals(object)" /> too,
+///         whatever the comparer of the dictionaries, so that the result is the same in both directions and agrees with the hash code.
 ///     </para>
 ///     <para>
 ///         A sequence that cannot tell its count is not enumerated, as it may be endless or give its elements only once: it is compared
@@ -75,9 +77,12 @@ internal static class MetadataValueComparer
                     && HaveSameEntries(leftDictionary, rightDictionary, depth + 1);
             }
 
-            if (left is ICollection leftList)
+            if (left is ICollection leftList
+                && TryGetCount(leftList, out var leftCount))
             {
                 return right is ICollection rightList and not IDictionary
+                    && TryGetCount(rightList, out var rightCount)
+                    && leftCount == rightCount
                     && HaveSameElements(leftList, rightList, depth + 1);
             }
         }
@@ -96,7 +101,7 @@ internal static class MetadataValueComparer
         return value switch
         {
             IDictionary dictionary => GetHashCodeOfEntries(dictionary, depth + 1),
-            ICollection list => GetHashCodeOfElements(list, depth + 1),
+            ICollection list when TryGetCount(list, out _) => GetHashCodeOfElements(list, depth + 1),
             _ => value.GetHashCode()
         };
     }
@@ -130,9 +135,6 @@ internal static class MetadataValueComparer
 
     private static bool HaveSameElements(ICollection left, ICollection right, int depth)
     {
-        if (left.Count != right.Count)
-            return false;
-
         var rightElements = right.GetEnumerator();
 
         // An enumerator of a collection that is not generic may or may not have something to dispose.
@@ -156,16 +158,39 @@ internal static class MetadataValueComparer
         if (left.Count != right.Count)
             return false;
 
+        // The right dictionary is not asked for a key of the left one: it would use its own comparer (e.g., one that ignores case), and it
+        // may throw for a key of another type, as ImmutableDictionary does.
+        var rightValues = new Dictionary<object, object?>(right.Count);
+
+        foreach (DictionaryEntry entry in right)
+            rightValues[entry.Key] = entry.Value;
+
         foreach (DictionaryEntry entry in left)
         {
-            var isSame = right.Contains(entry.Key)
-                && Equal(entry.Value, right[entry.Key], depth);
+            // A key that was found is removed, so that equal keys, which only a comparer of its own allows, do not find it again.
+            var isSame = rightValues.Remove(entry.Key, out var rightValue)
+                && Equal(entry.Value, rightValue, depth);
 
             if (!isSame)
                 return false;
         }
 
         return true;
+    }
+
+    // The default ImmutableArray has no elements, not even a count, and throws when it is asked for one. It is compared with Equals.
+    private static bool TryGetCount(ICollection list, out int count)
+    {
+        try
+        {
+            count = list.Count;
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            count = 0;
+            return false;
+        }
     }
 
     #endregion
