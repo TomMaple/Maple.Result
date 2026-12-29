@@ -39,7 +39,7 @@ Therefore, the method accepts only a reference that starts with a single `/`:
 | `msgs/abc` (a relative path) | no |
 | `//example.com/a` (a network-path reference) | no |
 | an empty string, `?a=b`, `#a` | no |
-| `/a b`, `/a%zz`, `/café` (a space, invalid percent-encoding, a literal non-ASCII character) | no |
+| `/a b`, `/a%zz`, `/café`, `/a?ids[]=1` (a space, invalid percent-encoding, a literal non-ASCII character, square brackets) | no |
 
 The value is stored as passed; it is not normalized.
 

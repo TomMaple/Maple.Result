@@ -161,6 +161,9 @@ The eleven categories cover every HTTP status code: each code is written or read
 ### No maximum length in `ErrorUri`
 The *URI* patterns run in linear time (`RegexOptions.NonBacktracking`, about 1.5 ms per megabyte, also for input that is rejected), so a long input cannot stall the parser. A limit would be arbitrary, it would reject long but valid `data:` *URI*s that `ErrorUri.Other()` accepts, and the size of what is read is limited by the transport. Adding a limit later would be a breaking change.
 
+### `ErrorUri` accepts square brackets outside the host
+*RFC 3986* allows `[` and `]` only around an IP address in the host. `ErrorUri.Locator()` and `ErrorUri.Other()` accept them in every part, e.g., `https://example.com/orders?ids[]=1`: such addresses are common, and browsers and `System.Uri` accept them. `ErrorUri.Parse()` and `TryParse()` use the rules of the factory methods, so a stricter rule would reject what another service sent, and the error would lose its instance or the identity of its type. Rules that are strict for writing and tolerant for reading would make the two disagree about what a valid value is.
+
 ### The HTTP mapping stays in the packages that write and read HTTP
 The core has no type that maps a category to a status code. The [default mapping](problem-details.md#category-and-status) is part of the problem details format, and the packages that write and read problem details implement it and let you change it in both directions. The core shares only the names of the format: `Maple.Results.Http` has the member names, and the default titles and type *URI*s of the status codes.
 
