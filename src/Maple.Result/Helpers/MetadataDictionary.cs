@@ -151,20 +151,35 @@ internal sealed class MetadataDictionary : ReadOnlyDictionary<string, object?>
 
     /// <summary>
     ///     Reads the values from members with plain values or JSON elements, as plain values. A member whose value is of a type that is
-    ///     not written, or has a text that is not valid Unicode, is left out.
+    ///     not written, has a text that is not valid Unicode, or is a collection that throws while it is enumerated, is left out.
     /// </summary>
-    /// <returns><see langword="false" /> if no member was read.</returns>
+    /// <returns><see langword="false" /> if no member was read, or if the members throw while they are enumerated.</returns>
     internal static bool TryReadMembers(IReadOnlyDictionary<string, object?> members, [NotNullWhen(true)] out MetadataDictionary? dictionary)
     {
+        dictionary = null;
+
         var read = new MetadataDictionary();
+        var isConverting = false;
 
-        foreach (var (key, member) in members)
+        try
         {
-            if (!MetadataValue.TryFromObject(member, out var value))
-                continue;
+            foreach (var (key, member) in members)
+            {
+                isConverting = true;
+                var isConverted = MetadataValue.TryFromObject(member, out var value);
+                isConverting = false;
 
-            var plainValue = value.ToPlainValue();
-            read.Set(key, plainValue);
+                if (!isConverted)
+                    continue;
+
+                var plainValue = value.ToPlainValue();
+                read.Set(key, plainValue);
+            }
+        }
+        catch (Exception) when (!isConverting)
+        {
+            // Only the enumeration is covered, as in MetadataValue.TryFromObject.
+            return false;
         }
 
         dictionary = read.Count > 0

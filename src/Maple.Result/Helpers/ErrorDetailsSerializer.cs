@@ -117,7 +117,7 @@ internal static class ErrorDetailsSerializer
     }
 
     // A parameter is an object of any type. One that a response can have becomes its plain value (e.g., a date becomes its text), and
-    // any other one its invariant text; an element that cannot be converted becomes its JSON.
+    // any other one its invariant text, or null if it throws; an element that cannot be converted becomes its JSON.
     private static object? ToPlainParameter(object? parameter)
     {
         if (MetadataValue.TryFromObject(parameter, out var value, ParameterDepth))
@@ -126,7 +126,15 @@ internal static class ErrorDetailsSerializer
         if (parameter is JsonElement element)
             return JsonElementHelper.ToText(element);
 
-        return Convert.ToString(parameter, CultureInfo.InvariantCulture);
+        try
+        {
+            return Convert.ToString(parameter, CultureInfo.InvariantCulture);
+        }
+        catch (Exception)
+        {
+            // The method is code of the application, and an error is written while a failure is handled.
+            return null;
+        }
     }
 
     private static ReadOnlyDictionary<string, object?> ToPlainParameters(IReadOnlyDictionary<string, object?> parameters)

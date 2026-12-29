@@ -13,7 +13,7 @@ Returns the values as plain values, for a library that builds an output (e.g., a
 
 
 ## GetValue()
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L176" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L177" target="_blank">Metadata.cs</a>
 
 Returns the values as plain values, each under its key. A value of a type that is not written is left out.
 
@@ -30,11 +30,11 @@ The values. A value is `null`, a `Boolean`, a `String`, a number (an `Int64`, or
 ### Remarks
 It is the value of the item for a library that builds an output. One that does not know the type of the item calls [IPublicErrorExtension.GetValue()](../IPublicErrorExtension/IPublicErrorExtension_GetValue.md) and gets the same dictionary as an `Object`, which it writes under the suggested name ([MemberName](Metadata_MemberName.md)). **A package that writes problem details knows the type and writes each entry as a member of the response.**
 
-A value of a type that is not written (an object of a type of the application) is left out, see [Metadata](Metadata.md#values). Every other value is returned, also one under a key that a response cannot have (e.g., a blank key, or the name of a standard member such as `type`): the package that writes the response leaves that member out. See [Problem Details Format](../../problem-details.md).
+A value of a type that is not written (an object of a type of the application) is left out, and so is a list or a dictionary that throws while it is enumerated, see [Metadata](Metadata.md#values). Every other value is returned, also one under a key that a response cannot have (e.g., a blank key, or the name of a standard member such as `type`): the package that writes the response leaves that member out. See [Problem Details Format](../../problem-details.md).
 
 
 ## GetValue(MetadataTypeRegistry, JsonSerializerOptions)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L203" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L204" target="_blank">Metadata.cs</a>
 
 Returns the values as plain values, each under its key, also those of the registered types.
 

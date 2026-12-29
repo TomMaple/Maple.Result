@@ -25,7 +25,7 @@ internal static class DictionaryHelper
 {
     /// <summary>
     ///     Appends the entries of the dictionary to the <paramref name="builder" /> as <c>{ key = value, … }</c> (<c>{}</c> when empty),
-    ///     in the style of the compiler-generated <c>ToString</c> of a record.
+    ///     in the style of the compiler-generated <c>ToString</c> of a record. A value whose <c>ToString</c> throws has no text.
     /// </summary>
     internal static void Append(StringBuilder builder, ImmutableStringDictionary dictionary)
     {
@@ -45,7 +45,7 @@ internal static class DictionaryHelper
 
             var text = pair.Value is JsonElement element
                 ? JsonElementHelper.ToText(element)
-                : pair.Value?.ToString();
+                : ToText(pair.Value);
 
             builder.Append(pair.Key).Append(" = ").Append(text);
             first = false;
@@ -92,4 +92,21 @@ internal static class DictionaryHelper
 
         return hashCode;
     }
+
+    #region helper methods
+
+    private static string? ToText(object? value)
+    {
+        try
+        {
+            return value?.ToString();
+        }
+        catch (Exception)
+        {
+            // The method is code of the application, and an error is printed while a failure is handled.
+            return null;
+        }
+    }
+
+    #endregion
 }

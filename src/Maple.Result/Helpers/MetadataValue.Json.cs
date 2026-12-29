@@ -101,7 +101,8 @@ internal readonly partial struct MetadataValue
     /// </param>
     /// <returns>
     ///     <see langword="false" /> if the object, or an object in it, is of another type or is a <see cref="JsonElement" /> with a text or a
-    ///     name that is not valid Unicode, or if its lists and dictionaries are nested deeper than a value is created with.
+    ///     name that is not valid Unicode, if a list or a dictionary throws while it is enumerated, or if its lists and dictionaries are nested
+    ///     deeper than a value is created with.
     /// </returns>
     internal static bool TryFromObject(object? value, out MetadataValue result, int depth = 1, MetadataConversion? conversion = null)
     {
@@ -165,27 +166,41 @@ internal readonly partial struct MetadataValue
         return FromItems(items);
     }
 
+    // A collection is code of the application, and an error is written while a failure is handled: no value is created from a collection that
+    // throws while it is enumerated. The conversion of an element is not covered, as an element of a disposed JsonDocument is a mistake of
+    // the calling code, which is not hidden. The same goes for FromPlainItems and FromPlainMembers.
     private static MetadataValue? FromDictionary(IDictionary dictionary, int depth, MetadataConversion? conversion)
     {
         if (depth > MaxDepth)
             return null;
 
-        var converted = new Dictionary<string, MetadataValue>(dictionary.Count, StringComparer.Ordinal);
+        var isConverting = false;
 
-        foreach (DictionaryEntry entry in dictionary)
+        try
         {
-            if (entry.Key is not string name)
-                return null;
+            var converted = new Dictionary<string, MetadataValue>(dictionary.Count, StringComparer.Ordinal);
 
-            var value = FromObject(entry.Value, depth + 1, conversion);
+            foreach (DictionaryEntry entry in dictionary)
+            {
+                if (entry.Key is not string name)
+                    return null;
 
-            if (value is null)
-                return null;
+                isConverting = true;
+                var value = FromObject(entry.Value, depth + 1, conversion);
+                isConverting = false;
 
-            converted[name] = value.GetValueOrDefault();
+                if (value is null)
+                    return null;
+
+                converted[name] = value.GetValueOrDefault();
+            }
+
+            return FromMembers(converted);
         }
-
-        return FromMembers(converted);
+        catch (Exception) when (!isConverting)
+        {
+            return null;
+        }
     }
 
     // No value is created from an element with a text or a name that cannot be read, at any depth. An object keeps the last value of a name
@@ -286,21 +301,32 @@ internal readonly partial struct MetadataValue
         if (depth > MaxDepth)
             return null;
 
-        var converted = new List<MetadataValue>();
+        var isConverting = false;
 
-        foreach (var item in items)
+        try
         {
-            var value = FromObject(item, depth + 1, conversion);
+            var converted = new List<MetadataValue>();
 
-            if (value is null)
-                return null;
+            foreach (var item in items)
+            {
+                isConverting = true;
+                var value = FromObject(item, depth + 1, conversion);
+                isConverting = false;
 
-            converted.Add(value.GetValueOrDefault());
+                if (value is null)
+                    return null;
+
+                converted.Add(value.GetValueOrDefault());
+            }
+
+            var array = converted.ToArray();
+
+            return FromItems(array);
         }
-
-        var array = converted.ToArray();
-
-        return FromItems(array);
+        catch (Exception) when (!isConverting)
+        {
+            return null;
+        }
     }
 
     private static MetadataValue? FromPlainMembers(IEnumerable<KeyValuePair<string, object?>> members, int depth, MetadataConversion? conversion)
@@ -308,27 +334,38 @@ internal readonly partial struct MetadataValue
         if (depth > MaxDepth)
             return null;
 
-        // A source that exposes its count gives the capacity; for any other one (e.g., a lazy sequence), the dictionary grows.
-        var count = members is IReadOnlyCollection<KeyValuePair<string, object?>> collection
-            ? collection.Count
-            : 0;
+        var isConverting = false;
 
-        var converted = new Dictionary<string, MetadataValue>(count, StringComparer.Ordinal);
-
-        foreach (var (name, member) in members)
+        try
         {
-            if (name is null)
-                return null;
+            // A source that exposes its count gives the capacity; for any other one (e.g., a lazy sequence), the dictionary grows.
+            var count = members is IReadOnlyCollection<KeyValuePair<string, object?>> collection
+                ? collection.Count
+                : 0;
 
-            var value = FromObject(member, depth + 1, conversion);
+            var converted = new Dictionary<string, MetadataValue>(count, StringComparer.Ordinal);
 
-            if (value is null)
-                return null;
+            foreach (var (name, member) in members)
+            {
+                if (name is null)
+                    return null;
 
-            converted[name] = value.GetValueOrDefault();
+                isConverting = true;
+                var value = FromObject(member, depth + 1, conversion);
+                isConverting = false;
+
+                if (value is null)
+                    return null;
+
+                converted[name] = value.GetValueOrDefault();
+            }
+
+            return FromMembers(converted);
         }
-
-        return FromMembers(converted);
+        catch (Exception) when (!isConverting)
+        {
+            return null;
+        }
     }
 
     private static MetadataValue? FromStringElement(JsonElement element)
