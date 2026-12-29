@@ -58,6 +58,10 @@ way to go when the package is not the tested one and nothing is published yet: *
 same two builds again. The two can differ when a new .NET SDK came out between the jobs; if they differ again, find out
 why before publishing.
 
+To reproduce a published package, build its tag with the same version of the .NET SDK, which the summary of the *Publish*
+run shows, and with `GITHUB_ACTIONS=true`, as in the job `pack`. Another SDK gives other files. `3.0.0-rc.8` was built
+with the SDK 11.0.101 (#458).
+
 Never create, move or delete a `v*` tag by hand: the `release-tags` ruleset protects them, and *Publish release*
 creates them.
 

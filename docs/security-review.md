@@ -50,7 +50,7 @@ An error that was read from a response holds texts that another service wrote, a
 The library does not escape or remove these texts, as it cannot know where they will be shown. Now the guide has the section [Errors of other services](guides/errors.md#errors-of-other-services).
 
 ### 2. The analyzers could not be reproduced
-The assemblies of the analyzer and of the code fixes had the path of the build folder in them, so a build of the same commit in another folder gave different files, and nobody could compare all of a release with a build of their own. Now two builds in different folders give the same files, and CI checks that the package does not contain the folder. The packages themselves still differ, as an archive has the dates of its files.
+The assemblies of the analyzer and of the code fixes had the path of the build folder in them, so a build of the same commit in another folder gave different files, and nobody could compare all of a release with a build of their own. Now two builds in different folders give the same files, with the same version of the .NET SDK, and CI checks that the package does not contain the folder. The packages themselves still differ, as an archive has the dates of its files.
 
 ### 3. The symbol package had no attestation
 A release has two packages, and only the `.nupkg` had a signed attestation of where it was built. Now *Publish* attests the `.snupkg` as well.
@@ -180,7 +180,7 @@ The [guide](https://learn.microsoft.com/nuget/concepts/security-best-practices) 
 | Minimum age of a package | **Covered:** Dependabot waits 7 days. |
 | Feeds and package source mapping | **Not applicable:** nuget.org is the only source. |
 | Secret scanning | **Covered**, with push protection. |
-| Reproducible builds | **Covered** since finding 2, with Source Link. From the release after `3.0.0-rc.7` on, *Publish* also compares two builds, made on two machines. |
+| Reproducible builds | **Covered** since finding 2, with Source Link. From `3.0.0-rc.8` on, *Publish* also compares two builds, made on two machines. A build of the tag of that version gave the published files, with the [same .NET SDK](releasing.md#steps). |
 | Two-factor authentication | **Covered:** on for the GitHub account, and nuget.org has it for every account. |
 | Prefix reservation | **Finding 5.** |
 | Author signing | **Not used:** it needs a certificate of the author. nuget.org signs every package, and the attestation shows which workflow and commit the package of a release comes from. |
