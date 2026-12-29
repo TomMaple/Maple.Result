@@ -22,6 +22,8 @@ internal static class UriLocatorValidator
     // new Uri trims surrounding whitespace and escapes characters such as spaces, invalid percent-encoding and non-ASCII characters,
     // but ErrorUri stores the string as passed. So the raw string must already be a valid URI: only the RFC 3986 characters
     // (unreserved, reserved and "%" as pct-encoded = "%" HEXDIG HEXDIG), and at most one "#", which starts the fragment.
+    // "[" and "]" are accepted in every part, though RFC 3986 allows them only around an IP address in the host: other services write them
+    // (e.g., "?ids[]=1"), and a rejected address would be lost (#442). Uri.TryCreate checks the host.
     // NonBacktracking: the value can come from another service (ErrorUri.Parse and TryParse), and this engine runs in linear time
     // whatever the pattern (#189). [GeneratedRegex] cannot be used with NonBacktracking (SYSLIB1044); revisit in .NET 12.
     private static readonly Regex RawUriPattern = new(
