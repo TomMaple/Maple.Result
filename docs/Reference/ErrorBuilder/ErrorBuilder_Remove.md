@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorBuilder.cs#L363" target="_blank">ErrorBuilder.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.8/src/Maple.Result/ErrorBuilder.cs#L364" target="_blank">ErrorBuilder.cs</a>
 
 Removes the extension item of the type `T` from the [Extensions](../Error/Error_Extensions.md) of the error to build.
 

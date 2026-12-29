@@ -2,7 +2,7 @@
 ## Definition
 Namespace: [Maple.Results](../namespace.md)<br>
 Assembly: Maple.Result.dll<br>
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.7/src/Maple.Result/ErrorBuilder.cs#L452" target="_blank">ErrorBuilder.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/v3.0.0-rc.8/src/Maple.Result/ErrorBuilder.cs#L453" target="_blank">ErrorBuilder.cs</a>
 
 Adds an unresolved entry to the [Extensions](../Error/Error_Extensions.md) of the error to build: an extension item as it was read, with the name of its type and its written value.
 
