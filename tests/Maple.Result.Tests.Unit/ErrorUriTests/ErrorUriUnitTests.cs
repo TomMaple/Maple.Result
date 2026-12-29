@@ -143,6 +143,11 @@ public sealed class ErrorUriUnitTests
     [InlineData("https://xn--mnchen-3ya.de/a")]                     // "münchen.de" in punycode
     [InlineData("http://[::1]:8080/a")]                             // an IPv6 address
     [InlineData("http://192.168.0.1/a")]                            // an IPv4 address
+    // RFC 3986 allows square brackets only around an IP address in the host. They are accepted anywhere, as other services write them (#442).
+    [InlineData("https://example.com/orders?ids[]=1")]              // brackets in the query
+    [InlineData("https://example.com/orders/[5]")]                  // brackets in the path
+    [InlineData("https://example.com/orders#[5]")]                  // brackets in the fragment
+    [InlineData("https://example.com/orders?ids%5B%5D=1")]          // percent-encoded brackets, stored as passed
     public void Locator_ValidUriLocator_ReturnsErrorUriWithUriLocator(string uriValue)
     {
         // Act
@@ -217,6 +222,8 @@ public sealed class ErrorUriUnitTests
     [InlineData("https://example.com/a\\b")]
     [InlineData("https://example.com/a^b")]
     [InlineData("https://example.com/a`b")]
+    [InlineData("https://[example.com]/a")]                         // brackets in the host around a name
+    [InlineData("https://example[1].com/a")]
     public void Locator_InvalidUriLocator_ThrowsException(string value)
     {
         // Act
@@ -589,6 +596,7 @@ public sealed class ErrorUriUnitTests
     [InlineData("/a%zz")]                                           // invalid percent-encoding
     [InlineData("/café")]                                           // a literal non-ASCII character
     [InlineData("/a#b#c")]                                          // "#" in the fragment
+    [InlineData("/a?ids[]=1")]                                      // square brackets
     public void Relative_InvalidRelativeReference_ThrowsUriFormatException(string value)
     {
         // Act
@@ -622,6 +630,8 @@ public sealed class ErrorUriUnitTests
     [InlineData("about:blank?x")]                                       // a query
     [InlineData("about:blankx")]
     [InlineData("about:")]                                              // an empty token (RFC 6694: about-token = *pchar)
+    [InlineData("ldap://[2001:db8::7]/c=GB?objectClass?one")]           // an IPv6 address (an example of RFC 3986)
+    [InlineData("custom:a[b]?c[]=d")]                                   // square brackets outside the host, as for a locator (#442)
     public void Other_AbsoluteUriWithOtherScheme_ReturnsErrorUriWithTheValueAsPassed(string value)
     {
         // Act

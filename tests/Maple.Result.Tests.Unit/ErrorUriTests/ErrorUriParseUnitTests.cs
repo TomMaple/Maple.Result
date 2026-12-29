@@ -111,6 +111,9 @@ public sealed class ErrorUriParseUnitTests
         { "https://example.com/probs/out-of-credit", ErrorUri.Locator("https://example.com/probs/out-of-credit") },
         { "http://example.com/x", ErrorUri.Locator("http://example.com/x") },
         { "HTTPS://example.com/x", ErrorUri.Locator("HTTPS://example.com/x") },
+        // Square brackets outside the host, which other services write (#442).
+        { "https://example.com/orders?ids[]=1", ErrorUri.Locator("https://example.com/orders?ids[]=1") },
+        { "custom:a[b]", ErrorUri.Other("custom:a[b]") },
         // Any other scheme falls back to ErrorUri.Other (RFC 9457 allows any URI reference).
         { "mailto:support@example.com", ErrorUri.Other("mailto:support@example.com") },
         { "ftp://example.com/x", ErrorUri.Other("ftp://example.com/x") },
