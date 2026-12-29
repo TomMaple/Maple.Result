@@ -59,6 +59,7 @@ namespace Maple.Results;
 ///         compared with <see cref="object.Equals(object)" />, so the <see cref="int" /> <c>100</c> is not equal to the
 ///         <see cref="long" /> <c>100</c>. Lists (any <see cref="System.Collections.ICollection" />) are compared by their count and
 ///         then element by element in their order, and dictionaries by their count and then by the value of each key.
+///         The keys of a dictionary are compared with their spelling too, whatever its comparer.
 ///     </para>
 ///     <para>The item is immutable: a change returns a new item.</para>
 /// </remarks>
