@@ -4,11 +4,13 @@ repositories and the [contributing guide](https://github.com/TomMaple/.github/bl
 and wins over both; a shared rule is changed there, not here.
 
 ## Git
-1. Required checks: `newer-sdk` too. On a pull request without code changes (e.g., only `docs/`) it is skipped, which
-   counts as passed. The job `reference` checks the reference pages on every pull request, also on one that changes only
-   the documentation.
-1. `build`, *Draft release* and *Publish* build with the latest .NET 10 SDK, installed in a folder of its own, so that a
-   newer SDK of the runner does not build instead.
+1. Required checks: `native-aot` and `newer-sdk` too. On a pull request without code changes (e.g., only `docs/`) they are
+   skipped, which counts as passed. The job `reference` checks the reference pages on every pull request, also on one that
+   changes only the documentation.
+1. `native-aot` publishes the application `tests/Maple.Result.Tests.Aot` with Native AOT and runs it. It fails on a trim or
+   AOT warning in any code of the library, also in code that the application does not call, and on a scenario that fails.
+1. `build`, `native-aot`, *Draft release* and *Publish* build with the latest .NET 10 SDK, installed in a folder of its own,
+   so that a newer SDK of the runner does not build instead.
 1. `newer-sdk` builds and tests with the .NET SDK after the one of `build` (now .NET 11), because consumers may compile
    the package with a newer compiler than ours. The test projects compile their snippets (the binding, analyzer and
    code-fix tests) with the Roslyn packages of the version `TestRoslynVersion` (`Directory.Build.props`): 5.0.0 by
@@ -49,6 +51,20 @@ and wins over both; a shared rule is changed there, not here.
    add braces: run `dotnet format` after it.
 1. Left to the review, as no step checks them: the chained calls in `src`, the empty line before the control-flow statement
    of a longer block and after the guards, and the regions with the order of the members.
+
+## Tests
+1. `tests/Maple.Result.Tests.Aot` is a console application without a test framework, so `dotnet test` does not run it. A
+   feature that could behave differently with Native AOT (e.g., one that uses JSON, generic type arguments or the names of types)
+   gets a scenario in `Scenarios.cs`; the rules themselves stay in the unit tests. To run it as CI does (Native AOT needs
+   the [prerequisites](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites) of the platform), or
+   quickly without Native AOT:
+
+   ```shell
+   dotnet publish tests/Maple.Result.Tests.Aot -c Release -o artifacts/aot && artifacts/aot/Maple.Result.Tests.Aot
+   dotnet run --project tests/Maple.Result.Tests.Aot
+   ```
+
+   Publish without `-r`: it would also apply to the analyzer projects, and change their lock files.
 
 ## Not used, and why
 Tools that were considered for this repository and left out, besides those of the shared conventions.
