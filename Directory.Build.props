@@ -24,6 +24,12 @@
     <AssemblyMetadata Include="TestRoslynVersion" Value="$(TestRoslynVersion)" />
   </ItemGroup>
 
+  <!-- Replaces the folder of the build with "/_/" in the assemblies and their symbols, so that a build of the same commit in any folder
+       gives the same assemblies (#448). For every project, as the package has the assemblies of three. -->
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
   <!-- CI fails on any warning and on a lock file that does not match the project files; local builds only report
        warnings. -->
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
