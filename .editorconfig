@@ -96,7 +96,9 @@ resharper_wrap_before_arrow_with_expressions = true
 # fit on one line, except conditional expressions (?:), which are always split (Rider / ReSharper only; dotnet format has no
 # such rule). The shared conventions split more, also when the statement fits, and that is done by hand: && and || one operand
 # per line, a ?? chain of three operands or more, a "?? throw" (.github/scripts/check_formatting.py checks these), and in src the
-# chained calls. A wrapped operand is indented once, not aligned with the first one, and so are the lines of a raw string.
+# chained calls. A wrapped operand is indented once, not aligned with the first one, and so are the lines of a raw string. The
+# clauses of a query are aligned with its "from". Spaces that align the comments at the end of the lines stay (extra_spaces): dotnet
+# format removes any other doubled space.
 # Stated explicitly, although some match the defaults, because Visual Studio and Rider use different settings.
 #
 dotnet_style_operator_placement_when_wrapping = beginning_of_line
