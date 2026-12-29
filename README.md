@@ -30,6 +30,7 @@ Check also:
 * [Upgrading to 3.0](#upgrading-to-30)
 * [FAQ](#faq)
 * [Documentation](#documentation)
+* [Verifying a release](#verifying-a-release)
 * [Give it a star ⭐](#give-it-a-star-)
 * [Contributing](#contributing)
 * [License](#license)
@@ -201,6 +202,18 @@ They are left out on purpose: each would hide an error or make it something a cl
 * [RFC 6901: JavaScript Object Notation (JSON) Pointer](https://datatracker.ietf.org/doc/html/rfc6901)
 * [RFC 9457: Problem Details for HTTP APIs](https://datatracker.ietf.org/doc/html/rfc9457)
 
+## Verifying a release
+The package of every [release](https://github.com/TomMaple/Maple.Result/releases) since `3.0.0-rc.1` has a signed attestation of where it was built. To check that a package comes from the *Publish* workflow of this repository, and from the tag of its version, download it from the release and use the [GitHub CLI](https://cli.github.com/):
+
+```shellscript
+gh release download v3.0.0-rc.7 --repo TomMaple/Maple.Result --pattern '*.nupkg'
+gh attestation verify Maple.Result.3.0.0-rc.7.nupkg --repo TomMaple/Maple.Result \
+    --signer-workflow TomMaple/Maple.Result/.github/workflows/publish.yml \
+    --source-ref refs/tags/v3.0.0-rc.7
+```
+
+The command ends with the exit code 0 when the package is authentic. The file on nuget.org has the same content, but it fails this check: nuget.org adds a signature of its own to every package, which `dotnet nuget verify` checks.
+
 ## Give it a star ⭐
 Do you like it? Show your support by giving this project a star!
 
@@ -210,7 +223,8 @@ Questions, ideas and contributions are welcome:
 * [Issues](https://github.com/TomMaple/Maple.Result/issues/new/choose) — bug reports and feature requests,
 * [Contributing guide](https://github.com/TomMaple/.github/blob/main/CONTRIBUTING.md) — how to propose a change,
 * [Code of Conduct](https://github.com/TomMaple/.github/blob/main/CODE_OF_CONDUCT.md),
-* [Security policy](https://github.com/TomMaple/.github/blob/main/SECURITY.md) — report vulnerabilities privately, never in a public issue.
+* [Security policy](https://github.com/TomMaple/.github/blob/main/SECURITY.md) — report vulnerabilities privately, never in a public issue,
+* [Governance](https://github.com/TomMaple/.github/blob/main/GOVERNANCE.md) — the maintainers, and who has access to what.
 
 ## License
 Maple.Result is licensed under the [MIT License](LICENSE).
