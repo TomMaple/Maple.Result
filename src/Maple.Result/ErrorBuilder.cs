@@ -265,7 +265,8 @@ public sealed class ErrorBuilder
     /// <exception cref="ArgumentException">If the <paramref name="detail" /> is empty or whitespace-only.</exception>
     public ErrorBuilder WithDetail(string? detail)
     {
-        if (detail is not null && string.IsNullOrWhiteSpace(detail))
+        if (detail is not null
+            && string.IsNullOrWhiteSpace(detail))
         {
             throw new ArgumentException(
                 "The detail must not be empty or whitespace-only; pass null when there is no detail.",

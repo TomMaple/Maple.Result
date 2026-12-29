@@ -148,9 +148,10 @@ public sealed class LinqOverloadsUnitTests
 
     private static Type UnwrapTask(Type type)
     {
-        return type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>))
-            ? type.GetGenericArguments()[0]
-            : type;
+        return type.IsGenericType
+            && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>))
+                ? type.GetGenericArguments()[0]
+                : type;
     }
 
     private static object?[] CreateArguments(MethodInfo method, bool successfulSource, CallCounter calls)

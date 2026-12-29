@@ -117,16 +117,20 @@ public sealed class AsyncExtensionsPriorityUnitTests
         if (type.IsGenericMethodParameter)
             return "!!" + type.GenericParameterPosition;
 
-        if (withValueTask && type == typeof(Task))
+        if (withValueTask
+            && type == typeof(Task))
+        {
             return typeof(ValueTask).FullName!;
+        }
 
         if (!type.IsGenericType)
             return type.FullName ?? type.Name;
 
         var definition = type.GetGenericTypeDefinition();
-        var name = withValueTask && definition == typeof(Task<>)
-            ? typeof(ValueTask<>).FullName!
-            : definition.FullName!;
+        var name = withValueTask
+            && definition == typeof(Task<>)
+                ? typeof(ValueTask<>).FullName!
+                : definition.FullName!;
 
         var arguments = type.GetGenericArguments().Select(a => Format(a, withValueTask));
 
@@ -138,7 +142,13 @@ public sealed class AsyncExtensionsPriorityUnitTests
     private static string Signature(MethodInfo method, bool withValueTaskFunction)
     {
         var parameters = method.GetParameters()
-            .Select((p, i) => Format(p.ParameterType, withValueTaskFunction && i == 1));
+            .Select((p, i) =>
+            {
+                var isFunctionOfTheTwin = withValueTaskFunction
+                    && i == 1;
+
+                return Format(p.ParameterType, isFunctionOfTheTwin);
+            });
 
         return $"{method.Name}`{method.GetGenericArguments().Length}({string.Join(", ", parameters)})";
     }

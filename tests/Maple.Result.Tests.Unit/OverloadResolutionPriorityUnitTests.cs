@@ -122,7 +122,8 @@ public sealed class OverloadResolutionPriorityUnitTests
     {
         var takesAFunctionReturningATask = method.GetParameters()
             .Select(p => p.ParameterType)
-            .Any(t => typeof(Delegate).IsAssignableFrom(t) && OverloadReflectionHelper.IsTaskFunction(t));
+            .Any(t => typeof(Delegate).IsAssignableFrom(t)
+                && OverloadReflectionHelper.IsTaskFunction(t));
 
         return takesAFunctionReturningATask
             && (method.DeclaringType != typeof(LinqAsyncExtensions) || OverloadReflectionHelper.HasSynchronousReceiver(method));

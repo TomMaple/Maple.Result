@@ -552,7 +552,8 @@ public sealed class IfErrorValueTaskAsyncExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(1);
-        overloads.ShouldAllBe(m => m.Name == "IfErrorAsync" && OverloadReflectionHelper.Priority(m) == 1);
+        overloads.ShouldAllBe(m => m.Name == "IfErrorAsync"
+            && OverloadReflectionHelper.Priority(m) == 1);
     }
 
     // An async lambda binds to the overloads whose delegates return a Task, on every receiver (#226): on a ValueTask of a

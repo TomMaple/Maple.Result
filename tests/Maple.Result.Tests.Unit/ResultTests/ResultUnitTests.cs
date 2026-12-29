@@ -222,7 +222,9 @@ public sealed class ResultUnitTests
     {
         // Arrange
         const string ExpectedText =
-            """{"Error":{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]},"IsSuccess":false,"IsError":true}""";
+            """{"Error":{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":"""
+            + """{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":"""
+            + """{"Value":"http://test.com/instance/1013"},"Extensions":[]},"IsSuccess":false,"IsError":true}""";
 
         var error = Error.NotFound(
             ErrorUri.Tag("tag:test.com,2024:Test"),
@@ -245,7 +247,9 @@ public sealed class ResultUnitTests
     {
         // Arrange
         const string ExpectedText =
-            """{"Error":{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":{"Value":"http://test.com/instance/1013"},"Extensions":[]},"IsSuccess":false,"IsError":true}""";
+            """{"Error":{"Category":3,"TypeUri":{"Value":"tag:test.com,2024:Test"},"Title":"Test title","Detail":"Test description.","DetailTemplated":"""
+            + """{"TemplateId":"messageId","Parameters":{"key1":"value1","key2":"value2"}},"InstanceUri":"""
+            + """{"Value":"http://test.com/instance/1013"},"Extensions":[]},"IsSuccess":false,"IsError":true}""";
 
         var error = Error.NotFound(
             ErrorUri.Tag("tag:test.com,2024:Test"),
@@ -376,7 +380,8 @@ public sealed class ResultUnitTests
         var sut = Sut.FromError(error);
 
         // Act
-        var result = sut is { IsError: true, Error: var matchedError } && matchedError == error;
+        var result = sut is { IsError: true, Error: var matchedError }
+            && matchedError == error;
 
         // Assert
         result.ShouldBeTrue();

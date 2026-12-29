@@ -125,7 +125,8 @@ public sealed class ResultAnalyzerUnitTests
     [InlineData(Rules.InvalidPointerSegmentId, "var p = ErrorDetail.Pointer(\"items\", 1.5);")]
     [InlineData(Rules.UnwritableMetadataKeyId, "var m = Metadata.Empty.With(\"title\", 1);")]
     [InlineData(Rules.UnwritableMetadataValueId,
-        "new MetadataTypeRegistry().Register<System.Version>(v => v.ToString(), System.Version.Parse); var m = Metadata.Empty.With(\"a\", new System.Uri(\"a:b\"));")]
+        "new MetadataTypeRegistry().Register<System.Version>(v => v.ToString(), System.Version.Parse); "
+        + "var m = Metadata.Empty.With(\"a\", new System.Uri(\"a:b\"));")]
     public void Analyze_WarningRuleSuppressedByTheCompilationOptions_ReportsNothing(string id, string statement)
     {
         // Arrange
@@ -163,7 +164,8 @@ public sealed class ResultAnalyzerUnitTests
     [InlineData("var p = ErrorDetail.Pointer(\"items\", 1.5);")]
     [InlineData("var m = Metadata.Empty.With(\"title\", 1);")]
     [InlineData(
-        "new MetadataTypeRegistry().Register<System.Version>(v => v.ToString(), System.Version.Parse); var m = Metadata.Empty.With(\"a\", new System.Uri(\"a:b\"));")]
+        "new MetadataTypeRegistry().Register<System.Version>(v => v.ToString(), System.Version.Parse); "
+        + "var m = Metadata.Empty.With(\"a\", new System.Uri(\"a:b\"));")]
     public void Analyze_WarningRuleInGeneratedCode_ReportsNothing(string statement)
     {
         // Arrange

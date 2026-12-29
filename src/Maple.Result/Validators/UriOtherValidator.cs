@@ -20,6 +20,9 @@ internal static class UriOtherValidator
     private const string AboutBlankMessage =
         "The URI ‘about:blank’ has its own property. Use ErrorUri.None, or ErrorUri.Parse when the kind is not known.";
 
+    // A character that RFC 3986 allows: unreserved, reserved or pct-encoded = "%" HEXDIG HEXDIG.
+    private const string Character = @"(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})";
+
     private const string Message =
         "The URI is not a valid absolute URI. Check https://datatracker.ietf.org/doc/html/rfc3986#section-3 for details.";
 
@@ -33,9 +36,7 @@ internal static class UriOtherValidator
     // NonBacktracking: the value can come from another service (ErrorUri.Parse and TryParse), and this engine runs in linear time
     // whatever the pattern (#189). [GeneratedRegex] cannot be used with NonBacktracking (SYSLIB1044); revisit in .NET 12.
     private static readonly Regex AbsoluteUriPattern = new(
-        @"^[A-Za-z][A-Za-z0-9+\-.]*:"
-        + @"(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*"
-        + @"(?:#(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*)?\z",
+        @"^[A-Za-z][A-Za-z0-9+\-.]*:" + Character + "*(?:#" + Character + @"*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     #endregion
@@ -46,7 +47,9 @@ internal static class UriOtherValidator
     /// </summary>
     internal static bool IsValid(string uri)
     {
-        return AbsoluteUriPattern.IsMatch(uri) && !IsAboutBlank(uri) && SupportingFactory(uri) is null;
+        return AbsoluteUriPattern.IsMatch(uri)
+            && !IsAboutBlank(uri)
+            && SupportingFactory(uri) is null;
     }
 
     internal static void Validate(string uri)
@@ -94,8 +97,11 @@ internal static class UriOtherValidator
         if (scheme.Equals("urn", StringComparison.OrdinalIgnoreCase))
             return "Urn";
 
-        if (scheme.Equals("http", StringComparison.OrdinalIgnoreCase) || scheme.Equals("https", StringComparison.OrdinalIgnoreCase))
+        if (scheme.Equals("http", StringComparison.OrdinalIgnoreCase)
+            || scheme.Equals("https", StringComparison.OrdinalIgnoreCase))
+        {
             return "Locator";
+        }
 
         return null;
     }

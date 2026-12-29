@@ -85,7 +85,8 @@ internal sealed class KnownTypes
         if (type is not INamedTypeSymbol { IsGenericType: true } named)
             return null;
 
-        var isTaskOfT = Same(named.OriginalDefinition, _taskOfT) || Same(named.OriginalDefinition, _valueTaskOfT);
+        var isTaskOfT = Same(named.OriginalDefinition, _taskOfT)
+            || Same(named.OriginalDefinition, _valueTaskOfT);
 
         return isTaskOfT
             ? named.TypeArguments[0]
@@ -114,7 +115,8 @@ internal sealed class KnownTypes
     ///     Whether the <paramref name="method" /> is an overload of <c>ErrorDetail.Pointer</c>.
     /// </summary>
     public bool IsErrorDetailPointer(IMethodSymbol method)
-        => method.Name == "Pointer" && Same(method.ContainingType, _errorDetail);
+        => method.Name == "Pointer"
+            && Same(method.ContainingType, _errorDetail);
 
     /// <summary>
     ///     Whether the <paramref name="method" /> adds values to the internal metadata: <c>InternalMetadata.With</c>, or
@@ -163,33 +165,38 @@ internal sealed class KnownTypes
     ///     Whether the <paramref name="type" /> is a <c>Task</c> or a <c>ValueTask</c> without a value.
     /// </summary>
     public bool IsPlainTask(ITypeSymbol? type)
-        => Same(type, _task) || Same(type, _valueTask);
+        => Same(type, _task)
+            || Same(type, _valueTask);
 
     /// <summary>
     ///     Whether the <paramref name="type" /> is a <c>Result</c> or a <c>Result&lt;T&gt;</c>.
     /// </summary>
     public bool IsResult(ITypeSymbol? type)
-        => Same(type, _result) || Same(type?.OriginalDefinition, _resultOfT);
+        => Same(type, _result)
+            || Same(type?.OriginalDefinition, _resultOfT);
 
     /// <summary>
     ///     Whether the <paramref name="type" /> is a result or an <c>Error</c>.
     /// </summary>
     public bool IsResultOrError(ITypeSymbol? type)
-        => IsResult(type) || Same(type, _error);
+        => IsResult(type)
+            || Same(type, _error);
 
     /// <summary>
     ///     Whether the <paramref name="type" /> is a <c>Task</c>, a <c>Task&lt;T&gt;</c>, a <c>ValueTask</c> or a <c>ValueTask&lt;T&gt;</c>.
     /// </summary>
     public bool IsTask(ITypeSymbol? type)
-        => IsPlainTask(type) || AwaitedValue(type) is not null;
+        => IsPlainTask(type)
+            || AwaitedValue(type) is not null;
 
     /// <summary>
     ///     Returns the type argument of a <c>Result&lt;T&gt;</c>, or <see langword="null" /> for any other type.
     /// </summary>
     public ITypeSymbol? ResultValue(ITypeSymbol? type)
-        => type is INamedTypeSymbol named && Same(named.OriginalDefinition, _resultOfT)
-            ? named.TypeArguments[0]
-            : null;
+        => type is INamedTypeSymbol named
+            && Same(named.OriginalDefinition, _resultOfT)
+                ? named.TypeArguments[0]
+                : null;
 
     #region helper methods
 
@@ -202,7 +209,8 @@ internal sealed class KnownTypes
             || Same(method.ContainingType?.ContainingType, extensions);
 
     private static bool Same(ISymbol? left, ISymbol? right)
-        => left is not null && SymbolEqualityComparer.Default.Equals(left, right);
+        => left is not null
+            && SymbolEqualityComparer.Default.Equals(left, right);
 
     #endregion
 }

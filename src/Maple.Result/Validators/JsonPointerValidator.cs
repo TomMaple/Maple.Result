@@ -34,8 +34,11 @@ internal static class JsonPointerValidator
     /// <exception cref="ArgumentException">If the <paramref name="pointer" /> is not a valid JSON Pointer.</exception>
     internal static string? Validate(string? pointer, string paramName)
     {
-        if (pointer is null || IsValid(pointer))
+        if (pointer is null
+            || IsValid(pointer))
+        {
             return pointer;
+        }
 
         throw new ArgumentException(
             $"The property pointer ‘{pointer}’ is not a JSON Pointer (RFC 6901). A pointer is empty (the whole input) or starts with ‘/’, "

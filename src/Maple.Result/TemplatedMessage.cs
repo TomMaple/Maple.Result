@@ -352,8 +352,11 @@ public sealed record TemplatedMessage
 
         // No dictionary for an empty collection; the size is known up front for most collections.
         var isCountKnown = parameters.TryGetNonEnumeratedCount(out var count);
-        if (isCountKnown && count == 0)
+        if (isCountKnown
+            && count == 0)
+        {
             return true;
+        }
 
         Dictionary<string, object?>? dictionary = null;
         foreach (var (key, value) in parameters)

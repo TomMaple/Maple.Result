@@ -56,14 +56,22 @@ public sealed class InferredResultValueAnalyzer : ResultAnalyzer
         var invocation = (IInvocationOperation)context.Operation;
         var method = invocation.TargetMethod;
 
-        if (!method.IsGenericMethod || method.Name == "FromValue" || !types.IsLibraryMember(method) || HasExplicitTypeArguments(invocation))
+        if (!method.IsGenericMethod
+            || method.Name == "FromValue"
+            || !types.IsLibraryMember(method)
+            || HasExplicitTypeArguments(invocation))
+        {
             return;
+        }
 
         var definition = method.OriginalDefinition;
         var valueParameter = ValueParameter(types, definition, out var isTaskOfTask);
 
-        if (valueParameter is null || !IsReturnedByAFunction(definition, valueParameter))
+        if (valueParameter is null
+            || !IsReturnedByAFunction(definition, valueParameter))
+        {
             return;
+        }
 
         var inferred = method.TypeArguments[valueParameter.Ordinal];
 
@@ -78,7 +86,8 @@ public sealed class InferredResultValueAnalyzer : ResultAnalyzer
         var location = CalledName(invocation).GetLocation();
         var typeName = KnownTypes.Display(inferred);
         var advice = Advice(method, asyncForm, isTaskOfTask);
-        var diagnostic = Diagnostic.Create(Rules.InferredResultValue, location, RenameTo(invocation, asyncForm), method.Name, typeName, consequence, advice);
+        var properties = RenameTo(invocation, asyncForm);
+        var diagnostic = Diagnostic.Create(Rules.InferredResultValue, location, properties, method.Name, typeName, consequence, advice);
         context.ReportDiagnostic(diagnostic);
     }
 
@@ -131,12 +140,14 @@ public sealed class InferredResultValueAnalyzer : ResultAnalyzer
     {
         var awaited = types.AwaitedValue(definition.ReturnType);
         var value = types.ResultValue(awaited ?? definition.ReturnType);
-        isTaskOfTask = value is null && awaited is ITypeParameterSymbol;
+        isTaskOfTask = value is null
+            && awaited is ITypeParameterSymbol;
 
         if ((value ?? awaited) is not ITypeParameterSymbol { TypeParameterKind: TypeParameterKind.Method } parameter)
             return null;
 
-        var isOfReceiver = definition.IsExtensionMethod && Mentions(definition.Parameters[0].Type, parameter);
+        var isOfReceiver = definition.IsExtensionMethod
+            && Mentions(definition.Parameters[0].Type, parameter);
 
         return isOfReceiver
             ? null

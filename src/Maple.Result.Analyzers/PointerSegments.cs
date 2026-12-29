@@ -103,7 +103,9 @@ internal static class PointerSegments
     {
         var conversion = compilation.ClassifyConversion(source, destination);
 
-        return conversion.IsIdentity || conversion is { IsImplicit: true, IsReference: true } || conversion is { IsImplicit: true, IsBoxing: true };
+        return conversion.IsIdentity
+            || conversion is { IsImplicit: true, IsReference: true }
+            || conversion is { IsImplicit: true, IsBoxing: true };
     }
 
     #endregion

@@ -90,7 +90,8 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
         {
             var type = semanticModel.GetTypeInfo(expression, cancellationToken).Type;
 
-            return type is not null && PointerSegments.Classify(compilation, type) == PointerSegmentKind.Collection;
+            return type is not null
+                && PointerSegments.Classify(compilation, type) == PointerSegmentKind.Collection;
         }
 
         CollectionElementSyntax ToElement(ExpressionSyntax expression)

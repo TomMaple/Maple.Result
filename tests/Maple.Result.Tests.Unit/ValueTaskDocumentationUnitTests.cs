@@ -100,7 +100,7 @@ public sealed class ValueTaskDocumentationUnitTests
     }
 
     // The ID that the compiler gives a method in the XML documentation file, e.g.,
-    // M:Maple.Results.Result.TryAsync``1(System.Func{System.Threading.Tasks.ValueTask{``0}},System.Func{System.Exception,Maple.Results.Error},System.Nullable{System.Boolean}).
+    // M:Maple.Results.Result.TryAsync``1(System.Func{System.Threading.Tasks.ValueTask{``0}},…).
     private static string DocumentationId(MethodInfo method)
     {
         var name = method.IsGenericMethodDefinition
@@ -117,7 +117,8 @@ public sealed class ValueTaskDocumentationUnitTests
 
     private static bool IsValueTask(Type type)
     {
-        return type == typeof(ValueTask) || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>));
+        return type == typeof(ValueTask)
+            || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>));
     }
 
     private static Dictionary<string, XElement> LoadMembers()
@@ -131,7 +132,8 @@ public sealed class ValueTaskDocumentationUnitTests
         return typeof(Result).Assembly.GetExportedTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             .Where(m => !m.IsSpecialName)
-            .Where(m => IsValueTask(m.ReturnType) || m.GetParameters().Any(p => IsValueTask(p.ParameterType)));
+            .Where(m => IsValueTask(m.ReturnType)
+                || m.GetParameters().Any(p => IsValueTask(p.ParameterType)));
     }
 
     private static string TypeId(Type type)

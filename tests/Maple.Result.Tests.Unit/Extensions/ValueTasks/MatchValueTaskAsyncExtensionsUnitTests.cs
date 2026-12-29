@@ -430,7 +430,8 @@ public sealed class MatchValueTaskAsyncExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(4);
-        overloads.ShouldAllBe(m => m.Name == "MatchAsync" && OverloadReflectionHelper.Priority(m) == 1);
+        overloads.ShouldAllBe(m => m.Name == "MatchAsync"
+            && OverloadReflectionHelper.Priority(m) == 1);
     }
 
     [Fact]
@@ -442,7 +443,8 @@ public sealed class MatchValueTaskAsyncExtensionsUnitTests
         // Assert
         // The overloads, and those for the other kind of task (#226).
         methods.Count.ShouldBe(6 + 4);
-        methods.ShouldAllBe(m => m.Name == "MatchAsync" && m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(ValueTask<>));
+        methods.ShouldAllBe(m => m.Name == "MatchAsync"
+            && m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(ValueTask<>));
     }
 
     // An async lambda binds to the overloads whose delegates return a Task, on every receiver (#226): on a ValueTask of a

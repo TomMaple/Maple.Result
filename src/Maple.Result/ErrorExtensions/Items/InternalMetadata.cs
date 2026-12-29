@@ -225,10 +225,10 @@ public sealed partial class InternalMetadata : IErrorExtension<InternalMetadata>
     /// <remarks>
     ///     <para>
     ///         The text has the type of each value, so that <see cref="TryRead(string, out InternalMetadata)" /> gives values of the same types,
-    ///         also in another .NET process. A <see langword="null" />, a <see cref="string" /> and a <see cref="bool" /> are written as JSON holds them, a list
-    ///         as an array and a dictionary as an object. A character, a number, a date, a time, a duration and an identifier are written
-    ///         as an object with the full name of the type and the text of the value in one invariant format, e.g.,
-    ///         <c>{"$type":"System.DateOnly","$text":"2026-12-18"}</c>. So is an enum, with its name as the text.
+    ///         also in another .NET process. A <see langword="null" />, a <see cref="string" /> and a <see cref="bool" /> are written as JSON holds them, a
+    ///         list as an array and a dictionary as an object. A character, a number, a date, a time, a duration and an identifier are written as an object
+    ///         with the full name of the type and the text of the value in one invariant format, e.g., <c>{"$type":"System.DateOnly","$text":"2026-12-18"}</c>.
+    ///         So is an enum, with its name as the text.
     ///     </para>
     ///     <para>
     ///         A dictionary that has the key <c>$type</c> or <c>$members</c> is written as <c>{"$members":{…}}</c>, so that it is not read

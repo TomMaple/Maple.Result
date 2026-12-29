@@ -46,7 +46,8 @@ public sealed class IOperationResultUnitTests
         // Act
         var result = typeof(IOperationResult).Assembly
             .GetTypes()
-            .Where(type => !type.IsInterface && typeof(IOperationResult).IsAssignableFrom(type));
+            .Where(type => !type.IsInterface
+                && typeof(IOperationResult).IsAssignableFrom(type));
 
         // Assert
         result.ShouldBe([typeof(Result), typeof(Result<>)], ignoreOrder: true);

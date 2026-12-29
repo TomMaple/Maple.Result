@@ -17,6 +17,9 @@ internal static class UriLocatorValidator
 {
     #region consts
 
+    // A character that RFC 3986 allows: unreserved, reserved or pct-encoded = "%" HEXDIG HEXDIG.
+    private const string Character = @"(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})";
+
     private const string Message = "The URI locator is not valid. Check https://datatracker.ietf.org/doc/html/rfc3986#section-3.1 for details.";
 
     // new Uri trims surrounding whitespace and escapes characters such as spaces, invalid percent-encoding and non-ASCII characters,
@@ -27,7 +30,7 @@ internal static class UriLocatorValidator
     // NonBacktracking: the value can come from another service (ErrorUri.Parse and TryParse), and this engine runs in linear time
     // whatever the pattern (#189). [GeneratedRegex] cannot be used with NonBacktracking (SYSLIB1044); revisit in .NET 12.
     private static readonly Regex RawUriPattern = new(
-        @"^(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})+" + @"(?:#(?:[A-Za-z0-9\-._~:/?\[\]@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*)?\z",
+        "^" + Character + "+(?:#" + Character + @"*)?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     #endregion

@@ -38,8 +38,10 @@ internal readonly partial struct MetadataValue
     /// </summary>
     internal static bool IsBuiltIn(Type type)
     {
+        var typeName = type.ToString();
+
         return UntypedBuiltInTypes.Contains(type)
-            || TypedReaders.ContainsKey(type.ToString());
+            || TypedReaders.ContainsKey(typeName);
     }
 
     #region helper methods

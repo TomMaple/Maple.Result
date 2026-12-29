@@ -2060,7 +2060,8 @@ public sealed class ThenTaskAsyncExtensionsUnitTests
     {
         // Act
         var overloads = OverloadReflectionHelper.TaskPartMethods(typeof(ThenAsyncExtensions))
-            .Where(m => m.Name == "ThenAsync" && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
+            .Where(m => m.Name == "ThenAsync"
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
             .ToList();
 
         // Assert
@@ -2083,7 +2084,8 @@ public sealed class ThenTaskAsyncExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(8);
-        overloads.ShouldAllBe(m => m.Name == "ThenAsync" && OverloadReflectionHelper.Priority(m) == 0);
+        overloads.ShouldAllBe(m => m.Name == "ThenAsync"
+            && OverloadReflectionHelper.Priority(m) == 0);
     }
 
     [Fact]

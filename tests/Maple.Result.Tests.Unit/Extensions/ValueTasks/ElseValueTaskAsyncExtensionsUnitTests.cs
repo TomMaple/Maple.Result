@@ -636,7 +636,8 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var overloads = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ElseAsyncExtensions))
-            .Where(m => m.Name == "ElseAsync" && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
+            .Where(m => m.Name == "ElseAsync"
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
             .ToList();
 
         // Assert
@@ -659,7 +660,8 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(4);
-        overloads.ShouldAllBe(m => m.Name == "ElseAsync" && OverloadReflectionHelper.Priority(m) == 1);
+        overloads.ShouldAllBe(m => m.Name == "ElseAsync"
+            && OverloadReflectionHelper.Priority(m) == 1);
     }
 
     // An async lambda binds to the overloads whose delegates return a Task, on every receiver (#226): on a ValueTask of a

@@ -666,7 +666,8 @@ public sealed class ElseTaskAsyncExtensionsUnitTests
     {
         // Act
         var overloads = OverloadReflectionHelper.TaskPartMethods(typeof(ElseAsyncExtensions))
-            .Where(m => m.Name == "ElseAsync" && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
+            .Where(m => m.Name == "ElseAsync"
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
             .ToList();
 
         // Assert
@@ -689,7 +690,8 @@ public sealed class ElseTaskAsyncExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(4);
-        overloads.ShouldAllBe(m => m.Name == "ElseAsync" && OverloadReflectionHelper.Priority(m) == 0);
+        overloads.ShouldAllBe(m => m.Name == "ElseAsync"
+            && OverloadReflectionHelper.Priority(m) == 0);
     }
 
     [Fact]

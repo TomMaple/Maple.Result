@@ -316,7 +316,8 @@ internal readonly partial struct MetadataValue
                 if (value is null)
                     return null;
 
-                converted.Add(value.GetValueOrDefault());
+                var convertedItem = value.GetValueOrDefault();
+                converted.Add(convertedItem);
             }
 
             var array = converted.ToArray();

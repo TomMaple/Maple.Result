@@ -70,7 +70,8 @@ internal sealed class MetadataValueTypes
 
     public MetadataValueTypes(IEnumerable<ITypeSymbol> registered)
     {
-        _registered = new HashSet<ITypeSymbol>(registered.Select(WithoutTupleNames), SymbolEqualityComparer.Default);
+        var withoutTupleNames = registered.Select(WithoutTupleNames);
+        _registered = new HashSet<ITypeSymbol>(withoutTupleNames, SymbolEqualityComparer.Default);
         _isAnyTypeRegistered = _registered.Any(HasTypeParameter);
     }
 
@@ -95,10 +96,12 @@ internal sealed class MetadataValueTypes
         if (type is IArrayTypeSymbol array)
             return array.ElementType;
 
+        INamedTypeSymbol[] typeItself = type is INamedTypeSymbol named
+            ? [named]
+            : [];
+
         var sequences = type.AllInterfaces
-            .Concat(type is INamedTypeSymbol named
-                ? [named]
-                : [])
+            .Concat(typeItself)
             .Where(static candidate => candidate.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T)
             .ToArray();
 

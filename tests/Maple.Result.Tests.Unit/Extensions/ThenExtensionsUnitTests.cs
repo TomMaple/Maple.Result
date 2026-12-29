@@ -1015,7 +1015,8 @@ public sealed class ThenExtensionsUnitTests
     {
         // Act
         var overloads = typeof(ThenExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(m => m.Name == "Then" && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
+            .Where(m => m.Name == "Then"
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
             .ToList();
 
         // Assert

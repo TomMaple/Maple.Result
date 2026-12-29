@@ -50,12 +50,18 @@ public sealed class DroppedResultAnalyzer : ResultAnalyzer
 
         foreach (var argument in invocation.Arguments)
         {
-            if (!DelegateArgument.TryCreate(argument, context.CancellationToken, out var function) || function.IsAssignment)
+            if (!DelegateArgument.TryCreate(argument, context.CancellationToken, out var function)
+                || function.IsAssignment)
+            {
                 continue;
+            }
 
             // A task that a delegate without a value discards is MR0002, which also names the method that keeps what the task returns.
-            if (function.Invoke.ReturnsVoid && (function.IsAsyncLambda || types.IsTask(function.ReturnedType)))
+            if (function.Invoke.ReturnsVoid
+                && (function.IsAsyncLambda || types.IsTask(function.ReturnedType)))
+            {
                 continue;
+            }
 
             // What the delegate drops: the returned value of an action, or the value in the task of an asynchronous action. IfSuccessAsync
             // and IfErrorAsync also take a function that returns a ValueTask with a value, and ignore that value whatever the form of the
@@ -65,17 +71,29 @@ public sealed class DroppedResultAnalyzer : ResultAnalyzer
                 ? types.AwaitedValue(function.Invoke.ReturnType)
                 : null;
 
-            var isSideEffect = function.Invoke.ReturnsVoid || isAsyncAction || ignoredTaskValue is not null;
+            var isSideEffect = function.Invoke.ReturnsVoid
+                || isAsyncAction
+                || ignoredTaskValue is not null;
+
+            var isReturnedTypeDropped = function.Invoke.ReturnsVoid
+                || function.IsAsyncLambda;
+
             var dropped = ignoredTaskValue
-                ?? (function.Invoke.ReturnsVoid || function.IsAsyncLambda
+                ?? (isReturnedTypeDropped
                     ? function.ReturnedType
                     : types.AwaitedValue(function.ReturnedType));
 
-            if (!isSideEffect || dropped is null || !types.IsResultOrError(dropped))
+            if (!isSideEffect
+                || dropped is null
+                || !types.IsResultOrError(dropped))
+            {
                 continue;
+            }
 
             // Else takes a function that returns an Error or the type of the result itself; a result of another type cannot replace it.
-            var canReplaceTheResult = !types.IsResult(dropped) || SymbolEqualityComparer.Default.Equals(dropped, resultType);
+            var canReplaceTheResult = !types.IsResult(dropped)
+                || SymbolEqualityComparer.Default.Equals(dropped, resultType);
+
             var newName = method.Name switch
             {
                 "IfSuccess" => "Then",
@@ -90,7 +108,8 @@ public sealed class DroppedResultAnalyzer : ResultAnalyzer
                 : "Use " + newName + " to continue with it";
 
             var location = function.Syntax.GetLocation();
-            var nameLocations = ImmutableArray.Create(CalledName(invocation).GetLocation());
+            var nameLocation = CalledName(invocation).GetLocation();
+            var nameLocations = ImmutableArray.Create(nameLocation);
 
             // A function with a block body has no type of its own: an async lambda returns what is dropped, another one returns the task.
             var returnedType = function.ReturnedType
@@ -99,7 +118,8 @@ public sealed class DroppedResultAnalyzer : ResultAnalyzer
                     : function.Invoke.ReturnType);
 
             var droppedName = KnownTypes.Display(returnedType);
-            var diagnostic = Diagnostic.Create(Rules.DroppedResult, location, nameLocations, RenameTo(invocation, newName), method.Name, droppedName, advice);
+            var properties = RenameTo(invocation, newName);
+            var diagnostic = Diagnostic.Create(Rules.DroppedResult, location, nameLocations, properties, method.Name, droppedName, advice);
             context.ReportDiagnostic(diagnostic);
         }
     }

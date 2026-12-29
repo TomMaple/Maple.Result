@@ -583,7 +583,8 @@ public sealed class IfErrorTaskAsyncExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(2);
-        overloads.ShouldAllBe(m => m.Name == "IfErrorAsync" && OverloadReflectionHelper.Priority(m) == 0);
+        overloads.ShouldAllBe(m => m.Name == "IfErrorAsync"
+            && OverloadReflectionHelper.Priority(m) == 0);
     }
 
     [Fact]

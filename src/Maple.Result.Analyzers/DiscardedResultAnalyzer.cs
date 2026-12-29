@@ -50,16 +50,24 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
         var invocation = Call(statement.Operation);
         var awaited = statement.Operation as IAwaitOperation;
         var returned = awaited?.Type ?? invocation?.TargetMethod.ReturnType;
-        var isTask = awaited is null && types.AwaitedValue(returned) is not null;
+        var isTask = awaited is null
+            && types.AwaitedValue(returned) is not null;
+
         var result = isTask
             ? types.AwaitedValue(returned)
             : returned;
 
-        if (!types.IsResult(result) && !types.IsOperationResult(result))
+        if (!types.IsResult(result)
+            && !types.IsOperationResult(result))
+        {
             return;
+        }
 
-        if (invocation is not null && !LosesAResult(invocation, types))
+        if (invocation is not null
+            && !LosesAResult(invocation, types))
+        {
             return;
+        }
 
         var location = statement.Operation.Syntax.GetLocation();
         var source = invocation?.TargetMethod.Name ?? awaited!.Operation.Syntax.ToString();
@@ -82,7 +90,8 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
             ? returned!
             : result!;
 
-        var diagnostic = Diagnostic.Create(Rules.DiscardedResult, location, properties, KnownTypes.Display(shownType), source, state, advice);
+        var typeName = KnownTypes.Display(shownType);
+        var diagnostic = Diagnostic.Create(Rules.DiscardedResult, location, properties, typeName, source, state, advice);
 
         context.ReportDiagnostic(diagnostic);
     }
@@ -95,7 +104,8 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
         {
             switch (operation)
             {
-                case IInvocationOperation configured when IsConfigureAwait(configured) && configured.Instance is not null:
+                case IInvocationOperation configured when IsConfigureAwait(configured)
+                    && configured.Instance is not null:
                     operation = configured.Instance;
 
                     break;
@@ -162,7 +172,8 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
             case "IfSuccess" or "IfSuccessAsync":
                 var receiver = Receiver(invocation);
 
-                return receiver is not null && LosesAResult(receiver, types);
+                return receiver is not null
+                    && LosesAResult(receiver, types);
 
             default:
                 return true;
@@ -178,15 +189,14 @@ public sealed class DiscardedResultAnalyzer : ResultAnalyzer
     // The expression body of a lambda passed to a method of the library: MR0002 and MR0004 report what such a function drops. A statement
     // in a block body is reported here, as in any other method.
     private static bool IsBodyOfLibraryFunction(IExpressionStatementOperation statement, KnownTypes types)
-        => statement.Parent is IBlockOperation
-        {
-            Parent: IAnonymousFunctionOperation
-            {
-                Syntax: AnonymousFunctionExpressionSyntax { ExpressionBody: not null },
-                Parent: IDelegateCreationOperation { Parent: IArgumentOperation { Parent: IInvocationOperation call } },
-            },
-        }
+    {
+        if (statement.Parent is not IBlockOperation { Parent: IAnonymousFunctionOperation function })
+            return false;
+
+        return function.Syntax is AnonymousFunctionExpressionSyntax { ExpressionBody: not null }
+            && function.Parent is IDelegateCreationOperation { Parent: IArgumentOperation { Parent: IInvocationOperation call } }
             && types.IsLibraryMember(call.TargetMethod);
+    }
 
     #endregion
 }

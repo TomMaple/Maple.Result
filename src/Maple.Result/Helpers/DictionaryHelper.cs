@@ -66,15 +66,23 @@ internal static class DictionaryHelper
         if (ReferenceEquals(left, right))
             return true;
 
-        if (left is null || right is null || left.Count != right.Count)
+        if (left is null
+            || right is null
+            || left.Count != right.Count)
+        {
             return false;
+        }
 
         var rightLookup = right.Items.GetAlternateLookup<ReadOnlySpan<char>>();
         foreach (var pair in left.Items)
         {
             var isFound = rightLookup.TryGetValue(pair.Key, out var rightKey, out var value);
-            if (!isFound || !string.Equals(pair.Key, rightKey, StringComparison.Ordinal) || !Equals(pair.Value, value))
+            if (!isFound
+                || !string.Equals(pair.Key, rightKey, StringComparison.Ordinal)
+                || !Equals(pair.Value, value))
+            {
                 return false;
+            }
         }
 
         return true;

@@ -213,7 +213,9 @@ public sealed class SwitchTaskAsyncExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(2);
-        overloads.ShouldAllBe(m => m.Name == "SwitchAsync" && m.ReturnType == typeof(Task) && OverloadReflectionHelper.Priority(m) == 0);
+        overloads.ShouldAllBe(m => m.Name == "SwitchAsync"
+            && m.ReturnType == typeof(Task)
+            && OverloadReflectionHelper.Priority(m) == 0);
     }
 
     #endregion

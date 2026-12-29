@@ -410,8 +410,11 @@ public readonly record struct ErrorUri : IParsable<ErrorUri>
         if (scheme.Equals("urn", StringComparison.OrdinalIgnoreCase))
             return Kind.Urn;
 
-        if (scheme.Equals("http", StringComparison.OrdinalIgnoreCase) || scheme.Equals("https", StringComparison.OrdinalIgnoreCase))
+        if (scheme.Equals("http", StringComparison.OrdinalIgnoreCase)
+            || scheme.Equals("https", StringComparison.OrdinalIgnoreCase))
+        {
             return Kind.Locator;
+        }
 
         // Any other syntactically valid scheme is passed to Other, including "about" with anything but "blank" after it.
         if (!IsScheme(scheme))
@@ -430,8 +433,11 @@ public readonly record struct ErrorUri : IParsable<ErrorUri>
 
         foreach (var character in text[1..])
         {
-            if (!char.IsAsciiLetterOrDigit(character) && character is not ('+' or '-' or '.'))
+            if (!char.IsAsciiLetterOrDigit(character)
+                && character is not ('+' or '-' or '.'))
+            {
                 return false;
+            }
         }
 
         return true;

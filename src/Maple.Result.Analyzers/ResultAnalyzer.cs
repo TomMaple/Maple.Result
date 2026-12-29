@@ -111,7 +111,8 @@ public abstract class ResultAnalyzer : DiagnosticAnalyzer
 
                 case IAwaitOperation:
                 case IConditionalAccessOperation access when ReferenceEquals(access.WhenNotNull, operation):
-                case IInvocationOperation configured when ReferenceEquals(configured.Instance, operation) && IsConfigureAwait(configured):
+                case IInvocationOperation configured when ReferenceEquals(configured.Instance, operation)
+                    && IsConfigureAwait(configured):
                     operation = parent;
 
                     continue;
@@ -138,11 +139,13 @@ public abstract class ResultAnalyzer : DiagnosticAnalyzer
     private protected static ImmutableDictionary<string, string?> RenameTo(IInvocationOperation invocation, string? newName)
     {
         // Written as an argument, the receiver of an extension method makes the call the static form.
-        var isStaticForm = invocation.TargetMethod.IsExtensionMethod && ReceiverArgument(invocation)?.Syntax is ArgumentSyntax;
+        var isStaticForm = invocation.TargetMethod.IsExtensionMethod
+            && ReceiverArgument(invocation)?.Syntax is ArgumentSyntax;
 
-        return newName is null || isStaticForm
-            ? ImmutableDictionary<string, string?>.Empty
-            : ImmutableDictionary<string, string?>.Empty.Add(Rules.RenameToProperty, newName);
+        return newName is null
+            || isStaticForm
+                ? ImmutableDictionary<string, string?>.Empty
+                : ImmutableDictionary<string, string?>.Empty.Add(Rules.RenameToProperty, newName);
     }
 
     #endregion

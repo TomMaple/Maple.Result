@@ -168,9 +168,16 @@ public sealed class ContinueOnCapturedContextUnitTests : IDisposable
             var type = parameters[i].ParameterType;
 
             if (type == typeof(bool?))
+            {
                 arguments[i] = continueOnCapturedContext;
+            }
             else
-                arguments[i] = CreateValue(type, gate, successful: i > 0 || successfulSource);
+            {
+                var isSuccessful = i > 0
+                    || successfulSource;
+
+                arguments[i] = CreateValue(type, gate, isSuccessful);
+            }
         }
 
         return arguments;
@@ -256,7 +263,8 @@ public sealed class ContinueOnCapturedContextUnitTests : IDisposable
         {
             Task task => task,
             ValueTask valueTask => valueTask.AsTask(),
-            not null when returned.GetType().IsGenericType && returned.GetType().GetGenericTypeDefinition() == typeof(ValueTask<>)
+            not null when returned.GetType().IsGenericType
+                && returned.GetType().GetGenericTypeDefinition() == typeof(ValueTask<>)
                 => (Task)returned.GetType().GetMethod(nameof(ValueTask<>.AsTask))!.Invoke(returned, null)!,
             _ => throw new NotSupportedException($"Not a task: {returned}.")
         };

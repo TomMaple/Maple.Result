@@ -430,7 +430,8 @@ public sealed class MatchTaskAsyncExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(4);
-        overloads.ShouldAllBe(m => m.Name == "MatchAsync" && OverloadReflectionHelper.Priority(m) == 0);
+        overloads.ShouldAllBe(m => m.Name == "MatchAsync"
+            && OverloadReflectionHelper.Priority(m) == 0);
     }
 
     [Fact]
@@ -442,7 +443,8 @@ public sealed class MatchTaskAsyncExtensionsUnitTests
         // Assert
         // The overloads, and those for the other kind of task (#226).
         methods.Count.ShouldBe(6 + 4);
-        methods.ShouldAllBe(m => m.Name == "MatchAsync" && m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(Task<>));
+        methods.ShouldAllBe(m => m.Name == "MatchAsync"
+            && m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(Task<>));
     }
 
     [Fact]

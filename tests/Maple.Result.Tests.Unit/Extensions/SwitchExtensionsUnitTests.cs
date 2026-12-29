@@ -239,7 +239,9 @@ public sealed class SwitchExtensionsUnitTests
 
         // Assert
         overloads.Count.ShouldBe(2);
-        overloads.ShouldAllBe(m => m.Name == "Switch" && m.ReturnType == typeof(void) && OverloadReflectionHelper.Priority(m) == 0);
+        overloads.ShouldAllBe(m => m.Name == "Switch"
+            && m.ReturnType == typeof(void)
+            && OverloadReflectionHelper.Priority(m) == 0);
     }
 
     #endregion

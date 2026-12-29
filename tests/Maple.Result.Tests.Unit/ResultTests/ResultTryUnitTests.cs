@@ -469,7 +469,8 @@ public sealed class ResultTryUnitTests
     {
         // Act
         var priorities = typeof(Result).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(m => m.Name == nameof(Result.TryAsync) && OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[0].ParameterType))
+            .Where(m => m.Name == nameof(Result.TryAsync)
+                && OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[0].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
