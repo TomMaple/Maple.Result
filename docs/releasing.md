@@ -33,8 +33,8 @@ Pushes to `main` never publish. The CI workflow only builds, tests and uploads a
 	* `pack` builds the package that is published. It restores only the packages of the library and its analyzers, so
 	  that no package of the tests can change what is published;
 	* `publish` runs in the `nuget` environment (deployments limited to `v*` tags). It checks that the package has the
-	  same files as the tested one, attests the build provenance of the `.nupkg`, pushes it to NuGet (trusted
-	  publishing) and attaches the `.nupkg`/`.snupkg` to the release, with the Sigstore bundle of the attestation
+	  same files as the tested one, attests the build provenance of the `.nupkg` and the `.snupkg`, pushes them to
+	  NuGet (trusted publishing) and attaches them to the release, with the Sigstore bundle of the attestation
 	  (`<package>.sigstore.json`). The attestation is in GitHub’s attestation store as well, but OpenSSF Scorecard
 	  (*Signed-Releases*) counts only the assets of a release.
 1. **Verify** the attestation of the package attached to the release (the file on nuget.org carries an extra
@@ -42,8 +42,9 @@ Pushes to `main` never publish. The CI workflow only builds, tests and uploads a
    hashes a local file, so download the package first; without it, it fails with `Loading digest for … failed`:
 
 	```
-	gh release download vX.Y.Z --repo TomMaple/Maple.Result --pattern '*.nupkg' --pattern '*.sigstore.json'
+	gh release download vX.Y.Z --repo TomMaple/Maple.Result --pattern '*nupkg' --pattern '*.sigstore.json'
 	gh attestation verify Maple.Result.X.Y.Z.nupkg --repo TomMaple/Maple.Result
+	gh attestation verify Maple.Result.X.Y.Z.snupkg --repo TomMaple/Maple.Result
 	gh attestation verify Maple.Result.X.Y.Z.nupkg --repo TomMaple/Maple.Result --bundle Maple.Result.X.Y.Z.sigstore.json
 	```
 
