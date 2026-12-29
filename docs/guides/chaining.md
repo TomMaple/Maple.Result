@@ -109,7 +109,7 @@ var orderResult =
 Nesting is a way to use the values of the earlier steps in a later one. Each level multiplies the work of the compiler, which checks a nested lambda again for every overload that it could match. **From about four levels of `ThenAsync()`, a single expression makes the build noticeably slower.**
 
 > [!NOTE]
-> This affects only the **compilation**, not the execution: the compiler chooses the overloads once, and the compiled code calls them directly. A chain of calls that are not nested in each other is not affected either.
+> This affects **only the compilation**, not the execution: the compiler chooses the overloads once, and the compiled code calls them directly. A chain of calls that are not nested in each other is not affected either.
 
 ```csharp
 // Each lambda is inside the previous one: every further level multiplies the build time.
