@@ -288,7 +288,7 @@ internal sealed class AwaitedCall
         => expressionBody?.WithExpression(AwaitReturned(expressionBody.Expression, returnsValue));
 
     // What an asynchronous function returns in place of the task that the synchronous one returned: the awaited task, or the value itself
-    // for Task.FromResult(value).
+    // for Task.FromResult(value) and ValueTask.FromResult(value). A method of another type with that name is awaited.
     private static ExpressionSyntax AwaitReturned(ExpressionSyntax returned, bool returnsValue)
     {
         // The default of a ValueTask<TValue> holds the default of the value, which an async function returns as it is: return default;.
@@ -296,11 +296,12 @@ internal sealed class AwaitedCall
             return SyntaxFactory.LiteralExpression(SyntaxKind.DefaultLiteralExpression).WithTriviaFrom(returned);
 
         var isFromResult = returnsValue
-                           && returned is InvocationExpressionSyntax
-                           {
-                               Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "FromResult" },
-                               ArgumentList.Arguments.Count: 1
-                           };
+            && returned is InvocationExpressionSyntax
+            {
+                Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "FromResult" } method,
+                ArgumentList.Arguments.Count: 1
+            }
+            && IsTaskType(method.Expression);
 
         return isFromResult
             ? ((InvocationExpressionSyntax)returned).ArgumentList.Arguments[0].Expression.WithTriviaFrom(returned)
@@ -311,11 +312,8 @@ internal sealed class AwaitedCall
     // or the default of a ValueTask. (A default that is a Task is null, and the function is then not made async: see CanBeNullTask.)
     private static bool IsCompletedTask(ExpressionSyntax returned)
     {
-        var isCompletedTaskProperty = WithoutSuppression(returned) is MemberAccessExpressionSyntax
-        {
-            Name.Identifier.ValueText: "CompletedTask",
-            Expression: IdentifierNameSyntax { Identifier.ValueText: "Task" or "ValueTask" }
-        };
+        var isCompletedTaskProperty = WithoutSuppression(returned) is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CompletedTask" } property
+            && IsTaskType(property.Expression);
 
         return isCompletedTaskProperty || IsDefault(returned);
     }
@@ -334,6 +332,19 @@ internal sealed class AwaitedCall
 
         return value.IsKind(SyntaxKind.NullLiteralExpression)
                || (IsDefault(value) && model.GetTypeInfo(value, cancellationToken).ConvertedType is { IsReferenceType: true });
+    }
+
+    // Task or ValueTask, also with the whole namespace. The nodes are rewritten already, so there is no symbol to ask for; a type that is
+    // named in another way (e.g., with an alias) is not recognized, and its task is awaited, which is always right.
+    private static bool IsTaskType(ExpressionSyntax expression)
+    {
+        return expression switch
+        {
+            IdentifierNameSyntax { Identifier.ValueText: "Task" or "ValueTask" } => true,
+            MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Task" or "ValueTask" } qualified
+                => qualified.Expression.ToString() is "System.Threading.Tasks" or "global::System.Threading.Tasks",
+            _ => false
+        };
     }
 
     private static ExpressionSyntax WithoutSuppression(ExpressionSyntax expression)

@@ -120,6 +120,58 @@ public sealed class RenameMethodCodeFixProviderAwaitUnitTests
         await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(members, fixedMembers);
     }
 
+    [Theory]
+    [InlineData("Task<int>", "Task.FromResult(5)")]
+    [InlineData("Task<int>", "Task.FromResult<int>(5)")]
+    [InlineData("Task<int>", "System.Threading.Tasks.Task.FromResult(5)")]
+    [InlineData("Task<int>", "global::System.Threading.Tasks.Task.FromResult(5)")]
+    [InlineData("ValueTask<int>", "ValueTask.FromResult(5)")]
+    [InlineData("ValueTask<int>", "System.Threading.Tasks.ValueTask.FromResult(5)")]
+    public async Task RegisterCodeFixes_TaskFromAValueReturnedByTheFunction_ReturnsTheValue(string returnType, string returned)
+    {
+        // Arrange
+        var members = $"    static {returnType} M()\n    {{\n        ok.IfSuccess(x => {{|MR0002:SaveAsync()|}});\n        return {returned};\n    }}";
+        var fixedMembers = $"    static async {returnType} M()\n    {{\n        await ok.IfSuccessAsync(x => SaveAsync());\n        return 5;\n    }}";
+
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(members, fixedMembers);
+    }
+
+    // Only the name of the method is the one of Task and ValueTask: its argument is not what the task holds.
+    [Theory]
+    [InlineData("Cache.FromResult(5)")]
+    [InlineData("Snippet.Cache.FromResult(5)")]
+    [InlineData("Jobs.Task.FromResult(5)")]
+    [InlineData("new Store().FromResult(5)")]
+    public async Task RegisterCodeFixes_MethodNamedFromResultOfAnotherType_AwaitsItsTask(string returned)
+    {
+        // Arrange
+        const string Types = "    static class Cache { public static Task<int> FromResult(int key) => GetIntAsync(); }\n"
+            + "    static class Jobs { public static class Task { public static Task<int> FromResult(int key) => GetIntAsync(); } }\n"
+            + "    class Store { public Task<int> FromResult(int key) => GetIntAsync(); }\n";
+
+        var members = $"    static Task<int> M()\n    {{\n        ok.IfSuccess(x => {{|MR0002:SaveAsync()|}});\n        return {returned};\n    }}";
+        var fixedMembers = $"    static async Task<int> M()\n    {{\n        await ok.IfSuccessAsync(x => SaveAsync());\n"
+            + $"        return await {returned};\n    }}";
+
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(Types + members, Types + fixedMembers);
+    }
+
+    [Theory]
+    [InlineData("Task", "System.Threading.Tasks.Task.CompletedTask")]
+    [InlineData("Task", "global::System.Threading.Tasks.Task.CompletedTask")]
+    [InlineData("ValueTask", "System.Threading.Tasks.ValueTask.CompletedTask")]
+    public async Task RegisterCodeFixes_CompletedTaskWithAQualifiedName_LeavesItOut(string returnType, string returned)
+    {
+        // Arrange
+        var members = $"    static {returnType} M()\n    {{\n        ok.IfSuccess(x => {{|MR0002:SaveAsync()|}});\n        return {returned};\n    }}";
+        var fixedMembers = $"    static async {returnType} M()\n    {{\n        await ok.IfSuccessAsync(x => SaveAsync());\n    }}";
+
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(members, fixedMembers);
+    }
+
     // An await binds tighter than these expressions, so without parentheses it would apply only to their first operand.
     [Theory]
     [InlineData("isEarly ? SaveAsync() : Task.CompletedTask")]
