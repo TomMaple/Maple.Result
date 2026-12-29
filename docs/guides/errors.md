@@ -14,6 +14,7 @@ How to create an `Error`: its categories and properties, the type and instance U
   * [Internal metadata](#internal-metadata)
   * [Defining an item](#defining-an-item)
 * [ErrorBuilder](#errorbuilder)
+* [Errors of other services](#errors-of-other-services)
 * [Localization](#localization)
 
 ## Creating an error
@@ -427,6 +428,26 @@ var publicError = error.ToBuilder()
 * The builder is not thread-safe.
 
 See more: [ErrorBuilder](../Reference/ErrorBuilder/ErrorBuilder.md)
+
+## Errors of other services
+An error that was read from a response of another service (e.g., with [Maple.Result.Extensions.HttpClient](https://github.com/TomMaple/Maple.Result.Extensions.HttpClient)) can hold texts that this service wrote: the title, the detail, the error details, the parameters of a template and the metadata. The library checks the form of an error (e.g., its *URI*s and pointers), but it does not change or escape a text, as it cannot know where the text will be shown.
+
+**In a log:** a text can have line breaks and other control characters, and `error.ToString()` writes them as they are. In a log of plain text, a line break can make one entry look like two, the second one with any content ([CWE-117](https://cwe.mitre.org/data/definitions/117.html)). Use a log format that escapes the values (e.g., JSON), or log only what cannot have a line break, such as the category and the type *URI*:
+```csharp
+logger.LogWarning("The report service failed: {Category} ({Type})", error.Category, error.TypeUri.Value);
+```
+
+**In a response to your own clients:** an error that you return as it is passes on what the other service wrote, also what was meant only for you (e.g., the name of a host, or a stack trace in a member of its own). Its metadata is public too: `GetMetadata()` returns every raw member. Return an error of your own, and keep what your logs need in the [internal metadata](#internal-metadata):
+```csharp
+var publicError = Error.Unavailable(
+        ErrorUri.Tag("tag:example.com,2026:errors:api/reports/generation-unavailable"),
+        "The report cannot be generated.")
+    .WithInternalMetadata(("upstreamType", error.TypeUri.Value), ("upstreamTitle", error.Title));
+```
+
+To pass on most of an error, remove the values that your clients should not see, e.g., `error.WithoutMetadata("host")`.
+
+**On a page:** encode a text for the place where it is shown, as any input. A type or an instance can have any scheme, also `javascript:`, so check the scheme before you show it as a link (see [Reading problem details](../problem-details.md#reading-problem-details)).
 
 ## Localization
 An error carries a message template ID and parameters next to the message, so a client can generate the message in its own language:
