@@ -7,6 +7,8 @@ and wins over both; a shared rule is changed there, not here.
 1. Required checks: `newer-sdk` too. On a pull request without code changes (e.g., only `docs/`) it is skipped, which
    counts as passed. The job `reference` checks the reference pages on every pull request, also on one that changes only
    the documentation.
+1. `build`, *Draft release* and *Publish* build with the latest .NET 10 SDK, installed in a folder of its own, so that a
+   newer SDK of the runner does not build instead.
 1. `newer-sdk` builds and tests with the .NET SDK after the one of `build` (now .NET 11), because consumers may compile
    the package with a newer compiler than ours. The test projects compile their snippets (the binding, analyzer and
    code-fix tests) with the Roslyn packages of the version `TestRoslynVersion` (`Directory.Build.props`): 5.0.0 by

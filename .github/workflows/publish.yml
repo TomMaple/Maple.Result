@@ -67,10 +67,13 @@ jobs:
       env:
         VERSION: ${{ steps.version.outputs.version }}
 
+    # In a folder of its own: the image of the runner can have a newer SDK, which would build instead of this one.
     - name: Setup .NET 10
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 10.0.x
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
 
     - name: Restore dependencies
       run: dotnet restore --locked-mode
@@ -145,10 +148,13 @@ jobs:
       env:
         VERSION: ${{ steps.version.outputs.version }}
 
+    # In a folder of its own: the image of the runner can have a newer SDK, which would build instead of this one.
     - name: Setup .NET 10
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 10.0.x
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
 
     - name: Restore dependencies
       run: dotnet restore src/Maple.Result/Maple.Result.csproj --locked-mode
@@ -172,6 +178,9 @@ jobs:
       env:
         PACKAGE_VERSION: ${{ steps.calculate_version.outputs.package_version }}
         INFORMATIONAL_VERSION: ${{ steps.calculate_version.outputs.informational_version }}
+
+    - name: Show the SDK that built the package
+      run: echo "The package was built with the .NET SDK $(dotnet --version)." | tee -a "$GITHUB_STEP_SUMMARY"
 
     - name: Record the build attempt
       id: attempt
