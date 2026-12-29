@@ -13,7 +13,7 @@ Writes the item as a text, for another .NET process.
 
 
 ## Write()
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L329" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L331" target="_blank">Metadata.cs</a>
 
 Writes the item as a text: a JSON object of the values, in the ordinal order of their keys.
 
@@ -39,7 +39,7 @@ The text has the type of each value, so that [TryRead(String, Metadata)](Metadat
 * **A list and a dictionary with text keys** are written as an array and an object of values that are written the same way; the members of an object are in the ordinal order of their names. The type of the collection is not written.
 * **A dictionary that has the key `$type` or `$members`** is written in a wrapper, `{"$members":{…}}`, so that it is not read as a value with its type.
 * **A `JsonElement`** is written as its JSON, so a number in it has no type. One with a text or a name that is not valid Unicode (e.g., the escape of a lone surrogate, `\ud800`) is left out.
-* **A value of a type that is not written** is left out, and so is a list or a dictionary that holds one, or that is nested deeper than 64 levels. See [Metadata](Metadata.md#values) for the types that are written.
+* **A value of a type that is not written** is left out, and so is a list or a dictionary that holds one, that is nested deeper than 64 levels, or that throws while it is enumerated. See [Metadata](Metadata.md#values) for the types that are written.
 
 The names `$type` and `$text` are those of the entry of an extension item in a serialized error. A type name is only compared with the names of the types that are known: it is never turned into a type. A response has no types: [GetValue()](Metadata_GetValue.md#getvalue) returns plain values.
 
@@ -59,7 +59,7 @@ Console.WriteLine(item.Write());
 
 
 ## Write(MetadataTypeRegistry)
-Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L346" target="_blank">Metadata.cs</a>
+Source: <a href="https://github.com/TomMaple/Maple.Result/blob/main/src/Maple.Result/ErrorExtensions/Items/Metadata.cs#L348" target="_blank">Metadata.cs</a>
 
 Writes the item as a text, as [Write()](#write) does, also with the values of the registered types.
 
