@@ -1,8 +1,8 @@
 # Builds, tests and packs the library on pushes to main and on pull requests. Nothing is published from here:
 # releases go through the "Draft release" and "Publish" workflows (see docs/releasing.md).
-# The job ids "build" and "newer-sdk" are required status checks: keep the names, and never add a "paths" filter. On pull
-# requests that change no code (e.g. only docs/), both are skipped, which counts as passed. The job "reference" checks the
-# reference pages against the sources; it always runs, because a change of the documentation alone can break them.
+# The job ids "build", "native-aot" and "newer-sdk" are required status checks: keep the names, and never add a "paths"
+# filter. On pull requests that change no code (e.g. only docs/), they are skipped, which counts as passed. The job "reference"
+# checks the reference pages against the sources; it always runs, because a change of the documentation alone can break them.
 # For more information, see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net
 
 name: CI
@@ -220,6 +220,40 @@ jobs:
           ${{ env.ARTIFACTS_PATH }}/*.snupkg
         retention-days: 7
         if-no-files-found: error
+
+  # Publishes an application with Native AOT and runs it (#406): tests/Maple.Result.Tests.Aot, which uses the public API without
+  # reflection-based System.Text.Json and has the whole library compiled, not only what it calls. The publish fails on a trim or
+  # AOT warning, and the application exits with the number of its failed scenarios. The runner has the native toolchain.
+  native-aot:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      AOT_PATH: ${{ github.workspace }}/aot
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    # In a folder of its own, as in "build".
+    - name: Setup .NET 10
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        dotnet-version: 10.0.x
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+
+    # Without the runtime option: a publish with Native AOT takes the platform of the machine. The option would also apply to the
+    # projects of the analyzers, whose lock files have no platform, so the restore would fail.
+    - name: Publish the application
+      run: dotnet publish tests/Maple.Result.Tests.Aot/Maple.Result.Tests.Aot.csproj --configuration Release --output "$AOT_PATH"
+
+    - name: Run the application
+      run: '"$AOT_PATH/Maple.Result.Tests.Aot"'
 
   # Builds and tests with the .NET SDK after the one of "build" (#330). Consumers may compile the package with a newer
   # compiler, and this library depends on what the compiler binds a call to (extension methods, overload resolution
