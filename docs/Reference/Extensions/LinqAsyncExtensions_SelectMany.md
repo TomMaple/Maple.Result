@@ -166,12 +166,12 @@ This method is used to enable LINQ query syntax for [Task](https://learn.microso
 
 ### Examples
 ```csharp
-var emailResult =
-    await from addUser in _validationService.ValidateUserDataAsync(addUserRequest)
+var emailResult = await (
+    from addUser in _validationService.ValidateUserDataAsync(addUserRequest)
     from user in _userService.CreateUserAsync(addUser)
     from userGroup in _groupService.AddUserToGroupAsync(user)
     from sendWelcomeEmailResult in _emailService.SendWelcomeEmailAsync(user)
-    select sendWelcomeEmailResult;
+    select sendWelcomeEmailResult);
 ```
 
 
@@ -223,10 +223,10 @@ This overload enables a query in which an asynchronous `from` clause is followed
 
 ### Examples
 ```csharp
-var addressResult =
-    await from user in _userService.GetUserAsync(userId)    // asynchronous
+var addressResult = await (
+    from user in _userService.GetUserAsync(userId)          // asynchronous
     from address in _addressService.GetAddress(user)        // synchronous
-    select address;
+    select address);
 ```
 
 
@@ -279,10 +279,10 @@ This overload enables a query in which a synchronous `from` clause is followed b
 
 ### Examples
 ```csharp
-var ordersResult =
-    await from user in _userService.GetUser(userId)         // synchronous
+var ordersResult = await (
+    from user in _userService.GetUser(userId)               // synchronous
     from orders in _orderService.GetOrdersAsync(user)       // asynchronous
-    select orders;
+    select orders);
 ```
 
 
@@ -331,10 +331,10 @@ This overload makes a query with more than one `from` clause that selects an [Er
 
 ### Examples
 ```csharp
-var result =
-    await from user in _userService.GetUserAsync(userId)
+var result = await (
+    from user in _userService.GetUserAsync(userId)
     from order in _orderService.GetOrderAsync(user, orderId)
-    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped.");
+    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped."));
 ```
 
 
@@ -383,10 +383,10 @@ This overload makes a query with more than one `from` clause that selects an [Er
 
 ### Examples
 ```csharp
-var result =
-    await from user in _userService.GetUserAsync(userId)
+var result = await (
+    from user in _userService.GetUserAsync(userId)
     from order in _orderService.GetOrder(user, orderId)
-    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped.");
+    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped."));
 ```
 
 
@@ -436,10 +436,10 @@ This overload makes a query with more than one `from` clause that selects an [Er
 
 ### Examples
 ```csharp
-var result =
-    await from user in _userService.GetUser(userId)
+var result = await (
+    from user in _userService.GetUser(userId)
     from order in _orderService.GetOrderAsync(user, orderId)
-    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped.");
+    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped."));
 ```
 
 
@@ -2512,12 +2512,12 @@ This method is used to enable LINQ query syntax for [ValueTask](https://learn.mi
 
 ### Examples
 ```csharp
-var emailResult =
-    await from addUser in _validationService.ValidateUserDataAsync(addUserRequest)
+var emailResult = await (
+    from addUser in _validationService.ValidateUserDataAsync(addUserRequest)
     from user in _userService.CreateUserAsync(addUser)
     from userGroup in _groupService.AddUserToGroupAsync(user)
     from sendWelcomeEmailResult in _emailService.SendWelcomeEmailAsync(user)
-    select sendWelcomeEmailResult;
+    select sendWelcomeEmailResult);
 ```
 
 
@@ -2569,10 +2569,10 @@ This overload enables a query in which an asynchronous `from` clause is followed
 
 ### Examples
 ```csharp
-var addressResult =
-    await from user in _userService.GetUserAsync(userId)    // asynchronous
+var addressResult = await (
+    from user in _userService.GetUserAsync(userId)          // asynchronous
     from address in _addressService.GetAddress(user)        // synchronous
-    select address;
+    select address);
 ```
 
 
@@ -2624,10 +2624,10 @@ This overload enables a query in which a synchronous `from` clause is followed b
 
 ### Examples
 ```csharp
-var ordersResult =
-    await from user in _userService.GetUser(userId)         // synchronous
+var ordersResult = await (
+    from user in _userService.GetUser(userId)               // synchronous
     from orders in _orderService.GetOrdersAsync(user)       // asynchronous
-    select orders;
+    select orders);
 ```
 
 
@@ -2676,10 +2676,10 @@ This overload makes a query with more than one `from` clause that selects an [Er
 
 ### Examples
 ```csharp
-var result =
-    await from user in _userService.GetUserAsync(userId)
+var result = await (
+    from user in _userService.GetUserAsync(userId)
     from order in _orderService.GetOrderAsync(user, orderId)
-    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped.");
+    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped."));
 ```
 
 
@@ -2728,10 +2728,10 @@ This overload makes a query with more than one `from` clause that selects an [Er
 
 ### Examples
 ```csharp
-var result =
-    await from user in _userService.GetUserAsync(userId)
+var result = await (
+    from user in _userService.GetUserAsync(userId)
     from order in _orderService.GetOrder(user, orderId)
-    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped.");
+    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped."));
 ```
 
 
@@ -2780,10 +2780,10 @@ This overload makes a query with more than one `from` clause that selects an [Er
 
 ### Examples
 ```csharp
-var result =
-    await from user in _userService.GetUser(userId)
+var result = await (
+    from user in _userService.GetUser(userId)
     from order in _orderService.GetOrderAsync(user, orderId)
-    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped.");
+    select Error.Conflict(typeUri, $"The order {order.Number} is already shipped."));
 ```
 
 
