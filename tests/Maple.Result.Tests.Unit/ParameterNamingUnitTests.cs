@@ -34,8 +34,8 @@ public sealed class ParameterNamingUnitTests
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             .SelectMany(m => m.GetParameters().Select(p => (Method: m, Parameter: p)))
             .Where(x => IsAsynchronousAction(x.Parameter.ParameterType)
-                        && !QueryPatternNames.Contains(x.Parameter.Name)
-                        && !(x.Parameter.Name!.EndsWith("Action", StringComparison.Ordinal) || x.Parameter.Name == "action"))
+                && !QueryPatternNames.Contains(x.Parameter.Name)
+                && !(x.Parameter.Name!.EndsWith("Action", StringComparison.Ordinal) || x.Parameter.Name == "action"))
             .Select(x => $"{x.Method.DeclaringType!.Name}.{x.Method.Name}({x.Parameter.ParameterType.Name} {x.Parameter.Name})")
             .Distinct()
             .ToList();
@@ -57,7 +57,8 @@ public sealed class ParameterNamingUnitTests
             .SelectMany(x => x.Parameters
                 .Where(p => p.Name!.EndsWith("emplateId", StringComparison.Ordinal))
                 .Select(p => (x.Method, TemplateId: p, Values: x.Parameters.FirstOrDefault(v => IsTemplateValues(v.ParameterType)))))
-            .Where(x => x.Values is not null && x.Values.Name != ExpectedValuesName(x.TemplateId.Name!))
+            .Where(x => x.Values is not null
+                && x.Values.Name != ExpectedValuesName(x.TemplateId.Name!))
             .Select(x => $"{x.Method.DeclaringType!.Name}.{x.Method.Name}({x.TemplateId.Name}, {x.Values!.Name})")
             .Distinct()
             .ToList();
@@ -85,18 +86,23 @@ public sealed class ParameterNamingUnitTests
         var returned = type.GetGenericArguments()[^1];
 
         return returned == typeof(Task)
-               || returned == typeof(ValueTask)
-               || (returned.IsGenericParameter && returned.GetGenericParameterConstraints().Any(c => c == typeof(Task) || c == typeof(IEquatable<ValueTask>)));
+            || returned == typeof(ValueTask)
+            || (returned.IsGenericParameter
+                && returned.GetGenericParameterConstraints()
+                    .Any(c => c == typeof(Task)
+                        || c == typeof(IEquatable<ValueTask>)));
     }
 
     private static bool IsFunction(Type type)
     {
-        return type.IsGenericType && type.GetGenericTypeDefinition().FullName!.StartsWith("System.Func`", StringComparison.Ordinal);
+        return type.IsGenericType
+            && type.GetGenericTypeDefinition().FullName!.StartsWith("System.Func`", StringComparison.Ordinal);
     }
 
     private static bool IsTemplateValues(Type type)
     {
-        return type == typeof(ReadOnlySpan<(string, object?)>) || type == typeof(IEnumerable<KeyValuePair<string, object?>>);
+        return type == typeof(ReadOnlySpan<(string, object?)>)
+            || type == typeof(IEnumerable<KeyValuePair<string, object?>>);
     }
 
     #endregion

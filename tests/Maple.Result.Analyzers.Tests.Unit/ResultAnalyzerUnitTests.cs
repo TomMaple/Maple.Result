@@ -86,7 +86,8 @@ public sealed class ResultAnalyzerUnitTests
     [InlineData(Rules.DiscardedResultId, "GetResult();")]
     [InlineData(Rules.InvalidPointerSegmentId, "var p = ErrorDetail.Pointer(\"items\", 1.5);")]
     [InlineData(Rules.UnwritableMetadataKeyId, "var m = Metadata.Empty.With(\"title\", 1);")]
-    [InlineData(Rules.UnwritableMetadataValueId, "new MetadataTypeRegistry().Register<Version>(v => v.ToString(), Version.Parse); var m = Metadata.Empty.With(\"a\", new Uri(\"a:b\"));")]
+    [InlineData(Rules.UnwritableMetadataValueId,
+        "new MetadataTypeRegistry().Register<Version>(v => v.ToString(), Version.Parse); var m = Metadata.Empty.With(\"a\", new Uri(\"a:b\"));")]
     public void Analyze_WarningRuleDisabledByAPragma_ReportsNothing(string id, string statement)
     {
         // Arrange
@@ -123,7 +124,9 @@ public sealed class ResultAnalyzerUnitTests
     [InlineData(Rules.DiscardedResultId, "Load();")]
     [InlineData(Rules.InvalidPointerSegmentId, "var p = ErrorDetail.Pointer(\"items\", 1.5);")]
     [InlineData(Rules.UnwritableMetadataKeyId, "var m = Metadata.Empty.With(\"title\", 1);")]
-    [InlineData(Rules.UnwritableMetadataValueId, "new MetadataTypeRegistry().Register<System.Version>(v => v.ToString(), System.Version.Parse); var m = Metadata.Empty.With(\"a\", new System.Uri(\"a:b\"));")]
+    [InlineData(Rules.UnwritableMetadataValueId,
+        "new MetadataTypeRegistry().Register<System.Version>(v => v.ToString(), System.Version.Parse); "
+        + "var m = Metadata.Empty.With(\"a\", new System.Uri(\"a:b\"));")]
     public void Analyze_WarningRuleSuppressedByTheCompilationOptions_ReportsNothing(string id, string statement)
     {
         // Arrange
@@ -160,7 +163,9 @@ public sealed class ResultAnalyzerUnitTests
     [InlineData("Load();")]
     [InlineData("var p = ErrorDetail.Pointer(\"items\", 1.5);")]
     [InlineData("var m = Metadata.Empty.With(\"title\", 1);")]
-    [InlineData("new MetadataTypeRegistry().Register<System.Version>(v => v.ToString(), System.Version.Parse); var m = Metadata.Empty.With(\"a\", new System.Uri(\"a:b\"));")]
+    [InlineData(
+        "new MetadataTypeRegistry().Register<System.Version>(v => v.ToString(), System.Version.Parse); "
+        + "var m = Metadata.Empty.With(\"a\", new System.Uri(\"a:b\"));")]
     public void Analyze_WarningRuleInGeneratedCode_ReportsNothing(string statement)
     {
         // Arrange

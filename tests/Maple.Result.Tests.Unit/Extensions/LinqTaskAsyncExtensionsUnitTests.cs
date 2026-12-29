@@ -431,6 +431,7 @@ public sealed class LinqTaskAsyncExtensionsUnitTests
 
         static Task<Result<int>> Function1(int value)
             => Task.FromResult(Result.FromValue(value + 10));
+
         static Task<Result<string>> Function2(int value)
             => Task.FromResult(Result.FromValue(value.ToString()));
 

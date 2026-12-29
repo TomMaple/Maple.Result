@@ -583,7 +583,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(_ => { called = true; return Result.FromValue(-1); });
+        var result = await sut.ElseAsync(_ =>
+        {
+            called = true;
+            return Result.FromValue(-1);
+        });
 
         // Assert
         result.Value.ShouldBe(5);
@@ -612,7 +616,12 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var sut = new ValueTask<Result<int>>(source.Task);
 
         // Act
-        var task = sut.ElseAsync(_ => { called = true; return Result.FromValue(-1); });
+        var task = sut.ElseAsync(_ =>
+        {
+            called = true;
+            return Result.FromValue(-1);
+        });
+
         var calledBeforeCompletion = called;
         source.SetResult(Result<int>.FromError(SyncTestError));
         await task;
@@ -627,7 +636,8 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var overloads = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ElseAsyncExtensions))
-            .Where(m => m.Name == "ElseAsync" && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
+            .Where(m => m.Name == "ElseAsync"
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
             .ToList();
 
         // Assert
@@ -640,15 +650,18 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var overloads = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ElseAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
-                        && m.GetParameters().Where(p => p.ParameterType.Name.StartsWith("Func`", StringComparison.Ordinal))
-                            .All(p => OverloadReflectionHelper.IsTaskFunction(p.ParameterType))
-                        && m.GetParameters().Any(p => OverloadReflectionHelper.IsTaskFunction(p.ParameterType)))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                && m.GetParameters()
+                    .Where(p => p.ParameterType.Name.StartsWith("Func`", StringComparison.Ordinal))
+                    .All(p => OverloadReflectionHelper.IsTaskFunction(p.ParameterType))
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsTaskFunction(p.ParameterType)))
             .ToList();
 
         // Assert
         overloads.Count.ShouldBe(4);
-        overloads.ShouldAllBe(m => m.Name == "ElseAsync" && OverloadReflectionHelper.Priority(m) == 1);
+        overloads.ShouldAllBe(m => m.Name == "ElseAsync"
+            && OverloadReflectionHelper.Priority(m) == 1);
     }
 
     // An async lambda binds to the overloads whose delegates return a Task, on every receiver (#226): on a ValueTask of a
@@ -658,8 +671,9 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var priorities = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ElseAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
-                        && OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                && OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
@@ -673,8 +687,9 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var priorities = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ElseAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
-                        && OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                && OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
@@ -688,9 +703,10 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
     {
         // Act
         var priorities = OverloadReflectionHelper.ValueTaskPartMethods(typeof(ElseAsyncExtensions))
-            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
-                        && !OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType)
-                        && !OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
+            .Where(m => m.GetParameters()[0].ParameterType is { IsGenericType: true } receiver
+                && receiver.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                && !OverloadReflectionHelper.IsTaskFunction(m.GetParameters()[1].ParameterType)
+                && !OverloadReflectionHelper.IsValueTaskFunction(m.GetParameters()[1].ParameterType))
             .Select(OverloadReflectionHelper.Priority)
             .ToList();
 
@@ -729,7 +745,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(_ => { called = true; return new ValueTask<int>(-1); });
+        var result = await sut.ElseAsync(_ =>
+        {
+            called = true;
+            return new ValueTask<int>(-1);
+        });
 
         // Assert
         result.ShouldBeSameAs(sut);
@@ -771,7 +791,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(_ => { called = true; return new ValueTask<Error>(ReplacementError); });
+        var result = await sut.ElseAsync(_ =>
+        {
+            called = true;
+            return new ValueTask<Error>(ReplacementError);
+        });
 
         // Assert
         result.ShouldBeSameAs(sut);
@@ -799,7 +823,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(_ => { called = true; return new ValueTask<Error>(ReplacementError); });
+        var result = await sut.ElseAsync(_ =>
+        {
+            called = true;
+            return new ValueTask<Error>(ReplacementError);
+        });
 
         // Assert
         result.ShouldBeSameAs(sut);
@@ -829,7 +857,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(_ => { called = true; return new ValueTask<int>(-1); });
+        var result = await sut.ElseAsync(_ =>
+        {
+            called = true;
+            return new ValueTask<int>(-1);
+        });
 
         // Assert
         result.ShouldBeSameAs(original);
@@ -857,7 +889,9 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var sut = new ValueTask<Result<int>>(Result<int>.FromError(FailedError));
 
         // Act
-        var result = await sut.ElseAsync(e => new ValueTask<Error>(e == FailedError ? ReplacementError : e));
+        var result = await sut.ElseAsync(e => new ValueTask<Error>(e == FailedError
+            ? ReplacementError
+            : e));
 
         // Assert
         result.Error.ShouldBe(ReplacementError);
@@ -872,7 +906,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(_ => { called = true; return new ValueTask<Error>(ReplacementError); });
+        var result = await sut.ElseAsync(_ =>
+        {
+            called = true;
+            return new ValueTask<Error>(ReplacementError);
+        });
 
         // Assert
         result.ShouldBeSameAs(original);
@@ -902,7 +940,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(_ => { called = true; return new ValueTask<Error>(ReplacementError); });
+        var result = await sut.ElseAsync(_ =>
+        {
+            called = true;
+            return new ValueTask<Error>(ReplacementError);
+        });
 
         // Assert
         result.ShouldBeSameAs(original);
@@ -936,7 +978,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(e => { called = true; return Task.FromResult(Result<int>.FromValue(9)); });
+        var result = await sut.ElseAsync(e =>
+        {
+            called = true;
+            return Task.FromResult(Result<int>.FromValue(9));
+        });
 
         // Assert
         result.Value.ShouldBe(5);
@@ -964,7 +1010,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(e => { called = true; return Task.FromResult(9); });
+        var result = await sut.ElseAsync(e =>
+        {
+            called = true;
+            return Task.FromResult(9);
+        });
 
         // Assert
         result.Value.ShouldBe(5);
@@ -992,7 +1042,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(e => { called = true; return Task.FromResult(OtherKindReplacement); });
+        var result = await sut.ElseAsync(e =>
+        {
+            called = true;
+            return Task.FromResult(OtherKindReplacement);
+        });
 
         // Assert
         result.Value.ShouldBe(5);
@@ -1020,7 +1074,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         var called = false;
 
         // Act
-        var result = await sut.ElseAsync(e => { called = true; return Task.FromResult(OtherKindReplacement); });
+        var result = await sut.ElseAsync(e =>
+        {
+            called = true;
+            return Task.FromResult(OtherKindReplacement);
+        });
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -1047,7 +1105,11 @@ public sealed class ElseValueTaskAsyncExtensionsUnitTests
         async Task Run()
         {
             var sut = new ValueTask<Result<int>>(source.Task);
-            _ = await sut.ElseAsync(e => { called = true; return Task.FromResult(0); });
+            _ = await sut.ElseAsync(e =>
+            {
+                called = true;
+                return Task.FromResult(0);
+            });
         }
     }
 

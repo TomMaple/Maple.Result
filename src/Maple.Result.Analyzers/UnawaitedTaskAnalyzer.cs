@@ -51,14 +51,22 @@ public sealed class UnawaitedTaskAnalyzer : ResultAnalyzer
 
         foreach (var argument in invocation.Arguments)
         {
-            if (!DelegateArgument.TryCreate(argument, context.CancellationToken, out var function) || !function.Invoke.ReturnsVoid)
+            if (!DelegateArgument.TryCreate(argument, context.CancellationToken, out var function)
+                || !function.Invoke.ReturnsVoid)
+            {
                 continue;
+            }
 
             // An assignment stores the task (x => _ = SaveAsync(x), x => last = SaveAsync(x)), so it is not lost.
-            var returnsTask = function.ExpressionBody is not null && !function.IsAssignment && types.IsTask(function.ReturnedType);
+            var returnsTask = function.ExpressionBody is not null
+                && !function.IsAssignment
+                && types.IsTask(function.ReturnedType);
 
-            if (!function.IsAsyncLambda && !returnsTask)
+            if (!function.IsAsyncLambda
+                && !returnsTask)
+            {
                 continue;
+            }
 
             var what = function.IsAsyncLambda
                 ? "this async lambda becomes async void and"
@@ -72,12 +80,14 @@ public sealed class UnawaitedTaskAnalyzer : ResultAnalyzer
                 ? KeepingMethod(invocation, function, types) ?? method.Name + "Async"
                 : null;
 
-            var nameLocations = ImmutableArray.Create(CalledName(invocation).GetLocation());
+            var nameLocation = CalledName(invocation).GetLocation();
+            var nameLocations = ImmutableArray.Create(nameLocation);
             var advice = newName is null
                 ? Advice(method)
                 : "Use " + newName;
 
-            var diagnostic = Diagnostic.Create(Rules.UnawaitedTask, location, nameLocations, RenameTo(invocation, newName), method.Name, what, advice);
+            var properties = RenameTo(invocation, newName);
+            var diagnostic = Diagnostic.Create(Rules.UnawaitedTask, location, nameLocations, properties, method.Name, what, advice);
             context.ReportDiagnostic(diagnostic);
         }
     }
@@ -95,15 +105,20 @@ public sealed class UnawaitedTaskAnalyzer : ResultAnalyzer
             return null;
 
         var resultType = ReceiverArgument(invocation)?.Value.Type;
-        var isTheValue = IsResultUsed(invocation) && SymbolEqualityComparer.Default.Equals(awaited, types.ResultValue(resultType));
+        var valueType = types.ResultValue(resultType);
+        var isTheValue = IsResultUsed(invocation)
+            && SymbolEqualityComparer.Default.Equals(awaited, valueType);
 
         return invocation.TargetMethod.Name switch
         {
-            "IfSuccess" when types.IsResultOrError(awaited) || isTheValue => "ThenAsync",
+            "IfSuccess" when types.IsResultOrError(awaited)
+                || isTheValue => "ThenAsync",
 
             // ElseAsync takes an Error, the type of the result itself or its value; a result of another type cannot replace the result.
-            "IfError" when !types.IsResult(awaited) && types.IsResultOrError(awaited) => "ElseAsync",
-            "IfError" when SymbolEqualityComparer.Default.Equals(awaited, resultType) || isTheValue => "ElseAsync",
+            "IfError" when !types.IsResult(awaited)
+                && types.IsResultOrError(awaited) => "ElseAsync",
+            "IfError" when SymbolEqualityComparer.Default.Equals(awaited, resultType)
+                || isTheValue => "ElseAsync",
             _ => null,
         };
     }

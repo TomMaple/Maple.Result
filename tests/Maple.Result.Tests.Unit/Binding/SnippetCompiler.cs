@@ -130,12 +130,14 @@ internal sealed class SnippetResult(CSharpCompilation compilation, SyntaxTree tr
     public string BoundMethod(string methodName)
     {
         var model = compilation.GetSemanticModel(tree);
-        var invocation = tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()
+        var invocation = tree.GetRoot()
+            .DescendantNodes()
+            .OfType<InvocationExpressionSyntax>()
             .First(i => i.Expression.ToString().EndsWith(methodName, StringComparison.Ordinal)
-                        || i.Expression.ToString().Contains(methodName + "<", StringComparison.Ordinal));
+                || i.Expression.ToString().Contains(methodName + "<", StringComparison.Ordinal));
 
         var symbol = model.GetSymbolInfo(invocation).Symbol as IMethodSymbol
-                     ?? throw new InvalidOperationException($"The call of {methodName} did not bind to a method.");
+            ?? throw new InvalidOperationException($"The call of {methodName} did not bind to a method.");
 
         return symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat);
     }

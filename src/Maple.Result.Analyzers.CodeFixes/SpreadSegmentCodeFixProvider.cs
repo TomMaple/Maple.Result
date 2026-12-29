@@ -73,6 +73,7 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
                 Title,
                 cancellationToken => SpreadAsync(context.Document, segments, cancellationToken),
                 equivalenceKey: Title);
+
             context.RegisterCodeFix(action, diagnostic);
         }
     }
@@ -89,7 +90,8 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
         {
             var type = semanticModel.GetTypeInfo(expression, cancellationToken).Type;
 
-            return type is not null && PointerSegments.Classify(compilation, type) == PointerSegmentKind.Collection;
+            return type is not null
+                && PointerSegments.Classify(compilation, type) == PointerSegmentKind.Collection;
         }
 
         CollectionElementSyntax ToElement(ExpressionSyntax expression)
@@ -120,6 +122,7 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
             var elements = collection.Elements.Select(element => element is ExpressionElementSyntax expressionElement
                 ? ToElement(expressionElement.Expression)
                 : element);
+
             var separators = collection.Elements.GetSeparators();
             var elementList = SyntaxFactory.SeparatedList(elements, separators);
 
@@ -150,7 +153,6 @@ public sealed class SpreadSegmentCodeFixProvider : CodeFixProvider
     private static SyntaxToken Token(SyntaxKind kind)
     {
         var noTrivia = SyntaxFactory.TriviaList();
-
         return SyntaxFactory.Token(noTrivia, kind, noTrivia);
     }
 

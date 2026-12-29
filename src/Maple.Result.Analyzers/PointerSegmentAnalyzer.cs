@@ -88,6 +88,7 @@ public sealed class PointerSegmentAnalyzer : ResultAnalyzer
                 var properties = isCollection
                     ? SpreadProperties
                     : ImmutableDictionary<string, string?>.Empty;
+
                 var hint = isCollection
                     ? SpreadHint
                     : OtherTypeHint;

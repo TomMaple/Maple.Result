@@ -51,8 +51,12 @@ public sealed class IgnoredValueAnalyzer : ResultAnalyzer
             _ => null,
         };
 
-        if (newName is null || !types.IsLibraryMember(method) || !IsResultUsed(invocation))
+        if (newName is null
+            || !types.IsLibraryMember(method)
+            || !IsResultUsed(invocation))
+        {
             return;
+        }
 
         // The receiver is a result or a task of one, so the function is the only delegate among the arguments.
         var receiverType = ReceiverArgument(invocation)?.Value.Type;
@@ -64,28 +68,37 @@ public sealed class IgnoredValueAnalyzer : ResultAnalyzer
                 lastDelegate = candidate;
         }
 
-        var valueType = types.ResultValue(types.AwaitedValue(receiverType) ?? receiverType);
+        var resultType = types.AwaitedValue(receiverType) ?? receiverType;
+        var valueType = types.ResultValue(resultType);
 
-        if (valueType is null || lastDelegate is not { IsAssignment: false } function)
+        if (valueType is null
+            || lastDelegate is not { IsAssignment: false } function)
+        {
             return;
+        }
 
         // A task that a delegate without a value discards is MR0002, which also names the method that keeps what the task returns.
-        if (function.Invoke.ReturnsVoid && (function.IsAsyncLambda || types.IsTask(function.ReturnedType)))
+        if (function.Invoke.ReturnsVoid
+            && (function.IsAsyncLambda || types.IsTask(function.ReturnedType)))
+        {
             return;
+        }
 
         // The overloads for a ValueTask with a value name the type of that value, whatever the form of the function (#289). Otherwise
         // it is the type of the expression body, awaited when it is a task; a block body has none.
         var returned = types.AwaitedValue(function.Invoke.ReturnType)
-                       ?? (function.IsAsyncLambda
-                           ? function.ReturnedType
-                           : types.AwaitedValue(function.ReturnedType) ?? function.ReturnedType);
+            ?? (function.IsAsyncLambda
+                ? function.ReturnedType
+                : types.AwaitedValue(function.ReturnedType) ?? function.ReturnedType);
 
         if (!SymbolEqualityComparer.Default.Equals(returned, valueType))
             return;
 
         var location = (function.ExpressionBody ?? function.Syntax).GetLocation();
-        var nameLocations = ImmutableArray.Create(CalledName(invocation).GetLocation());
-        var diagnostic = Diagnostic.Create(Rules.IgnoredValue, location, nameLocations, RenameTo(invocation, newName), method.Name, newName);
+        var nameLocation = CalledName(invocation).GetLocation();
+        var nameLocations = ImmutableArray.Create(nameLocation);
+        var properties = RenameTo(invocation, newName);
+        var diagnostic = Diagnostic.Create(Rules.IgnoredValue, location, nameLocations, properties, method.Name, newName);
         context.ReportDiagnostic(diagnostic);
     }
 

@@ -119,7 +119,7 @@ public static partial class Rules
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "The implicit conversion from a value to Result<T> was applied to a task, a result or an Error, because T is object or one of their base "
-                     + "types. The result is successful and holds the task, the result or the Error as its value.",
+        + "types. The result is successful and holds the task, the result or the Error as its value.",
         helpLinkUri: HelpLinkBase + ConvertedResultValueId + ".md",
         customTags: ErrorTags);
 
@@ -143,7 +143,7 @@ public static partial class Rules
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "IfSuccess, IfError, Switch and their asynchronous forms run a function for its side effect and ignore what it returns. "
-                     + "A function that returns a result or an Error is therefore never checked.",
+        + "A function that returns a result or an Error is therefore never checked.",
         helpLinkUri: HelpLinkBase + DroppedResultId + ".md",
         customTags: ErrorTags);
 
@@ -156,7 +156,7 @@ public static partial class Rules
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "Since version 3, IfSuccess and IfError only run side effects. A function that returns a value of the type of the result’s value, "
-                     + "in a call whose result is used, is what version 2 code wrote to transform the result.",
+        + "in a call whose result is used, is what version 2 code wrote to transform the result.",
         helpLinkUri: HelpLinkBase + IgnoredValueId + ".md");
 
     internal static readonly DiagnosticDescriptor InferredResultValue = new(
@@ -167,7 +167,7 @@ public static partial class Rules
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "The method stores what the function returns as the value of the result. A task stored this way is never awaited. "
-                     + "To keep it on purpose, name the type arguments or wrap it with Result.FromValue.",
+        + "To keep it on purpose, name the type arguments or wrap it with Result.FromValue.",
         helpLinkUri: HelpLinkBase + InferredResultValueId + ".md",
         customTags: ErrorTags);
 
@@ -180,8 +180,8 @@ public static partial class Rules
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "ErrorDetail.Pointer takes its segments as objects, so a segment of any type compiles, and one that is not a string or a built-in "
-                     + "integer makes it throw an ArgumentException, e.g., in the code that builds a validation error. A collection is one segment when it "
-                     + "is passed with other segments, or when no overload takes it (e.g., a List<int>).",
+        + "integer makes it throw an ArgumentException, e.g., in the code that builds a validation error. A collection is one segment when it "
+        + "is passed with other segments, or when no overload takes it (e.g., a List<int>).",
         helpLinkUri: HelpLinkBase + InvalidPointerSegmentId + ".md");
 
     internal static readonly DiagnosticDescriptor UnawaitedTask = new(
@@ -192,7 +192,7 @@ public static partial class Rules
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "A function that returns a task, or an async lambda, was converted to a delegate that returns nothing. "
-                     + "The task is discarded: the method returns before it completes, and its exception is lost.",
+        + "The task is discarded: the method returns before it completes, and its exception is lost.",
         helpLinkUri: HelpLinkBase + UnawaitedTaskId + ".md",
         customTags: ErrorTags);
 
@@ -206,7 +206,7 @@ public static partial class Rules
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "Each metadata value is a member of its own in a problem details response. A value whose key is the name of a member of the format "
-                     + "(e.g., title), is empty, or starts or ends with white space stays in the error and is left out of the response, without an exception.",
+        + "(e.g., title), is empty, or starts or ends with white space stays in the error and is left out of the response, without an exception.",
         helpLinkUri: HelpLinkBase + UnwritableMetadataKeyId + ".md");
 
     internal static readonly DiagnosticDescriptor UnwritableMetadataValue = new(
@@ -219,8 +219,8 @@ public static partial class Rules
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "A metadata value of any type is stored, but only a value of a built-in type, an enum, a registered type, or a list or a dictionary of "
-                     + "them is written to a response and for another process. Any other value is left out, without an exception. The rule is active in "
-                     + "a project that registers a type, and needs all its registrations, so it reports when the project is built.",
+        + "them is written to a response and for another process. Any other value is left out, without an exception. The rule is active in "
+        + "a project that registers a type, and needs all its registrations, so it reports when the project is built.",
         helpLinkUri: HelpLinkBase + UnwritableMetadataValueId + ".md",
         customTags: WellKnownDiagnosticTags.CompilationEnd);
 

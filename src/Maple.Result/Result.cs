@@ -299,8 +299,8 @@ public sealed record Result<T> : IOperationResult
             if (Error is not null)
             {
                 throw new InvalidOperationException(
-                    $"The result has no value, because the operation failed with the error ‘{Error.Title}’ (type ‘{Error.TypeUri}’). " +
-                    $"Check {nameof(IsSuccess)} or {nameof(IsError)} before reading {nameof(Value)}, or use {nameof(TryGetValue)}.");
+                    $"The result has no value, because the operation failed with the error ‘{Error.Title}’ (type ‘{Error.TypeUri}’). "
+                    + $"Check {nameof(IsSuccess)} or {nameof(IsError)} before reading {nameof(Value)}, or use {nameof(TryGetValue)}.");
             }
 
             return _value;

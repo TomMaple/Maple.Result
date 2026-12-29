@@ -50,7 +50,9 @@ public sealed partial record Result
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
     /// </param>
     /// <returns>A successful <see cref="Result" /> if the <paramref name="action" /> completes; otherwise, a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     public static Result Try(Action action, Func<Exception, Error?> mapException)
     {
         return Try<Exception>(action, mapException);
@@ -84,7 +86,9 @@ public sealed partial record Result
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
     /// </param>
     /// <returns>A successful <see cref="Result" /> if the <paramref name="action" /> completes; otherwise, a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     public static Result Try<TException>(Action action, Func<TException, Error?> mapException)
         where TException : Exception
     {
@@ -132,7 +136,9 @@ public sealed partial record Result
     /// <returns>
     ///     A successful <see cref="Result{T}" /> with the value of the <paramref name="function" />; otherwise, a failed one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     public static Result<T> Try<T>(Func<T> function, Func<Exception, Error?> mapException)
     {
         return Try<T, Exception>(function, mapException);
@@ -163,7 +169,9 @@ public sealed partial record Result
     /// <returns>
     ///     A successful <see cref="Result{T}" /> with the value of the <paramref name="function" />; otherwise, a failed one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     public static Result<T> Try<T, TException>(Func<T> function, Func<TException, Error?> mapException)
         where TException : Exception
     {
@@ -218,8 +226,12 @@ public sealed partial record Result
     ///     <c>await</c>, on the captured context (e.g., the UI thread); <see langword="false" /> to run them on any thread;
     ///     <see langword="null" /> (the default) to use <see cref="ResultConfiguration.ContinueOnCapturedContext" />.
     /// </param>
-    /// <returns>A task with a successful <see cref="Result" /> if the <paramref name="action" /> completes; otherwise, a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <returns>
+    ///     A task with a successful <see cref="Result" /> if the <paramref name="action" /> completes; otherwise, a failed one with the mapped error.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="action" /> returns a <see langword="null" /> task.</exception>
     [OverloadResolutionPriority(1)]
     public static Task<Result> TryAsync(Func<Task> action, Func<Exception, Error?> mapException, bool? continueOnCapturedContext = null)
@@ -256,8 +268,12 @@ public sealed partial record Result
     ///     <c>await</c>, on the captured context; <see langword="false" /> to run them on any thread; <see langword="null" /> (the default) to use
     ///     <see cref="ResultConfiguration.ContinueOnCapturedContext" />.
     /// </param>
-    /// <returns>A task with a successful <see cref="Result" /> if the <paramref name="action" /> completes; otherwise, a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <returns>
+    ///     A task with a successful <see cref="Result" /> if the <paramref name="action" /> completes; otherwise, a failed one with the mapped error.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="action" /> returns a <see langword="null" /> task.</exception>
     [OverloadResolutionPriority(1)]
     public static Task<Result> TryAsync<TException>(
@@ -334,7 +350,9 @@ public sealed partial record Result
     ///     A task with a successful <see cref="Result{T}" /> with the value of the <paramref name="function" />; otherwise, a failed one with the
     ///     mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> task.</exception>
     [OverloadResolutionPriority(1)]
     public static Task<Result<T>> TryAsync<T>(Func<Task<T>> function, Func<Exception, Error?> mapException, bool? continueOnCapturedContext = null)
@@ -370,7 +388,9 @@ public sealed partial record Result
     ///     A task with a successful <see cref="Result{T}" /> with the value of the <paramref name="function" />; otherwise, a failed one with the
     ///     mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> task.</exception>
     [OverloadResolutionPriority(1)]
     public static Task<Result<T>> TryAsync<T, TException>(
@@ -449,7 +469,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents a successful <see cref="Result" /> if the <paramref name="action" /> completes; otherwise, a
     ///     failed one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     public static ValueTask<Result> TryAsync(Func<ValueTask> action, Func<Exception, Error?> mapException, bool? continueOnCapturedContext = null)
     {
         return TryAsync<Exception>(action, mapException, continueOnCapturedContext);
@@ -479,7 +501,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents a successful <see cref="Result" /> if the <paramref name="action" /> completes; otherwise, a
     ///     failed one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="action" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     public static ValueTask<Result> TryAsync<TException>(
         Func<ValueTask> action,
         Func<TException, Error?> mapException,
@@ -540,7 +564,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents a successful <see cref="Result{T}" /> with the value of the <paramref name="function" />;
     ///     otherwise, a failed one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     public static ValueTask<Result<T>> TryAsync<T>(Func<ValueTask<T>> function, Func<Exception, Error?> mapException, bool? continueOnCapturedContext = null)
     {
         return TryAsync<T, Exception>(function, mapException, continueOnCapturedContext);
@@ -573,7 +599,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents a successful <see cref="Result{T}" /> with the value of the <paramref name="function" />;
     ///     otherwise, a failed one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     public static ValueTask<Result<T>> TryAsync<T, TException>(
         Func<ValueTask<T>> function,
         Func<TException, Error?> mapException,
@@ -634,7 +662,9 @@ public sealed partial record Result
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
     /// </param>
     /// <returns>The <see cref="Result" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns <see langword="null" />.</exception>
     public static Result Try(Func<Result> function, Func<Exception, Error?> mapException)
     {
@@ -652,7 +682,8 @@ public sealed partial record Result
     ///         argument explicitly to keep the nested result (e.g., <c>Result.Try&lt;Result&lt;int&gt;&gt;(…)</c>).
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it.
     ///     </para>
     ///     <para>
     ///         A function that returns <see langword="null" /> throws an <see cref="InvalidOperationException" />; it is not mapped.
@@ -665,7 +696,9 @@ public sealed partial record Result
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
     /// </param>
     /// <returns>The <see cref="Result" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns <see langword="null" />.</exception>
     public static Result Try<TException>(Func<Result> function, Func<TException, Error?> mapException)
         where TException : Exception
@@ -715,7 +748,9 @@ public sealed partial record Result
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
     /// </param>
     /// <returns>The <see cref="Result{T}" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns <see langword="null" />.</exception>
     public static Result<T> Try<T>(Func<Result<T>> function, Func<Exception, Error?> mapException)
     {
@@ -733,7 +768,8 @@ public sealed partial record Result
     ///         argument explicitly to keep the nested result (e.g., <c>Result.Try&lt;Result&lt;int&gt;&gt;(…)</c>).
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it.
     ///     </para>
     ///     <para>
     ///         A function that returns <see langword="null" /> throws an <see cref="InvalidOperationException" />; it is not mapped.
@@ -747,7 +783,9 @@ public sealed partial record Result
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
     /// </param>
     /// <returns>The <see cref="Result{T}" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns <see langword="null" />.</exception>
     public static Result<T> Try<T, TException>(Func<Result<T>> function, Func<TException, Error?> mapException)
         where TException : Exception
@@ -796,7 +834,9 @@ public sealed partial record Result
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
     /// </param>
     /// <returns>A failed <see cref="Result" /> with the <see cref="Error" /> returned by the <paramref name="function" />, or with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns <see langword="null" />.</exception>
     public static Result Try(Func<Error> function, Func<Exception, Error?> mapException)
     {
@@ -814,7 +854,8 @@ public sealed partial record Result
     ///         argument explicitly to keep the nested result (e.g., <c>Result.Try&lt;Result&lt;int&gt;&gt;(…)</c>).
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it.
     ///     </para>
     ///     <para>
     ///         A function that returns <see langword="null" /> throws an <see cref="InvalidOperationException" />; it is not mapped.
@@ -827,7 +868,9 @@ public sealed partial record Result
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
     /// </param>
     /// <returns>A failed <see cref="Result" /> with the <see cref="Error" /> returned by the <paramref name="function" />, or with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns <see langword="null" />.</exception>
     public static Result Try<TException>(Func<Error> function, Func<TException, Error?> mapException)
         where TException : Exception
@@ -870,14 +913,18 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the
+    ///         function throws before returning its task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> result throws an <see cref="InvalidOperationException" />;
+    ///         it is not mapped. The arguments are checked when the method is called.
     ///     </para>
     /// </remarks>
-    /// <param name="function">The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be <see langword="null" />.</param>
+    /// <param name="function">
+    ///     The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be
+    ///     <see langword="null" />.
+    /// </param>
     /// <param name="mapException">
     ///     The function that creates the <see cref="Error" /> from the exception, or returns <see langword="null" /> to decline it:
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
@@ -888,7 +935,9 @@ public sealed partial record Result
     ///     <see cref="ResultConfiguration.ContinueOnCapturedContext" />.
     /// </param>
     /// <returns>A task with the <see cref="Result" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     ///     If the <paramref name="function" /> returns a <see langword="null" /> task or a <see langword="null" /> result.
     /// </exception>
@@ -909,15 +958,20 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its
+    ///         task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> result throws an <see cref="InvalidOperationException" />;
+    ///         it is not mapped. The arguments are checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <typeparam name="TException">The type of the exceptions to map; other exceptions propagate.</typeparam>
-    /// <param name="function">The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be <see langword="null" />.</param>
+    /// <param name="function">
+    ///     The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be
+    ///     <see langword="null" />.
+    /// </param>
     /// <param name="mapException">
     ///     The function that creates the <see cref="Error" /> from the exception, or returns <see langword="null" /> to decline it:
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
@@ -928,7 +982,9 @@ public sealed partial record Result
     ///     <see cref="ResultConfiguration.ContinueOnCapturedContext" />.
     /// </param>
     /// <returns>A task with the <see cref="Result" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     ///     If the <paramref name="function" /> returns a <see langword="null" /> task or a <see langword="null" /> result.
     /// </exception>
@@ -992,15 +1048,19 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the
+    ///         function throws before returning its task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> result throws an <see cref="InvalidOperationException" />;
+    ///         it is not mapped. The arguments are checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <typeparam name="T">The type of the value.</typeparam>
-    /// <param name="function">The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be <see langword="null" />.</param>
+    /// <param name="function">
+    ///     The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be
+    ///     <see langword="null" />.
+    /// </param>
     /// <param name="mapException">
     ///     The function that creates the <see cref="Error" /> from the exception, or returns <see langword="null" /> to decline it:
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
@@ -1010,8 +1070,12 @@ public sealed partial record Result
     ///     <c>await</c>, on the captured context; <see langword="false" /> to run them on any thread; <see langword="null" /> (the default) to use
     ///     <see cref="ResultConfiguration.ContinueOnCapturedContext" />.
     /// </param>
-    /// <returns>A task with the <see cref="Result{T}" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <returns>
+    ///     A task with the <see cref="Result{T}" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     ///     If the <paramref name="function" /> returns a <see langword="null" /> task or a <see langword="null" /> result.
     /// </exception>
@@ -1032,16 +1096,21 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its
+    ///         task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> result throws an <see cref="InvalidOperationException" />;
+    ///         it is not mapped. The arguments are checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <typeparam name="T">The type of the value.</typeparam>
     /// <typeparam name="TException">The type of the exceptions to map; other exceptions propagate.</typeparam>
-    /// <param name="function">The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be <see langword="null" />.</param>
+    /// <param name="function">
+    ///     The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be
+    ///     <see langword="null" />.
+    /// </param>
     /// <param name="mapException">
     ///     The function that creates the <see cref="Error" /> from the exception, or returns <see langword="null" /> to decline it:
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
@@ -1051,8 +1120,12 @@ public sealed partial record Result
     ///     <c>await</c>, on the captured context; <see langword="false" /> to run them on any thread; <see langword="null" /> (the default) to use
     ///     <see cref="ResultConfiguration.ContinueOnCapturedContext" />.
     /// </param>
-    /// <returns>A task with the <see cref="Result{T}" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <returns>
+    ///     A task with the <see cref="Result{T}" /> returned by the <paramref name="function" />, as it is; or a failed one with the mapped error.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     ///     If the <paramref name="function" /> returns a <see langword="null" /> task or a <see langword="null" /> result.
     /// </exception>
@@ -1116,14 +1189,18 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the
+    ///         function throws before returning its task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> error throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> error throws an <see cref="InvalidOperationException" />; it
+    ///         is not mapped. The arguments are checked when the method is called.
     ///     </para>
     /// </remarks>
-    /// <param name="function">The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be <see langword="null" />.</param>
+    /// <param name="function">
+    ///     The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be
+    ///     <see langword="null" />.
+    /// </param>
     /// <param name="mapException">
     ///     The function that creates the <see cref="Error" /> from the exception, or returns <see langword="null" /> to decline it:
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
@@ -1133,8 +1210,12 @@ public sealed partial record Result
     ///     <c>await</c>, on the captured context; <see langword="false" /> to run them on any thread; <see langword="null" /> (the default) to use
     ///     <see cref="ResultConfiguration.ContinueOnCapturedContext" />.
     /// </param>
-    /// <returns>A task with a failed <see cref="Result" /> with the <see cref="Error" /> returned by the <paramref name="function" />, or with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <returns>
+    ///     A task with a failed <see cref="Result" /> with the <see cref="Error" /> returned by the <paramref name="function" />, or with the mapped error.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     ///     If the <paramref name="function" /> returns a <see langword="null" /> task or a <see langword="null" /> error.
     /// </exception>
@@ -1155,15 +1236,20 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its
+    ///         task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> error throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> task or a <see langword="null" /> error throws an <see cref="InvalidOperationException" />; it
+    ///         is not mapped. The arguments are checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <typeparam name="TException">The type of the exceptions to map; other exceptions propagate.</typeparam>
-    /// <param name="function">The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be <see langword="null" />.</param>
+    /// <param name="function">
+    ///     The asynchronous function to run. Must not be <see langword="null" />, nor return a <see langword="null" /> task; its result must not be
+    ///     <see langword="null" />.
+    /// </param>
     /// <param name="mapException">
     ///     The function that creates the <see cref="Error" /> from the exception, or returns <see langword="null" /> to decline it:
     ///     a declined exception is rethrown as it is. Must not be <see langword="null" />.
@@ -1173,8 +1259,12 @@ public sealed partial record Result
     ///     <c>await</c>, on the captured context; <see langword="false" /> to run them on any thread; <see langword="null" /> (the default) to use
     ///     <see cref="ResultConfiguration.ContinueOnCapturedContext" />.
     /// </param>
-    /// <returns>A task with a failed <see cref="Result" /> with the <see cref="Error" /> returned by the <paramref name="function" />, or with the mapped error.</returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <returns>
+    ///     A task with a failed <see cref="Result" /> with the <see cref="Error" /> returned by the <paramref name="function" />, or with the mapped error.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     ///     If the <paramref name="function" /> returns a <see langword="null" /> task or a <see langword="null" /> error.
     /// </exception>
@@ -1244,11 +1334,12 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the
+    ///         function throws before returning its task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are
+    ///         checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <param name="function">The asynchronous function to run. Must not be <see langword="null" />; its result must not be <see langword="null" />.</param>
@@ -1265,7 +1356,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents the <see cref="Result" /> returned by the <paramref name="function" />, as it is; or a failed
     ///     one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> result.</exception>
     public static ValueTask<Result> TryAsync(Func<ValueTask<Result>> function, Func<Exception, Error?> mapException, bool? continueOnCapturedContext = null)
     {
@@ -1283,11 +1376,13 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its
+    ///         task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are
+    ///         checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <typeparam name="TException">The type of the exceptions to map; other exceptions propagate.</typeparam>
@@ -1305,7 +1400,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents the <see cref="Result" /> returned by the <paramref name="function" />, as it is; or a failed
     ///     one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> result.</exception>
     public static ValueTask<Result> TryAsync<TException>(
         Func<ValueTask<Result>> function,
@@ -1352,11 +1449,12 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the
+    ///         function throws before returning its task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are
+    ///         checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <typeparam name="T">The type of the value.</typeparam>
@@ -1374,9 +1472,12 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents the <see cref="Result{T}" /> returned by the <paramref name="function" />, as it is; or a failed
     ///     one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> result.</exception>
-    public static ValueTask<Result<T>> TryAsync<T>(Func<ValueTask<Result<T>>> function, Func<Exception, Error?> mapException, bool? continueOnCapturedContext = null)
+    public static ValueTask<Result<T>> TryAsync<T>(Func<ValueTask<Result<T>>> function, Func<Exception, Error?> mapException,
+        bool? continueOnCapturedContext = null)
     {
         return TryAsync<T, Exception>(function, mapException, continueOnCapturedContext);
     }
@@ -1392,11 +1493,13 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its
+    ///         task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> result throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are
+    ///         checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <typeparam name="T">The type of the value.</typeparam>
@@ -1415,7 +1518,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents the <see cref="Result{T}" /> returned by the <paramref name="function" />, as it is; or a failed
     ///     one with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> result.</exception>
     public static ValueTask<Result<T>> TryAsync<T, TException>(
         Func<ValueTask<Result<T>>> function,
@@ -1462,11 +1567,12 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         An <see cref="OperationCanceledException" /> is not mapped but rethrown: cancellation is not a failure. An exception is mapped whether the
+    ///         function throws before returning its task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> error throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> error throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are
+    ///         checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <param name="function">The asynchronous function to run. Must not be <see langword="null" />; its result must not be <see langword="null" />.</param>
@@ -1483,7 +1589,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents a failed <see cref="Result" /> with the <see cref="Error" /> returned by the
     ///     <paramref name="function" />, or with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> error.</exception>
     public static ValueTask<Result> TryAsync(Func<ValueTask<Error>> function, Func<Exception, Error?> mapException, bool? continueOnCapturedContext = null)
     {
@@ -1501,11 +1609,13 @@ public sealed partial record Result
     ///         the nested result.
     ///     </para>
     ///     <para>
-    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its task or the task faults.
+    ///         Other exceptions propagate. An <see cref="OperationCanceledException" /> is rethrown, unless <typeparamref name="TException" /> is
+    ///         <see cref="OperationCanceledException" /> or a type derived from it. An exception is mapped whether the function throws before returning its
+    ///         task or the task faults.
     ///     </para>
     ///     <para>
-    ///         A function that returns a <see langword="null" /> error throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are checked
-    ///         when the method is called.
+    ///         A function that returns a <see langword="null" /> error throws an <see cref="InvalidOperationException" />; it is not mapped. The arguments are
+    ///         checked when the method is called.
     ///     </para>
     /// </remarks>
     /// <typeparam name="TException">The type of the exceptions to map; other exceptions propagate.</typeparam>
@@ -1523,7 +1633,9 @@ public sealed partial record Result
     ///     A <see cref="ValueTask{TResult}" /> that represents a failed <see cref="Result" /> with the <see cref="Error" /> returned by the
     ///     <paramref name="function" />, or with the mapped error.
     /// </returns>
-    /// <exception cref="ArgumentNullException">If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     If the <paramref name="function" /> or the <paramref name="mapException" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">If the <paramref name="function" /> returns a <see langword="null" /> error.</exception>
     public static ValueTask<Result> TryAsync<TException>(
         Func<ValueTask<Error>> function,
@@ -1573,7 +1685,7 @@ public sealed partial record Result
         where TException : Exception
     {
         return exception is not OperationCanceledException
-               || typeof(TException).IsAssignableTo(typeof(OperationCanceledException));
+            || typeof(TException).IsAssignableTo(typeof(OperationCanceledException));
     }
 
     #endregion

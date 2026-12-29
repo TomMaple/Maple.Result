@@ -1736,7 +1736,8 @@ public static partial class ThenAsyncExtensions
 
         return Core(resultTask, ifSuccessFunction, continueOnCapturedContext ?? ResultConfiguration.ContinueOnCapturedContext);
 
-        static async ValueTask<Result<TNext>> Core(ValueTask<Result<T>> resultTask, Func<T, Task<Result<TNext>>> ifSuccessFunction, bool continueOnCapturedContext)
+        static async ValueTask<Result<TNext>> Core(ValueTask<Result<T>> resultTask, Func<T, Task<Result<TNext>>> ifSuccessFunction,
+            bool continueOnCapturedContext)
         {
             var awaitedResult = await resultTask.ConfigureAwait(continueOnCapturedContext);
             var result = Guard.EnsureNotNullAwaited(awaitedResult, nameof(resultTask));

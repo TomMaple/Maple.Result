@@ -62,7 +62,7 @@ internal static class JsonPointerBuilder
                     // A collection passed as one segment, e.g., a List<int> of indexes, which no overload takes.
                     var spreadHint = segment is IEnumerable
                         ? " To pass the elements of a collection as segments, spread it into a collection expression, e.g., [.. segments] or "
-                          + "[\"items\", .. segments]."
+                        + "[\"items\", .. segments]."
                         : "";
 
                     throw new ArgumentException(

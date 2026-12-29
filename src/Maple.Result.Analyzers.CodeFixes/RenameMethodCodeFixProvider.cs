@@ -66,8 +66,11 @@ public sealed class RenameMethodCodeFixProvider : CodeFixProvider
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (!diagnostic.Properties.TryGetValue(Rules.RenameToProperty, out var newName) || newName is null)
+            if (!diagnostic.Properties.TryGetValue(Rules.RenameToProperty, out var newName)
+                || newName is null)
+            {
                 continue;
+            }
 
             // MR0001 marks the method name itself; the other rules mark the function and give the name as an additional location.
             var nameLocation = diagnostic.AdditionalLocations.Count > 0
@@ -81,7 +84,8 @@ public sealed class RenameMethodCodeFixProvider : CodeFixProvider
 
             // A synchronous method renamed to its asynchronous form returns a task: it is awaited where that is possible.
             var becomesAsynchronous = newName.EndsWith(AsyncSuffix, StringComparison.Ordinal)
-                                      && !name.Identifier.ValueText.EndsWith(AsyncSuffix, StringComparison.Ordinal);
+                && !name.Identifier.ValueText.EndsWith(AsyncSuffix, StringComparison.Ordinal);
+
             var awaitedCall = becomesAsynchronous
                 ? AwaitedCall.TryCreate(name, model!, context.CancellationToken)
                 : null;
@@ -94,13 +98,22 @@ public sealed class RenameMethodCodeFixProvider : CodeFixProvider
                 title,
                 cancellationToken => awaitedCall is null
                     ? RenameAsync(context.Document, name, newName, cancellationToken)
-                    : Task.FromResult(context.Document.WithSyntaxRoot(awaitedCall.Apply(root, newName))),
+                    : AwaitAsync(context.Document, root, awaitedCall, newName),
                 equivalenceKey: EquivalenceKey);
+
             context.RegisterCodeFix(action, diagnostic);
         }
     }
 
     #region helper methods
+
+    private static Task<Document> AwaitAsync(Document document, SyntaxNode root, AwaitedCall awaitedCall, string newName)
+    {
+        var newRoot = awaitedCall.Apply(root, newName);
+        var newDocument = document.WithSyntaxRoot(newRoot);
+
+        return Task.FromResult(newDocument);
+    }
 
     private static async Task<Document> RenameAsync(Document document, SimpleNameSyntax name, string newName, CancellationToken cancellationToken)
     {

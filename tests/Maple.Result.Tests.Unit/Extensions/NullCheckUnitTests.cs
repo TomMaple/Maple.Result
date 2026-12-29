@@ -143,8 +143,12 @@ public sealed class NullCheckUnitTests
     /// </summary>
     private static IEnumerable<string> NullVariants(Type type)
     {
-        if (!IsDelegate(type) || DelegateReturnType(type) is not { } returnType || returnType == typeof(void))
+        if (!IsDelegate(type)
+            || DelegateReturnType(type) is not { } returnType
+            || returnType == typeof(void))
+        {
             yield break;
+        }
 
         if (IsRequired(returnType))
         {
@@ -154,14 +158,17 @@ public sealed class NullCheckUnitTests
         {
             yield return NullTask;
         }
-        else if (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(Task<>))
+        else if (returnType.IsGenericType
+                 && returnType.GetGenericTypeDefinition() == typeof(Task<>))
         {
             yield return NullTask;
 
             if (IsRequired(returnType.GetGenericArguments()[0]))
                 yield return NullTaskResult;
         }
-        else if (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(ValueTask<>) && IsRequired(returnType.GetGenericArguments()[0]))
+        else if (returnType.IsGenericType
+                 && returnType.GetGenericTypeDefinition() == typeof(ValueTask<>)
+                 && IsRequired(returnType.GetGenericArguments()[0]))
         {
             yield return NullTaskResult;
         }
@@ -172,7 +179,9 @@ public sealed class NullCheckUnitTests
     /// </summary>
     private static bool IsRequired(Type type)
     {
-        return type == typeof(Result) || type == typeof(Error) || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Result<>));
+        return type == typeof(Result)
+            || type == typeof(Error)
+            || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Result<>));
     }
 
     private static MethodInfo Close(MethodInfo method)
@@ -210,8 +219,9 @@ public sealed class NullCheckUnitTests
 
     private static bool IsAwaitable(Type type)
     {
-        return type == typeof(Task) || type == typeof(ValueTask)
-               || (type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>)));
+        return type == typeof(Task)
+            || type == typeof(ValueTask)
+            || (type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Task<>) || type.GetGenericTypeDefinition() == typeof(ValueTask<>)));
     }
 
     private static bool IsDelegate(Type type)
@@ -362,7 +372,8 @@ public sealed class NullCheckUnitTests
                 await valueTask;
                 break;
 
-            case not null when returned.GetType().IsGenericType && returned.GetType().GetGenericTypeDefinition() == typeof(ValueTask<>):
+            case not null when returned.GetType().IsGenericType
+                && returned.GetType().GetGenericTypeDefinition() == typeof(ValueTask<>):
                 await (Task)returned.GetType().GetMethod(nameof(ValueTask<>.AsTask))!.Invoke(returned, null)!;
                 break;
         }

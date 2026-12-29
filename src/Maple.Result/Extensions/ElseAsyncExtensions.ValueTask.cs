@@ -514,7 +514,8 @@ public static partial class ElseAsyncExtensions
     /// </exception>
     /// <inheritdoc cref="ElseAsyncExtensions.ElseAsync(Task{Result}, Func{Error, Task{Error}}, bool?)" />
     [OverloadResolutionPriority(1)]
-    public static ValueTask<Result> ElseAsync(this ValueTask<Result> resultTask, Func<Error, Task<Error>> ifErrorFunction, bool? continueOnCapturedContext = null)
+    public static ValueTask<Result> ElseAsync(this ValueTask<Result> resultTask, Func<Error, Task<Error>> ifErrorFunction,
+        bool? continueOnCapturedContext = null)
     {
         ArgumentNullException.ThrowIfNull(ifErrorFunction);
 

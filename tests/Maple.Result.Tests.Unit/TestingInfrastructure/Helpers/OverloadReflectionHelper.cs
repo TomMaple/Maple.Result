@@ -46,7 +46,8 @@ internal static class OverloadReflectionHelper
     internal static bool ReturnsTask(MethodInfo method)
     {
         var returnType = method.ReturnType;
-        return returnType == typeof(Task) || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(Task<>));
+        return returnType == typeof(Task)
+            || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(Task<>));
     }
 
     /// <summary>
@@ -55,7 +56,8 @@ internal static class OverloadReflectionHelper
     internal static bool ReturnsValueTask(MethodInfo method)
     {
         var returnType = method.ReturnType;
-        return returnType == typeof(ValueTask) || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(ValueTask<>));
+        return returnType == typeof(ValueTask)
+            || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(ValueTask<>));
     }
 
     /// <summary>
@@ -69,7 +71,8 @@ internal static class OverloadReflectionHelper
 
         var definition = receiver.GetGenericTypeDefinition();
 
-        return definition != typeof(Task<>) && definition != typeof(ValueTask<>);
+        return definition != typeof(Task<>)
+            && definition != typeof(ValueTask<>);
     }
 
     /// <summary>
@@ -78,7 +81,7 @@ internal static class OverloadReflectionHelper
     internal static bool IsAction(Type parameterType)
     {
         return parameterType == typeof(Action)
-               || (parameterType.IsGenericType && parameterType.GetGenericTypeDefinition() == typeof(Action<>));
+            || (parameterType.IsGenericType && parameterType.GetGenericTypeDefinition() == typeof(Action<>));
     }
 
     /// <summary>
@@ -91,7 +94,8 @@ internal static class OverloadReflectionHelper
 
         var returnType = parameterType.GetGenericArguments()[^1];
 
-        return returnType == typeof(Task) || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(Task<>));
+        return returnType == typeof(Task)
+            || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(Task<>));
     }
 
     /// <summary>
@@ -105,7 +109,7 @@ internal static class OverloadReflectionHelper
         var returnType = parameterType.GetGenericArguments()[^1];
 
         return returnType == typeof(ValueTask)
-               || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(ValueTask<>));
+            || (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(ValueTask<>));
     }
 
     /// <summary>

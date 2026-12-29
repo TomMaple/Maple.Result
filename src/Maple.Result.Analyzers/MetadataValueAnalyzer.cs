@@ -63,7 +63,6 @@ public sealed class MetadataValueAnalyzer : ResultAnalyzer
         if (types.IsMetadataTypeRegistration(method))
         {
             registered.Add(method.TypeArguments[0]);
-
             return;
         }
 

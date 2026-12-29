@@ -40,11 +40,14 @@ public sealed class ConvertedResultValueAnalyzer : ResultAnalyzer
 
         // Only the operator that takes the value (T); the operator that takes an Error gives a failed result.
         var isValueConversion = conversionOperator is { Name: "op_Implicit" }
-                                && types.IsLibraryMember(conversionOperator)
-                                && conversionOperator.OriginalDefinition.Parameters[0].Type is ITypeParameterSymbol;
+            && types.IsLibraryMember(conversionOperator)
+            && conversionOperator.OriginalDefinition.Parameters[0].Type is ITypeParameterSymbol;
 
-        if (!isValueConversion || conversion.Type is null)
+        if (!isValueConversion
+            || conversion.Type is null)
+        {
             return;
+        }
 
         // The operand is first converted to T (e.g., a Task to object); look at what the caller wrote.
         var operand = conversion.Operand;
@@ -54,8 +57,11 @@ public sealed class ConvertedResultValueAnalyzer : ResultAnalyzer
 
         var operandType = operand.Type;
 
-        if (operandType is null || (!types.IsTask(operandType) && !types.IsResultOrError(operandType)))
+        if (operandType is null
+            || (!types.IsTask(operandType) && !types.IsResultOrError(operandType)))
+        {
             return;
+        }
 
         // A type argument written as the type of the operand keeps it on purpose (Result<Task<int>> r = GetAsync();), as written type
         // arguments do for MR0001.

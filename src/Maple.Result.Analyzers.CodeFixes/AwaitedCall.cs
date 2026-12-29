@@ -83,12 +83,16 @@ internal sealed class AwaitedCall
     public static AwaitedCall? TryCreate(SimpleNameSyntax name, SemanticModel model, CancellationToken cancellationToken)
     {
         // result.Then(…) or Then(…); after a null-conditional access (result?.Then(…)) the task could be null.
-        ExpressionSyntax callee = name.Parent is MemberAccessExpressionSyntax access && access.Name == name
-            ? access
-            : name;
+        ExpressionSyntax callee = name.Parent is MemberAccessExpressionSyntax access
+            && access.Name == name
+                ? access
+                : name;
 
-        if (callee.Parent is not InvocationExpressionSyntax invocation || invocation.Expression != callee)
+        if (callee.Parent is not InvocationExpressionSyntax invocation
+            || invocation.Expression != callee)
+        {
             return null;
+        }
 
         // The first thing around the call that decides whether an await is possible (AwaitContext, shared with MR0006).
         var container = AwaitContext.Container(invocation);
@@ -148,10 +152,14 @@ internal sealed class AwaitedCall
         }
 
         // An async function takes no ref, out or in parameter, and no parameter of a ref struct (e.g., Span<T>).
-        var hasByReferenceParameter = symbol.Parameters.Any(static parameter => parameter.RefKind != RefKind.None || parameter.Type.IsRefLikeType);
+        var hasByReferenceParameter = symbol.Parameters.Any(static parameter => parameter.RefKind != RefKind.None
+            || parameter.Type.IsRefLikeType);
 
-        if (hasByReferenceParameter || !CanAwaitReturnedTasks(function, model, cancellationToken))
+        if (hasByReferenceParameter
+            || !CanAwaitReturnedTasks(function, model, cancellationToken))
+        {
             return null;
+        }
 
         return new AwaitedCall(invocation, function, taskType.IsGenericType);
     }
@@ -170,7 +178,12 @@ internal sealed class AwaitedCall
         if (expressionBody is not null)
             return !CanBeNullTask(expressionBody, model, cancellationToken);
 
-        foreach (var statement in function.DescendantNodes(node => node == function || !IsFunction(node)).OfType<ReturnStatementSyntax>())
+        var returnStatements = function
+            .DescendantNodes(node => node == function
+                || !IsFunction(node))
+            .OfType<ReturnStatementSyntax>();
+
+        foreach (var statement in returnStatements)
         {
             if (statement.Expression is not { } returned)
                 continue;
@@ -179,8 +192,11 @@ internal sealed class AwaitedCall
                 .TakeWhile(ancestor => ancestor != function)
                 .Any(ancestor => ancestor is LockStatementSyntax or UnsafeStatementSyntax or FixedStatementSyntax);
 
-            if (isInsideUnawaitableStatement || CanBeNullTask(returned, model, cancellationToken))
+            if (isInsideUnawaitableStatement
+                || CanBeNullTask(returned, model, cancellationToken))
+            {
                 return false;
+            }
         }
 
         return true;
@@ -201,11 +217,17 @@ internal sealed class AwaitedCall
     }
 
     private static SyntaxToken AsyncKeyword(SyntaxTriviaList leadingTrivia)
-        => SyntaxFactory.Token(leadingTrivia, SyntaxKind.AsyncKeyword, SyntaxFactory.TriviaList(SyntaxFactory.Space));
+    {
+        var space = SyntaxFactory.TriviaList(SyntaxFactory.Space);
+        return SyntaxFactory.Token(leadingTrivia, SyntaxKind.AsyncKeyword, space);
+    }
 
     private static ExpressionSyntax Await(ExpressionSyntax expression)
     {
-        var keyword = SyntaxFactory.Token(expression.GetLeadingTrivia(), SyntaxKind.AwaitKeyword, SyntaxFactory.TriviaList(SyntaxFactory.Space));
+        var leadingTrivia = expression.GetLeadingTrivia();
+        var trailingTrivia = expression.GetTrailingTrivia();
+        var space = SyntaxFactory.TriviaList(SyntaxFactory.Space);
+        var keyword = SyntaxFactory.Token(leadingTrivia, SyntaxKind.AwaitKeyword, space);
 
         // An await binds tighter than the operator of these expressions: without parentheses, it would apply only to the first operand.
         var needsParentheses = expression is AssignmentExpressionSyntax
@@ -213,8 +235,9 @@ internal sealed class AwaitedCall
             or ConditionalExpressionSyntax
             or SwitchExpressionSyntax;
 
+        var expressionWithoutTrivia = expression.WithoutTrivia();
         var operand = needsParentheses
-            ? SyntaxFactory.ParenthesizedExpression(expression.WithoutTrivia()).WithTrailingTrivia(expression.GetTrailingTrivia())
+            ? SyntaxFactory.ParenthesizedExpression(expressionWithoutTrivia).WithTrailingTrivia(trailingTrivia)
             : expression.WithoutLeadingTrivia();
 
         return SyntaxFactory.AwaitExpression(keyword, operand);
@@ -229,12 +252,14 @@ internal sealed class AwaitedCall
         var newIdentifier = SyntaxFactory.Identifier(newName).WithTriviaFrom(name.Identifier);
         var renamed = invocation.ReplaceToken(name.Identifier, newIdentifier);
         var awaited = Await(renamed);
+        var leadingTrivia = awaited.GetLeadingTrivia();
+        var awaitedWithoutLeadingTrivia = awaited.WithoutLeadingTrivia();
 
         // As a statement of its own the await needs no parentheses; elsewhere the simplifier removes those that are not needed.
         return _invocation.Parent is ExpressionStatementSyntax
             ? awaited
-            : SyntaxFactory.ParenthesizedExpression(awaited.WithoutLeadingTrivia())
-                .WithLeadingTrivia(awaited.GetLeadingTrivia())
+            : SyntaxFactory.ParenthesizedExpression(awaitedWithoutLeadingTrivia)
+                .WithLeadingTrivia(leadingTrivia)
                 .WithAdditionalAnnotations(Simplifier.Annotation);
     }
 
@@ -247,9 +272,14 @@ internal sealed class AwaitedCall
                     ? (CSharpSyntaxNode)AwaitReturned(lambda.ExpressionBody!, returnsValue)
                     : ReturnRewriter.Rewrite(lambda.Block, returnsValue);
 
-                var lambdaKeyword = AsyncKeyword(lambda.GetLeadingTrivia());
+                var lambdaTrivia = lambda.GetLeadingTrivia();
+                var lambdaKeyword = AsyncKeyword(lambdaTrivia);
 
-                return lambda.WithoutLeadingTrivia().WithBody(lambdaBody).WithAsyncKeyword(lambdaKeyword).WithAdditionalAnnotations(Formatter.Annotation);
+                return lambda
+                    .WithoutLeadingTrivia()
+                    .WithBody(lambdaBody)
+                    .WithAsyncKeyword(lambdaKeyword)
+                    .WithAdditionalAnnotations(Formatter.Annotation);
 
             case LocalFunctionStatementSyntax localFunction:
                 var localFunctionBody = localFunction.Body is null
@@ -285,15 +315,25 @@ internal sealed class AwaitedCall
     }
 
     private static ArrowExpressionClauseSyntax? AwaitReturned(ArrowExpressionClauseSyntax? expressionBody, bool returnsValue)
-        => expressionBody?.WithExpression(AwaitReturned(expressionBody.Expression, returnsValue));
+    {
+        if (expressionBody is null)
+            return null;
+
+        var awaited = AwaitReturned(expressionBody.Expression, returnsValue);
+
+        return expressionBody.WithExpression(awaited);
+    }
 
     // What an asynchronous function returns in place of the task that the synchronous one returned: the awaited task, or the value itself
     // for Task.FromResult(value) and ValueTask.FromResult(value). A method of another type with that name is awaited.
     private static ExpressionSyntax AwaitReturned(ExpressionSyntax returned, bool returnsValue)
     {
         // The default of a ValueTask<TValue> holds the default of the value, which an async function returns as it is: return default;.
-        if (returnsValue && IsDefault(returned))
+        if (returnsValue
+            && IsDefault(returned))
+        {
             return SyntaxFactory.LiteralExpression(SyntaxKind.DefaultLiteralExpression).WithTriviaFrom(returned);
+        }
 
         var isFromResult = returnsValue
             && returned is InvocationExpressionSyntax
@@ -315,7 +355,8 @@ internal sealed class AwaitedCall
         var isCompletedTaskProperty = WithoutSuppression(returned) is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CompletedTask" } property
             && IsTaskType(property.Expression);
 
-        return isCompletedTaskProperty || IsDefault(returned);
+        return isCompletedTaskProperty
+            || IsDefault(returned);
     }
 
     // A default literal or expression (default, default(ValueTask)), also with the null-forgiving operator.
@@ -331,7 +372,7 @@ internal sealed class AwaitedCall
         var value = WithoutSuppression(returned);
 
         return value.IsKind(SyntaxKind.NullLiteralExpression)
-               || (IsDefault(value) && model.GetTypeInfo(value, cancellationToken).ConvertedType is { IsReferenceType: true });
+            || (IsDefault(value) && model.GetTypeInfo(value, cancellationToken).ConvertedType is { IsReferenceType: true });
     }
 
     // Task or ValueTask, also with the whole namespace. The nodes are rewritten already, so there is no symbol to ask for; a type that is
@@ -361,11 +402,14 @@ internal sealed class AwaitedCall
         if (modifiers.Count == 0)
         {
             newReturnType = returnType.WithoutLeadingTrivia();
-            return modifiers.Add(AsyncKeyword(returnType.GetLeadingTrivia()));
+            var leadingTrivia = returnType.GetLeadingTrivia();
+            var firstKeyword = AsyncKeyword(leadingTrivia);
+
+            return modifiers.Add(firstKeyword);
         }
 
         var index = modifiers.IndexOf(SyntaxKind.PartialKeyword);
-        var keyword = AsyncKeyword(SyntaxFactory.TriviaList());
+        var keyword = AsyncKeyword(SyntaxTriviaList.Empty);
 
         return index < 0
             ? modifiers.Add(keyword)
@@ -419,21 +463,32 @@ internal sealed class AwaitedCall
 
                 if (statement is ReturnStatementSyntax { Expression: { } returned } returnStatement)
                 {
-                    var isLastOfTheFunction = node == _body && index == node.Statements.Count - 1;
+                    var isLastOfTheFunction = node == _body
+                        && index == node.Statements.Count - 1;
 
                     // A completed task is left out: at the end of the function nothing is left, unless a comment is kept with "return;".
                     if (!IsCompletedTask(returned))
-                        statements.AddRange(AwaitThenReturn(returnStatement, returned, withReturn: !isLastOfTheFunction));
-                    else if (!isLastOfTheFunction || HasComment(returnStatement))
-                        statements.Add(WithoutExpression(returnStatement));
+                    {
+                        var awaitStatements = AwaitThenReturn(returnStatement, returned, isLastOfTheFunction);
+                        statements.AddRange(awaitStatements);
+                    }
+                    else if (!isLastOfTheFunction
+                             || HasComment(returnStatement))
+                    {
+                        var emptyReturn = WithoutExpression(returnStatement);
+                        statements.Add(emptyReturn);
+                    }
                 }
                 else
                 {
-                    statements.Add((StatementSyntax)Visit(statement));
+                    var rewritten = (StatementSyntax)Visit(statement);
+                    statements.Add(rewritten);
                 }
             }
 
-            return node.WithStatements(SyntaxFactory.List(statements));
+            var newStatements = SyntaxFactory.List(statements);
+
+            return node.WithStatements(newStatements);
         }
 
         public override SyntaxNode VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
@@ -448,7 +503,10 @@ internal sealed class AwaitedCall
                 return node;
 
             if (_returnsValue)
-                return node.WithExpression(AwaitReturned(node.Expression, returnsValue: true));
+            {
+                var awaitedValue = AwaitReturned(node.Expression, returnsValue: true);
+                return node.WithExpression(awaitedValue);
+            }
 
             if (IsCompletedTask(node.Expression))
                 return WithoutExpression(node);
@@ -456,12 +514,15 @@ internal sealed class AwaitedCall
             // A return that is not a statement of a block (e.g., the statement of an if) becomes a block of its own, on one line:
             // "{ await task; return; }".
             var space = SyntaxFactory.TriviaList(SyntaxFactory.Space);
-            var awaitStatement = SyntaxFactory.ExpressionStatement(Await(node.Expression.WithoutLeadingTrivia()), Semicolon(space));
-            var returnStatement = SyntaxFactory.ReturnStatement(Keyword(SyntaxKind.ReturnKeyword), expression: null, Semicolon(space));
-            var openBrace = SyntaxFactory.Token(node.GetLeadingTrivia(), SyntaxKind.OpenBraceToken, space);
-            var closeBrace = SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CloseBraceToken, node.GetTrailingTrivia());
+            var leadingTrivia = node.GetLeadingTrivia();
+            var trailingTrivia = node.GetTrailingTrivia();
+            var awaitStatement = AwaitStatement(node.Expression, space);
+            var returnStatement = EmptyReturnStatement(space);
+            var statements = SyntaxFactory.List<StatementSyntax>([awaitStatement, returnStatement]);
+            var openBrace = SyntaxFactory.Token(leadingTrivia, SyntaxKind.OpenBraceToken, space);
+            var closeBrace = SyntaxFactory.Token(SyntaxTriviaList.Empty, SyntaxKind.CloseBraceToken, trailingTrivia);
 
-            return SyntaxFactory.Block(openBrace, SyntaxFactory.List<StatementSyntax>([awaitStatement, returnStatement]), closeBrace);
+            return SyntaxFactory.Block(openBrace, statements, closeBrace);
         }
 
         public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node)
@@ -469,19 +530,30 @@ internal sealed class AwaitedCall
 
         #region helper methods
 
-        // "return task;" as two statements, each on a line of its own with the indentation and the line end of the original. The tokens
-        // get their trivia explicitly, so that the formatter has nothing to decide.
-        private static IEnumerable<StatementSyntax> AwaitThenReturn(ReturnStatementSyntax statement, ExpressionSyntax returned, bool withReturn)
+        // "await task;" for the task that the function returned.
+        private static ExpressionStatementSyntax AwaitStatement(ExpressionSyntax returned, SyntaxTriviaList trailingTrivia)
         {
+            var task = returned.WithoutLeadingTrivia();
+            var awaited = Await(task);
+            var semicolon = Semicolon(trailingTrivia);
+
+            return SyntaxFactory.ExpressionStatement(awaited, semicolon);
+        }
+
+        // "return task;" as two statements, each on a line of its own with the indentation and the line end of the original; the
+        // "return;" is left out at the end of the function. The tokens get their trivia explicitly, so that the formatter has nothing
+        // to decide.
+        private static IEnumerable<StatementSyntax> AwaitThenReturn(ReturnStatementSyntax statement, ExpressionSyntax returned, bool isLastOfTheFunction)
+        {
+            var leading = statement.GetLeadingTrivia();
             var lineEnd = statement.GetTrailingTrivia();
+            var awaitStatement = AwaitStatement(returned, lineEnd);
 
-            yield return SyntaxFactory.ExpressionStatement(Await(returned.WithoutLeadingTrivia()), Semicolon(lineEnd))
-                .WithLeadingTrivia(statement.GetLeadingTrivia());
+            yield return awaitStatement.WithLeadingTrivia(leading);
 
-            if (withReturn)
+            if (!isLastOfTheFunction)
             {
                 // The indentation is what follows the last line break before the statement.
-                var leading = statement.GetLeadingTrivia();
                 var lastLineBreak = -1;
 
                 for (var index = 0; index < leading.Count; index++)
@@ -490,26 +562,40 @@ internal sealed class AwaitedCall
                         lastLineBreak = index;
                 }
 
-                var indentation = SyntaxFactory.TriviaList(leading.Skip(lastLineBreak + 1));
+                var indentationTrivia = leading.Skip(lastLineBreak + 1);
+                var indentation = SyntaxFactory.TriviaList(indentationTrivia);
+                var returnStatement = EmptyReturnStatement(lineEnd);
 
-                yield return SyntaxFactory.ReturnStatement(Keyword(SyntaxKind.ReturnKeyword), expression: null, Semicolon(lineEnd))
-                    .WithLeadingTrivia(indentation);
+                yield return returnStatement.WithLeadingTrivia(indentation);
             }
+        }
+
+        // "return;"
+        private static ReturnStatementSyntax EmptyReturnStatement(SyntaxTriviaList trailingTrivia)
+        {
+            var keyword = SyntaxFactory.Token(SyntaxTriviaList.Empty, SyntaxKind.ReturnKeyword, SyntaxTriviaList.Empty);
+            var semicolon = Semicolon(trailingTrivia);
+
+            return SyntaxFactory.ReturnStatement(keyword, expression: null, semicolon);
         }
 
         private static bool HasComment(StatementSyntax statement)
             => statement.GetLeadingTrivia()
-                .Any(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia));
-
-        private static SyntaxToken Keyword(SyntaxKind kind)
-            => SyntaxFactory.Token(SyntaxFactory.TriviaList(), kind, SyntaxFactory.TriviaList());
+                .Any(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                    || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia));
 
         private static SyntaxToken Semicolon(SyntaxTriviaList trailingTrivia)
-            => SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.SemicolonToken, trailingTrivia);
+            => SyntaxFactory.Token(SyntaxTriviaList.Empty, SyntaxKind.SemicolonToken, trailingTrivia);
 
         // "return task;" as "return;", with the trivia of the statement.
         private static ReturnStatementSyntax WithoutExpression(ReturnStatementSyntax statement)
-            => statement.WithReturnKeyword(statement.ReturnKeyword.WithTrailingTrivia()).WithExpression(null);
+        {
+            var keyword = statement.ReturnKeyword.WithTrailingTrivia();
+
+            return statement
+                .WithReturnKeyword(keyword)
+                .WithExpression(null);
+        }
 
         #endregion
     }

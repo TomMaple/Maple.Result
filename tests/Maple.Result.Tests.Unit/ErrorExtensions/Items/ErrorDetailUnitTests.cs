@@ -624,6 +624,7 @@ public sealed class ErrorDetailUnitTests
     {
         // Arrange
         var enumerations = 0;
+
         IEnumerable<object> Segments()
         {
             enumerations++;
@@ -696,7 +697,8 @@ public sealed class ErrorDetailUnitTests
         // Arrange
         var indexes = new List<int> { 1, 2 };
         const string ExpectedMessage = "A segment of a JSON Pointer must be a string or an integer (e.g., an int or a long), not "
-            + "‘System.Collections.Generic.List`1[System.Int32]’. " + SpreadHint;
+            + "‘System.Collections.Generic.List`1[System.Int32]’. "
+            + SpreadHint;
 
         // Act
         var exception = Record.Exception(() => ErrorDetail.Pointer(indexes));
@@ -712,7 +714,8 @@ public sealed class ErrorDetailUnitTests
         // Arrange
         var indexes = new[] { 1, 2 };
         const string ExpectedMessage = "A segment of a JSON Pointer must be a string or an integer (e.g., an int or a long), not "
-            + "‘System.Int32[]’. " + SpreadHint;
+            + "‘System.Int32[]’. "
+            + SpreadHint;
 
         // Act
         var exception = Record.Exception(() => ErrorDetail.Pointer(indexes));
@@ -728,7 +731,8 @@ public sealed class ErrorDetailUnitTests
         // Arrange
         var path = new List<object> { 0, "name" };
         const string ExpectedMessage = "A segment of a JSON Pointer must be a string or an integer (e.g., an int or a long), not "
-            + "‘System.Collections.Generic.List`1[System.Object]’. " + SpreadHint;
+            + "‘System.Collections.Generic.List`1[System.Object]’. "
+            + SpreadHint;
 
         // Act
         var exception = Record.Exception(() => ErrorDetail.Pointer("items", path));

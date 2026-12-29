@@ -50,7 +50,7 @@ public sealed class ValueTaskDocumentationUnitTests
         var documentedAsNotNull = MethodsWithAValueTask()
             .SelectMany(m => ValueTaskParameters(m).Select(p => (Method: m, Parameter: p)))
             .Where(x => Documentation(x.Method)?.Elements("param").FirstOrDefault(e => (string?)e.Attribute("name") == x.Parameter.Name) is { } param
-                        && param.ToString().Contains("""Must not be <see langword="null" />""", StringComparison.Ordinal))
+                && param.ToString().Contains("""Must not be <see langword="null" />""", StringComparison.Ordinal))
             .Select(x => $"{DocumentationId(x.Method)}: {x.Parameter.Name}")
             .ToList();
 
@@ -64,10 +64,12 @@ public sealed class ValueTaskDocumentationUnitTests
         // Act
         var listed = MethodsWithAValueTask()
             .SelectMany(m => ValueTaskParameters(m).Select(p => (Method: m, Parameter: p)))
-            .Where(x => Documentation(x.Method)?.Elements("exception")
-                .Where(e => (string?)e.Attribute("cref") == "T:System.ArgumentNullException")
-                .SelectMany(e => e.Descendants("paramref"))
-                .Any(e => (string?)e.Attribute("name") == x.Parameter.Name) == true)
+            .Where(x => Documentation(x.Method)
+                    ?.Elements("exception")
+                    .Where(e => (string?)e.Attribute("cref") == "T:System.ArgumentNullException")
+                    .SelectMany(e => e.Descendants("paramref"))
+                    .Any(e => (string?)e.Attribute("name") == x.Parameter.Name)
+                == true)
             .Select(x => $"{DocumentationId(x.Method)}: {x.Parameter.Name}")
             .ToList();
 
@@ -81,8 +83,8 @@ public sealed class ValueTaskDocumentationUnitTests
         // Act
         var documentedAsTask = MethodsWithAValueTask()
             .Where(m => IsValueTask(m.ReturnType)
-                        && Documentation(m)?.Element("returns") is { } returns
-                        && Regex.IsMatch(returns.Value, @"^\s*A task\b", RegexOptions.IgnoreCase))
+                && Documentation(m)?.Element("returns") is { } returns
+                && Regex.IsMatch(returns.Value, @"^\s*A task\b", RegexOptions.IgnoreCase))
             .Select(DocumentationId)
             .ToList();
 
@@ -98,19 +100,25 @@ public sealed class ValueTaskDocumentationUnitTests
     }
 
     // The ID that the compiler gives a method in the XML documentation file, e.g.,
-    // M:Maple.Results.Result.TryAsync``1(System.Func{System.Threading.Tasks.ValueTask{``0}},System.Func{System.Exception,Maple.Results.Error},System.Nullable{System.Boolean}).
+    // M:Maple.Results.Result.TryAsync``1(System.Func{System.Threading.Tasks.ValueTask{``0}},…).
     private static string DocumentationId(MethodInfo method)
     {
-        var name = method.IsGenericMethodDefinition ? $"{method.Name}``{method.GetGenericArguments().Length}" : method.Name;
+        var name = method.IsGenericMethodDefinition
+            ? $"{method.Name}``{method.GetGenericArguments().Length}"
+            : method.Name;
+
         var parameters = method.GetParameters();
-        var list = parameters.Length == 0 ? "" : $"({string.Join(",", parameters.Select(p => TypeId(p.ParameterType)))})";
+        var list = parameters.Length == 0
+            ? ""
+            : $"({string.Join(",", parameters.Select(p => TypeId(p.ParameterType)))})";
 
         return $"M:{method.DeclaringType!.FullName!.Replace('+', '.')}.{name}{list}";
     }
 
     private static bool IsValueTask(Type type)
     {
-        return type == typeof(ValueTask) || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>));
+        return type == typeof(ValueTask)
+            || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>));
     }
 
     private static Dictionary<string, XElement> LoadMembers()
@@ -124,7 +132,8 @@ public sealed class ValueTaskDocumentationUnitTests
         return typeof(Result).Assembly.GetExportedTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             .Where(m => !m.IsSpecialName)
-            .Where(m => IsValueTask(m.ReturnType) || m.GetParameters().Any(p => IsValueTask(p.ParameterType)));
+            .Where(m => IsValueTask(m.ReturnType)
+                || m.GetParameters().Any(p => IsValueTask(p.ParameterType)));
     }
 
     private static string TypeId(Type type)
@@ -136,7 +145,11 @@ public sealed class ValueTaskDocumentationUnitTests
             return $"{TypeId(type.GetElementType()!)}[]";
 
         if (type.IsGenericParameter)
-            return type.DeclaringMethod is null ? $"`{type.GenericParameterPosition}" : $"``{type.GenericParameterPosition}";
+        {
+            return type.DeclaringMethod is null
+                ? $"`{type.GenericParameterPosition}"
+                : $"``{type.GenericParameterPosition}";
+        }
 
         if (type.IsGenericType)
         {

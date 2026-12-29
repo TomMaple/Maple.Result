@@ -203,6 +203,7 @@ public sealed class TemplatedMessageParamNameCaseUnitTests
         var parameters = Enumerable.Range(0, 40_000)
             .Select(i => ($"name{i}", (object?)i))
             .ToArray();
+
         var stopwatch = Stopwatch.StartNew();
 
         // Act
@@ -222,6 +223,7 @@ public sealed class TemplatedMessageParamNameCaseUnitTests
         var parameters = Enumerable.Range(0, 40_000)
             .Select(i => new KeyValuePair<string, object?>($"name{i}", i))
             .ToList();
+
         var stopwatch = Stopwatch.StartNew();
 
         // Act

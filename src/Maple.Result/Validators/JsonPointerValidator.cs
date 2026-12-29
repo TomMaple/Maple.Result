@@ -34,13 +34,16 @@ internal static class JsonPointerValidator
     /// <exception cref="ArgumentException">If the <paramref name="pointer" /> is not a valid JSON Pointer.</exception>
     internal static string? Validate(string? pointer, string paramName)
     {
-        if (pointer is null || IsValid(pointer))
+        if (pointer is null
+            || IsValid(pointer))
+        {
             return pointer;
+        }
 
         throw new ArgumentException(
-            $"The property pointer ‘{pointer}’ is not a JSON Pointer (RFC 6901). A pointer is empty (the whole input) or starts with ‘/’, " +
-            "e.g., ‘/email’ or ‘/items/0/name’; in a name, ‘~’ is written as ‘~0’ and ‘/’ as ‘~1’. " +
-            "The URI fragment form starts with ‘#’, e.g., ‘#/email’.",
+            $"The property pointer ‘{pointer}’ is not a JSON Pointer (RFC 6901). A pointer is empty (the whole input) or starts with ‘/’, "
+            + "e.g., ‘/email’ or ‘/items/0/name’; in a name, ‘~’ is written as ‘~0’ and ‘/’ as ‘~1’. "
+            + "The URI fragment form starts with ‘#’, e.g., ‘#/email’.",
             paramName);
     }
 
@@ -72,8 +75,8 @@ internal static class JsonPointerValidator
                 continue;
 
             var isEscape = i + 2 < fragment.Length
-                           && char.IsAsciiHexDigit(fragment[i + 1])
-                           && char.IsAsciiHexDigit(fragment[i + 2]);
+                && char.IsAsciiHexDigit(fragment[i + 1])
+                && char.IsAsciiHexDigit(fragment[i + 2]);
 
             if (!isEscape)
                 return false;
@@ -99,7 +102,7 @@ internal static class JsonPointerValidator
                 continue;
 
             var isEscape = i + 1 < path.Length
-                           && path[i + 1] is '0' or '1';
+                && path[i + 1] is '0' or '1';
 
             if (!isEscape)
                 return false;

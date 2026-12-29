@@ -19,6 +19,7 @@ import sys
 
 # fnmatch's "*" also matches "/", so "src/*" covers the whole folder.
 CODE = [
+    ".config/*",
     "src/*",
     "tests/*",
     ".github/workflows/*",

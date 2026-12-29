@@ -127,7 +127,8 @@ public sealed class MetadataValueAnalyzerUnitTests
     [InlineData("new Dictionary<string, List<Uri>>()", "Dictionary<string, List<Uri>>", "its elements of type Uri are neither built in nor registered")]
     [InlineData("new Dictionary<int, string>()", "Dictionary<int, string>", "its keys of type int are not texts")]
     [InlineData("new Dictionary<DayOfWeek, int>()", "Dictionary<DayOfWeek, int>", "its keys of type DayOfWeek are not texts")]
-    [InlineData("new List<KeyValuePair<string, int>>()", "List<KeyValuePair<string, int>>", "its elements of type KeyValuePair<string, int> are neither built in nor registered")]
+    [InlineData("new List<KeyValuePair<string, int>>()", "List<KeyValuePair<string, int>>",
+        "its elements of type KeyValuePair<string, int> are neither built in nor registered")]
     public void Analyze_TypeThatIsNotWritten_SaysWhy(string value, string type, string reason)
     {
         // Act

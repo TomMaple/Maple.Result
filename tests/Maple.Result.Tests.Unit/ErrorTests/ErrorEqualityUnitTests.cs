@@ -169,6 +169,7 @@ public sealed class ErrorEqualityUnitTests
         // Arrange
         var fromFactory = Sut.Validation(ErrorUri.Tag("tag:test.com,2024:test"), "Title",
             instanceUri: ErrorUri.Relative("/account/12345/msgs/abc"));
+
         var fromParse = Sut.Validation(ErrorUri.Parse("tag:test.com,2024:test"), "Title",
             instanceUri: ErrorUri.Parse("/account/12345/msgs/abc"));
 
@@ -197,7 +198,9 @@ public sealed class ErrorEqualityUnitTests
         // Arrange
         var first = Sut.Validation(ErrorUri.None, "Title", instanceUri: ErrorUri.Relative("/account/12345/msgs/abc"));
         var second = Sut.Validation(ErrorUri.None, "Title",
-            instanceUri: otherInstanceUri is null ? null : ErrorUri.Relative(otherInstanceUri));
+            instanceUri: otherInstanceUri is null
+                ? null
+                : ErrorUri.Relative(otherInstanceUri));
 
         // Act & Assert
         first.Equals(second).ShouldBeFalse();

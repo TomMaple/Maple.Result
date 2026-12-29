@@ -314,7 +314,8 @@ public sealed class ElseExtensionsUnitTests
     {
         // Act
         var overloads = typeof(ElseExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(m => m.Name == "Else" && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
+            .Where(m => m.Name == "Else"
+                && m.GetParameters().Any(p => OverloadReflectionHelper.IsAction(p.ParameterType)))
             .ToList();
 
         // Assert
