@@ -27,6 +27,26 @@ and wins over both; a shared rule is changed there, not here.
    `Items`, which only group files: their types are in `Maple.Results`, like `Error`, so that the calling code needs no
    `using` directive. A grouping folder is not named like a type: the tests mirror the folders and their namespaces
    follow them, so a folder `Metadata` would hide the `Metadata` type in the tests.
+1. Formatting: the rules are in `.editorconfig` and in the shared conventions. The job `build` checks them in three steps,
+   which also run before opening a pull request:
+
+   | Command | Checks |
+   | --- | --- |
+   | `dotnet format --verify-no-changes` | Indentation, spaces, `using` directives and the code style rules of .NET |
+   | `python .github/scripts/check_formatting.py` | What no tool knows: lines up to 160 characters; `&&`, `\|\|`, a `??` chain and `?? throw` at the start of a line; the `=>` of a method on a new line; no `(await …).Member`; in `src`, simple arguments and initializer values |
+   | `dotnet jb cleanupcode` (see below) | What ReSharper applies: the wrapping (e.g., one operand of `?:` per line), and the empty line after a statement that spans several lines |
+
+   ReSharper reformats the files, so commit first and look at the difference. Its version is in `.config/dotnet-tools.json`;
+   `dotnet tool restore` installs it:
+
+   ```shell
+   dotnet jb cleanupcode Maple.Result.slnx --profile="Built-in: Reformat Code" --include="**/*.cs"
+   ```
+
+   The profile is *Reformat Code*, not *Full Cleanup*, which reorders the members against the shared conventions. It does not
+   add braces: run `dotnet format` after it.
+1. Left to the review, as no step checks them: the chained calls in `src`, the empty line before a control-flow statement
+   and after the guards, and the regions with the order of the members.
 
 ## Not used, and why
 Tools that were considered for this repository and left out, besides those of the shared conventions.
