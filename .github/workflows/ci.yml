@@ -113,10 +113,22 @@ jobs:
         RUN_NUMBER: ${{ github.run_number }}
         COMMIT: ${{ github.sha }}
 
+    # In a folder of its own: the image of the runner can have a newer SDK, which would build instead of this one.
     - name: Setup .NET 10
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 10.0.x
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+
+    - name: Check the SDK
+      run: |
+        SDK=$(dotnet --version)
+        echo "SDK: ${SDK}"
+        if [ "${SDK%%.*}" != 10 ]; then
+          echo "::error::The SDK ${SDK} builds, not a .NET 10 one."
+          exit 1
+        fi
 
     - name: Restore dependencies
       run: dotnet restore --locked-mode
