@@ -107,7 +107,7 @@ The [list](https://owasp.org/www-project-top-10-ci-cd-security-risks/), checked 
 | CICD-SEC-6 Credential hygiene | **Covered:** NuGet trusted publishing, so no API key is stored; the token is not left in the checkout; push protection for secrets is on. |
 | CICD-SEC-7 System configuration | **Covered:** the default token is read-only, and only the listed actions may run. |
 | CICD-SEC-8 Third-party services | **Covered:** five third-party actions are allowed, none of them in a job that can publish the package, except the login of NuGet itself. |
-| CICD-SEC-9 Artifact integrity | **Covered:** the package has a signed provenance attestation, and a run that is repeated never replaces a published package. See the [accepted risks](#accepted-risks) for the job that builds it. |
+| CICD-SEC-9 Artifact integrity | **Covered:** the package has a signed provenance attestation, and a run that is repeated never replaces a published package. The job that builds it restores no package of the tests, and the package is published only when it has the same files as the tested one. |
 | CICD-SEC-10 Logging and visibility | **Covered** by the logs of GitHub Actions and the audit log of GitHub. |
 
 ## The standards
@@ -136,7 +136,7 @@ The [threat model](https://github.com/dotnet/runtime/blob/main/src/libraries/Sys
 ## Accepted risks
 * **A value of the application that holds the same collection many times:** when each level of a value holds the next one twice, each level doubles the time to write or compare it. JSON cannot express such a value, so only the code of the application can create it, and `JsonSerializer` behaves the same.
 * **A text that a registered type cannot read** costs exceptions: 1 MB of such values of a type that is registered as JSON takes about 130 ms. Only an item from another .NET process has such texts, and the functions of a registration may throw.
-* **The packages of the tests run in the job that builds the published package**, before it is packed, so a compromised one could change it. Their versions and hashes are locked, Dependabot waits 7 days, and the job has a read-only token and no access to the publishing.
+* **The .NET SDK and the packages of the library and its analyzers** (26, mostly of the compiler) run in the job that builds the published package. The versions of the packages are locked, with their hashes except for the one that the SDK adds, and Dependabot waits 7 days.
 * **No required approval of a pull request:** there is one maintainer; see the [shared conventions](https://github.com/TomMaple/.github/blob/main/conventions.md).
 * **Minor and patch updates of Dependabot merge automatically**, after the required checks. Nothing is published by a merge: a release is a manual step.
 * **ReSharper and ReportGenerator** are installed by version, without a hash, and the job `newer-sdk` restores without the lock files. These jobs have a read-only token, and their package is not published.
