@@ -46,7 +46,7 @@ There are many implementations of the *Result* pattern in C#. This one adds a fe
 * precise error description: a type *URI*, a title, a detail, an instance *URI*, and typed extension items: error details (e.g., one per invalid field), machine-readable metadata and types of your own,
 * following standards ([RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457)),
 * support for localization (a message template and its parameters next to each message),
-* Native AOT and trimming compatibility (checked by the trim and AOT analyzers in every build), and no dependencies.
+* Native AOT and trimming compatibility (checked by the trim and AOT analyzers in every build, and by an application that CI publishes with Native AOT and runs), and no dependencies.
 
 See [The Result pattern](docs/guides/result-pattern.md) for its benefits, a comparison with exceptions and when to use which.
 
