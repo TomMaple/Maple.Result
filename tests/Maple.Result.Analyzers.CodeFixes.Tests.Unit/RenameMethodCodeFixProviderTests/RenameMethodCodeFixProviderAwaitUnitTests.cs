@@ -120,6 +120,113 @@ public sealed class RenameMethodCodeFixProviderAwaitUnitTests
         await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(members, fixedMembers);
     }
 
+    // An await binds tighter than these expressions, so without parentheses it would apply only to their first operand.
+    [Theory]
+    [InlineData("isEarly ? SaveAsync() : Task.CompletedTask")]
+    [InlineData("task ?? SaveAsync()")]
+    [InlineData("isEarly switch { true => SaveAsync(), _ => Task.CompletedTask }")]
+    [InlineData("task = SaveAsync()")]
+    [InlineData("value as Task")]
+    [InlineData("isEarly\n            ? SaveAsync() // the usual case\n            : Task.CompletedTask")]
+    public async Task RegisterCodeFixes_ReturnedTaskOfAnExpressionWithOperands_AwaitsTheWholeExpression(string returned)
+    {
+        // Arrange
+        const string Parameters = "bool isEarly, Task? task, object value";
+        var members = $"    static Task M({Parameters})\n    {{\n        ok.IfSuccess(x => {{|MR0002:SaveAsync()|}});\n        return {returned};\n    }}";
+        var fixedMembers = $"    static async Task M({Parameters})\n    {{\n        await ok.IfSuccessAsync(x => SaveAsync());\n"
+            + $"        await ({returned});\n    }}";
+
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(members, fixedMembers);
+    }
+
+    [Theory]
+    [InlineData("isEarly ? GetIntAsync() : Task.FromResult(1)")]
+    [InlineData("task ?? GetIntAsync()")]
+    [InlineData("isEarly switch { true => GetIntAsync(), _ => Task.FromResult(1) }")]
+    [InlineData("task = GetIntAsync()")]
+    [InlineData("value as Task<int>")]
+    public async Task RegisterCodeFixes_ReturnedTaskWithAValueOfAnExpressionWithOperands_AwaitsTheWholeExpression(string returned)
+    {
+        // Arrange
+        const string Parameters = "bool isEarly, Task<int>? task, object value";
+        var members = $"    static Task<int> M({Parameters})\n    {{\n        ok.IfSuccess(x => {{|MR0002:SaveAsync()|}});\n        return {returned};\n    }}";
+        var fixedMembers = $"    static async Task<int> M({Parameters})\n    {{\n        await ok.IfSuccessAsync(x => SaveAsync());\n"
+            + $"        return await ({returned});\n    }}";
+
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(members, fixedMembers);
+    }
+
+    [Theory]
+    [InlineData(
+        "    static Task M(bool isEarly) => isEarly ? SaveAsync() : Run(ok.IfSuccess(x => {|MR0002:SaveAsync()|}));",
+        "    static async Task M(bool isEarly) => await (isEarly ? SaveAsync() : Run(await ok.IfSuccessAsync(x => SaveAsync())));")]
+    [InlineData(
+        "    static Func<bool, Task> f = isEarly => isEarly ? SaveAsync() : Run(ok.IfSuccess(x => {|MR0002:SaveAsync()|}));",
+        "    static Func<bool, Task> f = async isEarly => await (isEarly ? SaveAsync() : Run(await ok.IfSuccessAsync(x => SaveAsync())));")]
+    public async Task RegisterCodeFixes_ExpressionBodyWithOperands_AwaitsTheWholeExpression(string members, string fixedMembers)
+    {
+        // Arrange
+        const string Run = "    static Task Run(object value) => Task.CompletedTask;\n";
+
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(Run + members, Run + fixedMembers);
+    }
+
+    // An await of a Task that is null throws, so the function is not made async.
+    [Theory]
+    [InlineData("isEarly ? SaveAsync() : null")]
+    [InlineData("isEarly ? null : SaveAsync()")]
+    [InlineData("(isEarly ? SaveAsync() : null)")]
+    [InlineData("isEarly ? SaveAsync() : default")]
+    [InlineData("isEarly ? SaveAsync() : isEarly ? SaveAsync() : null")]
+    [InlineData("isEarly switch { true => SaveAsync(), _ => null }")]
+    [InlineData("task ?? null")]
+    public async Task RegisterCodeFixes_ReturnedExpressionThatCanBeANullTask_OnlyRenamesTheCall(string returned)
+    {
+        // Arrange
+        const string MethodStart = "#nullable disable\n    static Task M(bool isEarly, Task task)\n    {\n        ";
+        var end = $"\n        return {returned};\n    }}";
+
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(
+            MethodStart + "ok.IfSuccess(x => {|MR0002:SaveAsync()|});" + end,
+            MethodStart + "ok.IfSuccessAsync(x => SaveAsync());" + end);
+    }
+
+    [Theory]
+    [InlineData(
+        "    static Task M(bool isEarly) => isEarly ? null : Run(ok.IfSuccess(x => {|MR0002:SaveAsync()|}));",
+        "    static Task M(bool isEarly) => isEarly ? null : Run(ok.IfSuccessAsync(x => SaveAsync()));")]
+    [InlineData(
+        "    static Func<bool, Task> f = isEarly => isEarly ? null : Run(ok.IfSuccess(x => {|MR0002:SaveAsync()|}));",
+        "    static Func<bool, Task> f = isEarly => isEarly ? null : Run(ok.IfSuccessAsync(x => SaveAsync()));")]
+    [InlineData(
+        "    static void M() { Task Local(bool isEarly) => isEarly ? null : Run(ok.IfSuccess(x => {|MR0002:SaveAsync()|})); _ = Local(true); }",
+        "    static void M() { Task Local(bool isEarly) => isEarly ? null : Run(ok.IfSuccessAsync(x => SaveAsync())); _ = Local(true); }")]
+    public async Task RegisterCodeFixes_ExpressionBodyThatCanBeANullTask_OnlyRenamesTheCall(string members, string fixedMembers)
+    {
+        // Arrange
+        const string Run = "#nullable disable\n    static Task Run(object value) => Task.CompletedTask;\n";
+
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(Run + members, Run + fixedMembers);
+    }
+
+    // The default of a ValueTask is a completed task, which can be awaited.
+    [Theory]
+    [InlineData(
+        "    static ValueTask M(bool isEarly)\n    {\n        ok.IfSuccess(x => {|MR0002:SaveAsync()|});\n"
+        + "        return isEarly ? new ValueTask(SaveAsync()) : default;\n    }",
+        "    static async ValueTask M(bool isEarly)\n    {\n        await ok.IfSuccessAsync(x => SaveAsync());\n"
+        + "        await (isEarly ? new ValueTask(SaveAsync()) : default);\n    }")]
+    public async Task RegisterCodeFixes_ReturnedExpressionWithTheDefaultOfAValueTask_AwaitsTheWholeExpression(string members, string fixedMembers)
+    {
+        // Act & Assert
+        await CodeFixVerifier<UnawaitedTaskAnalyzer, RenameMethodCodeFixProvider>.VerifyMembersAsync(members, fixedMembers);
+    }
+
     [Theory]
     [InlineData(
         "    static Task M(bool early)\n    {\n        ok.IfSuccess(x => {|MR0002:SaveAsync()|});\n"

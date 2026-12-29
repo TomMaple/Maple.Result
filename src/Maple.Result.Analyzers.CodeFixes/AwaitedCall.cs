@@ -157,9 +157,19 @@ internal sealed class AwaitedCall
     }
 
     // Whether every task that the function returns can be awaited: none is returned inside a lock, unsafe or fixed statement, and none is
-    // a Task that is null (null or default), on which an await would throw.
+    // a Task that can be null (null or default, also as an operand), on which an await would throw.
     private static bool CanAwaitReturnedTasks(SyntaxNode function, SemanticModel model, CancellationToken cancellationToken)
     {
+        var expressionBody = function switch
+        {
+            AnonymousFunctionExpressionSyntax lambda => lambda.ExpressionBody,
+            LocalFunctionStatementSyntax localFunction => localFunction.ExpressionBody?.Expression,
+            _ => ((MethodDeclarationSyntax)function).ExpressionBody?.Expression
+        };
+
+        if (expressionBody is not null)
+            return !CanBeNullTask(expressionBody, model, cancellationToken);
+
         foreach (var statement in function.DescendantNodes(node => node == function || !IsFunction(node)).OfType<ReturnStatementSyntax>())
         {
             if (statement.Expression is not { } returned)
@@ -169,11 +179,25 @@ internal sealed class AwaitedCall
                 .TakeWhile(ancestor => ancestor != function)
                 .Any(ancestor => ancestor is LockStatementSyntax or UnsafeStatementSyntax or FixedStatementSyntax);
 
-            if (isInsideUnawaitableStatement || IsNullTask(returned, model, cancellationToken))
+            if (isInsideUnawaitableStatement || CanBeNullTask(returned, model, cancellationToken))
                 return false;
         }
 
         return true;
+    }
+
+    // Whether the expression is a Task that is null, or has an operand that is one and that it can return.
+    private static bool CanBeNullTask(ExpressionSyntax returned, SemanticModel model, CancellationToken cancellationToken)
+    {
+        return WithoutSuppression(returned) switch
+        {
+            ParenthesizedExpressionSyntax parenthesized => CanBeNullTask(parenthesized.Expression, model, cancellationToken),
+            ConditionalExpressionSyntax conditional => CanBeNullTask(conditional.WhenTrue, model, cancellationToken)
+                || CanBeNullTask(conditional.WhenFalse, model, cancellationToken),
+            BinaryExpressionSyntax { RawKind: (int)SyntaxKind.CoalesceExpression } coalesce => CanBeNullTask(coalesce.Right, model, cancellationToken),
+            SwitchExpressionSyntax switchExpression => switchExpression.Arms.Any(arm => CanBeNullTask(arm.Expression, model, cancellationToken)),
+            _ => IsNullTask(returned, model, cancellationToken)
+        };
     }
 
     private static SyntaxToken AsyncKeyword(SyntaxTriviaList leadingTrivia)
@@ -182,7 +206,18 @@ internal sealed class AwaitedCall
     private static ExpressionSyntax Await(ExpressionSyntax expression)
     {
         var keyword = SyntaxFactory.Token(expression.GetLeadingTrivia(), SyntaxKind.AwaitKeyword, SyntaxFactory.TriviaList(SyntaxFactory.Space));
-        return SyntaxFactory.AwaitExpression(keyword, expression.WithoutLeadingTrivia());
+
+        // An await binds tighter than the operator of these expressions: without parentheses, it would apply only to the first operand.
+        var needsParentheses = expression is AssignmentExpressionSyntax
+            or BinaryExpressionSyntax
+            or ConditionalExpressionSyntax
+            or SwitchExpressionSyntax;
+
+        var operand = needsParentheses
+            ? SyntaxFactory.ParenthesizedExpression(expression.WithoutTrivia()).WithTrailingTrivia(expression.GetTrailingTrivia())
+            : expression.WithoutLeadingTrivia();
+
+        return SyntaxFactory.AwaitExpression(keyword, operand);
     }
 
     private ExpressionSyntax Await(InvocationExpressionSyntax invocation, string newName)
@@ -273,7 +308,7 @@ internal sealed class AwaitedCall
     }
 
     // A task that is complete already, which an async function leaves out instead of awaiting it: Task.CompletedTask, ValueTask.CompletedTask,
-    // or the default of a ValueTask. (A default that is a Task is null, and the function is then not made async: see IsNullTask.)
+    // or the default of a ValueTask. (A default that is a Task is null, and the function is then not made async: see CanBeNullTask.)
     private static bool IsCompletedTask(ExpressionSyntax returned)
     {
         var isCompletedTaskProperty = WithoutSuppression(returned) is MemberAccessExpressionSyntax
