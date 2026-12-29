@@ -221,6 +221,28 @@ public sealed class TemplatedMessageTryCreateUnitTests
         message.ShouldBeNull();
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(" min")]
+    [InlineData("min ")]
+    [InlineData("\tmin")]
+    public void TryCreate_MetadataValueWithEmptyOrPaddedName_ReturnsFalseAndNull(string name)
+    {
+        // Arrange
+        var parameters = Metadata.Empty
+            .With("max", 10)
+            .With(name, 3)
+            .GetValue();
+
+        // Act
+        var isCreated = TemplatedMessage.TryCreate(TemplateId, parameters, out var message);
+
+        // Assert
+        isCreated.ShouldBeFalse();
+        message.ShouldBeNull();
+    }
+
     [Fact]
     public void TryCreate_RepeatedName_ReturnsFalseAndNull()
     {

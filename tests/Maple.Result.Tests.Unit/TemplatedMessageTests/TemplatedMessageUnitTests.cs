@@ -489,6 +489,68 @@ public sealed class TemplatedMessageUnitTests
         argumentException.ParamName.ShouldBe("parameters");
     }
 
+    // The metadata and the raw members of an error have any name, unlike the parameters of another message.
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(" min")]
+    [InlineData("min ")]
+    [InlineData("\tmin")]
+    public void Ctor_MetadataValueWithEmptyOrPaddedName_ThrowsArgumentException(string name)
+    {
+        // Arrange
+        var parameters = Metadata.Empty
+            .With("max", 10)
+            .With(name, 3)
+            .GetValue();
+
+        // Act
+        var exception = Record.Exception(() => new TemplatedMessage("errors.length", parameters));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentException>().ParamName.ShouldBe("parameters");
+        exception.Message.ShouldContain($"‘{name}’");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(" min")]
+    [InlineData("min ")]
+    [InlineData("\tmin")]
+    public void Ctor_RawMembersWithEmptyOrPaddedName_ThrowsArgumentException(string name)
+    {
+        // Arrange
+        var error = Error.Failure(ErrorUri.None, "T")
+            .ToBuilder()
+            .SetRawMember("max", 10)
+            .SetRawMember(name, 3)
+            .Build();
+
+        // Act
+        var exception = Record.Exception(() => new TemplatedMessage("errors.length", error.Extensions.RawMembers));
+
+        // Assert
+        exception.ShouldBeOfType<ArgumentException>().ParamName.ShouldBe("parameters");
+        exception.Message.ShouldContain($"‘{name}’");
+    }
+
+    [Fact]
+    public void Ctor_MetadataValueWithValidNames_BuildsParameters()
+    {
+        // Arrange
+        var parameters = Metadata.Empty
+            .With("min", 3)
+            .With("max", 10)
+            .GetValue();
+
+        // Act
+        var sut = new TemplatedMessage("errors.length", parameters);
+
+        // Assert
+        sut.ShouldBe(new TemplatedMessage("errors.length", ("min", 3L), ("max", 10L)));
+    }
+
     [Fact]
     public void Ctor_PaddedName_MessageShowsName()
     {

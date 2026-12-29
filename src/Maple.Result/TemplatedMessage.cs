@@ -330,9 +330,20 @@ public sealed record TemplatedMessage
         if (parameters is null)
             return true;
 
-        // The Parameters of another message (or the Metadata of an error) never change, so they are shared instead of copied.
+        // The Parameters of another message, and the metadata or the raw members of an error, never change, so they are shared instead of
+        // copied. No name in them is null or differs from another one only in case, but the metadata and the raw members have any other name.
         if (parameters is ImmutableStringDictionary shared)
         {
+            foreach (var (key, _) in shared.Items)
+            {
+                if (NameValidator.IsValid(key))
+                    continue;
+
+                rejection = new ParameterRejection(ParameterRejectionReason.InvalidName, key, null);
+
+                return false;
+            }
+
             if (shared.Count > 0)
                 copy = shared;
 
